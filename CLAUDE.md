@@ -168,7 +168,7 @@ Ejemplo: should_return_victory_state_when_player_reaches_exit_cell
 | Fase | Descripción | Estado |
 |------|-------------|--------|
 | 0 | Setup repos, estructura carpetas, CI básico | ✅ Completo |
-| 1 | Dominio: entidades, VOs, servicios + tests unitarios | ⬜ Pendiente |
+| 1 | Dominio: entidades, VOs, servicios + tests unitarios | ✅ Completo |
 | 2 | Diagramas: Clases + Capas CLEAN mobile y backend | ⬜ Pendiente |
 | 3 | Use Cases + AOP logging | ⬜ Pendiente |
 | 4 | Backend completo (NestJS + Supabase) | ⬜ Pendiente |
@@ -196,8 +196,63 @@ Ejemplo: should_return_victory_state_when_player_reaches_exit_cell
 > Actualizar al terminar cada sesión
 
 **Última actualización**: 2026-06-04
-**Fase activa**: 1 — Dominio
-**Completado**: Fase 0 — Setup completo
+**Fase activa**: 2 — Diagramas (Clases + Capas CLEAN)
+**Completado**: Fase 0 (Setup) + Fase 1 (Dominio)
+
+### Fase 1 — Qué se hizo (rama `feat/phase-1-domain`)
+
+Marco teórico aplicado: **DDD** (Millett & Tune) + **Clean Mobile Architecture** (Efthymiou).
+Todo es **Dart puro** (cero imports de Flutter/paquetes externos) bajo `lib/domain/`.
+
+**Decisiones de modelado (las clases del CLAUDE.md eran propuestas; correcciones hechas):**
+- Se añadieron VOs de identidad `CellId` y `LevelId` (DDD: las entidades necesitan
+  identidad explícita; el grafo direcciona nodos por id, no por posición).
+- Se añadió VO `Difficulty` (fácil/medio/difícil del enunciado) con multiplicador de score.
+- "Player" = personaje móvil en el tablero (lenguaje ubicuo del enunciado, no la cuenta de
+  usuario). La lógica de movimiento vive en `PlayerMovementService`, no en la entidad (SRP).
+- `IRenderable` NO se incluye en el dominio: renderizar es de la capa Framework; meterlo
+  violaría la Regla de Dependencia. ISP se materializa con `Interactive` (rotar).
+- Tablero = **grafo dirigido** (nodos=celdas, aristas etiquetadas por `Direction`) sobre una
+  estructura **Composite** (`BoardComponent`/`BoardGroup`). El grafo da formas arbitrarias y
+  escalabilidad a 3D; el Composite trata grupos y celdas de forma uniforme.
+
+**Entidades** (`lib/domain/entities/`):
+- `Cell` (abstracta, leaf del Composite, identidad por `CellId`) + subtipos `ArrowCell`,
+  `WallCell`, `EmptyCell`, `ExitCell`. `Interactive` (ISP) solo en `ArrowCell`.
+- `BoardComponent` (Composite) + `BoardGroup` (composite).
+- `Board` (aggregate root): grafo dirigido + Composite + invariantes (start traversable).
+- `Player`, `Level` (id `LevelId`), `GameSession` (aggregate root del ciclo de juego).
+
+**Value Objects** (`lib/domain/value_objects/`): `Direction` (enum con rotación), `Position`
+(VO con `step`), `CellId`, `LevelId`, `Difficulty`, `Score` (Comparable), `LevelConfig`,
+`traversal.dart` (`MoveStatus`, `PathOutcome`, `MoveResult`, `PathResult`).
+
+**Patrones GoF del dominio implementados:**
+- **Factory Method** → `lib/domain/factories/cell_factory.dart` (creator abstracto +
+  `ArrowCellFactory`/`WallCellFactory`/… + `CellFactoryProvider` estilo Abstract Factory).
+- **Composite** → `BoardComponent` + `BoardGroup` + `Cell` como leaf.
+- **Strategy** → `lib/domain/services/scoring_strategy.dart`
+  (`MovesAndTimeScoringStrategy` por defecto, `TimeAttackScoringStrategy`) + `ScoringService`.
+- **State** → `lib/domain/states/game_state.dart` (`MenuState`, `PlayingState`, `PausedState`,
+  `VictoryState`, `GameOverState`, con transiciones validadas).
+
+**Servicios de dominio** (`lib/domain/services/`): `PlayerMovementService` (un paso),
+`PathResolutionService` (resuelve el camino completo componiendo el anterior; detecta loops),
+`ScoringService` (contexto del Strategy).
+
+**Ports** (`lib/domain/ports/`): `ILevelRepository`, `IPlayerRepository`, `IScoreRepository`.
+
+**Pruebas** (`test/domain/`, espejo de la estructura, patrón AAA, `should_*_when_*`):
+17 archivos de test + helper `support.dart`. **106 tests en verde**, `flutter analyze` sin
+issues. Cubre: rotación, grafo/adyacencia, Composite, LSP, transiciones de estado, scoring
+(incluido swap de Strategy en runtime), resolución de camino (victoria/bloqueo/fuera/loop).
+
+**Sistema de puntuación (criterio definido):** `basePoints − penalización_por_movimiento_extra
+sobre el par − penalización_por_segundo`, con piso en 0, escalado por el multiplicador de
+dificultad. Estrategia por defecto: `MovesAndTimeScoringStrategy`.
+
+**Pendiente al cerrar Fase 1:** abrir PR de `feat/phase-1-domain` → `develop`/`main` y mergear.
+Ver `CHECKLIST.md` (raíz del repo) para el avance contra todos los requisitos del enunciado.
 
 ### Fase 0 — Qué se hizo
 
