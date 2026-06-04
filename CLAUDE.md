@@ -167,7 +167,7 @@ Ejemplo: should_return_victory_state_when_player_reaches_exit_cell
 
 | Fase | Descripción | Estado |
 |------|-------------|--------|
-| 0 | Setup repos, estructura carpetas, CI básico | ⬜ Pendiente |
+| 0 | Setup repos, estructura carpetas, CI básico | ✅ Completo |
 | 1 | Dominio: entidades, VOs, servicios + tests unitarios | ⬜ Pendiente |
 | 2 | Diagramas: Clases + Capas CLEAN mobile y backend | ⬜ Pendiente |
 | 3 | Use Cases + AOP logging | ⬜ Pendiente |
@@ -195,10 +195,55 @@ Ejemplo: should_return_victory_state_when_player_reaches_exit_cell
 
 > Actualizar al terminar cada sesión
 
-**Última actualización**: inicio del proyecto
-**Fase activa**: 0 — Setup
-**Completado**: nada aún
-**Siguiente tarea**: crear repos en GitHub, estructura de carpetas, CI básico
+**Última actualización**: 2026-06-04
+**Fase activa**: 1 — Dominio
+**Completado**: Fase 0 — Setup completo
+
+### Fase 0 — Qué se hizo
+
+**arrow-maze (Flutter app):**
+- Flutter 3.44.1 instalado vía Homebrew cask
+- `flutter create . --project-name arrow_maze_app --org com.arrowmaze` ejecutado
+- Estructura Clean Architecture creada bajo `lib/`:
+  - `domain/entities/`: cell, board, player, level, game_session
+  - `domain/value_objects/`: direction, position, score, level_config
+  - `domain/services/`: path_resolution_service, scoring_service
+  - `domain/ports/`: i_level_repository, i_player_repository, i_score_repository
+  - `application/use_cases/`: rotate_cell, start_path, check_victory, submit_score
+  - `application/ports/`: use_case_data_source
+  - `adapters/viewmodels/`: game, level_select, leaderboard
+  - `adapters/mappers/`: level, player
+  - `adapters/repositories/`: level_impl, player_impl, score_impl
+  - `framework/ui/screens/`: game, level_select, menu, leaderboard
+  - `framework/ui/widgets/`: cell, board, player
+  - `framework/di/`: injection_container
+  - `framework/routes/`: app_routes
+  - `framework/local/`: level_dao, player_dao
+  - `framework/remote/`: level_remote_gateway, score_remote_gateway
+- `.github/workflows/ci.yml`: flutter analyze + flutter test en push/PR a main y develop
+- `.gitignore` completo (Flutter + generated files + env)
+- Commit inicial: `chore: initialize flutter project with clean architecture structure`
+
+**arrow-maze-backend (NestJS):**
+- Node.js 26.0.0 instalado vía Homebrew
+- NestJS CLI 11.0.21 instalado vía npm
+- `nest new . --package-manager npm --skip-git` ejecutado
+- Estructura Clean Architecture creada bajo `src/`:
+  - `domain/entities/`: cell, board, player, level, game-session
+  - `domain/value_objects/`: direction, position, score
+  - `domain/ports/`: i-level-repository, i-player-repository, i-score-repository
+  - `application/use_cases/`: rotate-cell, start-path, check-victory, submit-score
+  - `interface_adapters/controllers/`: levels, players, scores, auth
+  - `interface_adapters/repositories/`: level, player, score
+  - `interface_adapters/mappers/`: level, player
+  - `interface_adapters/dtos/`: create-level, create-player, submit-score
+  - `frameworks/database/`: supabase.module
+  - `frameworks/auth/`: jwt.strategy, jwt-auth.guard
+- `.github/workflows/ci.yml`: npm run lint + npm run test + npm run build en push/PR a main y develop
+- `.gitignore` apropiado (node_modules excluido)
+- Commits: `chore: initialize nestjs project with clean architecture structure` + `chore: add .gitignore and untrack node_modules`
+
+**Siguiente tarea**: Fase 1 — implementar entidades del dominio, Value Objects, servicios de dominio y sus tests unitarios en el repo Flutter.
 
 **Decisiones pendientes**:
 - Confirmar Hive vs SQLite para DB local
