@@ -1,21 +1,21 @@
 import 'cell.dart';
 
-/// Component of the **Composite** pattern used to organise a board's cells.
+/// Componente del patrón **Composite** utilizado para organizar las celdas del tablero.
 ///
-/// The enunciado asks for a Composite of `BoardGroup` and `Cell` so that groups
-/// of cells and individual cells are treated uniformly. A [Cell] is the leaf
-/// (it implements this interface) and a `BoardGroup` is the composite. Any
-/// structural query — how many cells, give me all cells — is answered the same
-/// way whether the receiver is one cell or a whole region.
+/// El enunciado pide un Composite de `BoardGroup` y `Cell` para tratar grupos de
+/// celdas y celdas individuales de forma uniforme. Una [Cell] es la hoja (leaf)
+/// que implementa esta interfaz, y un `BoardGroup` es el nodo compuesto. Cualquier
+/// consulta estructural — cuántas celdas hay, dame todas las celdas — se responde
+/// de la misma manera sin importar si el receptor es una celda o toda una región.
 ///
-/// This structural containment is separate from the directed-graph adjacency
-/// that drives traversal (which lives on the [Board] as edges): Composite says
-/// *what cells exist and how they are grouped*; the graph says *how the player
-/// moves between them*.
+/// Esta contención estructural es independiente de la adyacencia del grafo dirigido
+/// que controla el recorrido (que vive en el [Board] como aristas): el Composite
+/// dice *qué celdas existen y cómo se agrupan*; el grafo dice *cómo se mueve el
+/// personaje entre ellas*.
 abstract class BoardComponent {
-  /// Total number of leaf cells under this component.
+  /// Número total de celdas hoja bajo este componente.
   int get cellCount;
 
-  /// Flattened list of every leaf cell under this component.
+  /// Lista plana de todas las celdas hoja bajo este componente.
   List<Cell> collectCells();
 }

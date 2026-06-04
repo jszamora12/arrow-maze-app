@@ -1,10 +1,10 @@
-/// Stable identity of a [Cell] node within the board graph.
+/// Identidad estable de un nodo [Cell] dentro del grafo del tablero.
 ///
-/// Cells are entities (their arrow state changes over a session) so DDD asks
-/// for an explicit identity rather than relying on object references. This VO
-/// is that identity. It was not in the original CLAUDE.md proposal; it is added
-/// because a directed-graph board addresses its nodes and edges by id, not by
-/// position (two layouts could share a coordinate).
+/// Las celdas son entidades (su estado de flecha cambia durante la sesión), por
+/// lo que DDD exige una identidad explícita en lugar de depender de referencias
+/// de objetos. Este Objeto de Valor es esa identidad. No estaba en la propuesta
+/// original del CLAUDE.md; se añade porque un tablero-grafo direcciona sus nodos
+/// y aristas por id, no por posición (dos diseños podrían compartir coordenada).
 class CellId {
   final String value;
 

@@ -1,8 +1,9 @@
-/// Stable identity of a [Level] aggregate.
+/// Identidad estable del agregado [Level].
 ///
-/// Added beyond the CLAUDE.md proposal for the same DDD reason as [CellId]:
-/// levels are entities persisted and referenced across the app and the backend
-/// (progress, leaderboard keyed by level), so they need an explicit identity.
+/// Añadida más allá de la propuesta del CLAUDE.md por la misma razón DDD que
+/// [CellId]: los niveles son entidades persistidas y referenciadas en toda la
+/// app y el backend (progreso, leaderboard indexado por nivel), por lo que
+/// necesitan una identidad explícita.
 class LevelId {
   final String value;
 

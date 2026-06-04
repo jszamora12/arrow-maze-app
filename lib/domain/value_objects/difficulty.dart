@@ -1,14 +1,16 @@
-/// Difficulty tier of a level.
+/// Nivel de dificultad de un nivel del juego.
 ///
-/// The enunciado calls for progressive difficulty (fácil, medio, difícil). It
-/// is modelled as a Value Object (enhanced enum) carrying a [scoreMultiplier]
-/// so that harder levels reward more points without the scoring code branching
-/// on the tier — that knowledge lives with the tier itself (OCP-friendly).
+/// El enunciado pide dificultad progresiva (fácil, medio, difícil). Se modela
+/// como Objeto de Valor (enum enriquecido) que lleva un [scoreMultiplier] para
+/// que los niveles más difíciles otorguen más puntos sin que el código de
+/// puntuación tenga que ramificar según el nivel — ese conocimiento vive en el
+/// propio nivel de dificultad (principio OCP).
 enum Difficulty {
   easy(1.0),
   medium(1.5),
   hard(2.0);
 
+  /// Multiplicador que se aplica a los puntos base al calcular la puntuación.
   final double scoreMultiplier;
 
   const Difficulty(this.scoreMultiplier);

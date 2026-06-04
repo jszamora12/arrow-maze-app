@@ -1,24 +1,28 @@
 import 'board_component.dart';
 import 'cell.dart';
 
-/// Composite node of the board's structure: a named group of
-/// [BoardComponent]s, which may themselves be cells or nested groups.
+/// Nodo compuesto de la estructura del tablero: un grupo con nombre de
+/// [BoardComponent]s que pueden ser celdas u otros grupos anidados.
 ///
-/// Treating a group and a single cell uniformly (both are [BoardComponent])
-/// lets the [Board] answer "how many cells" or "give me every cell" by a single
-/// delegated call, and lets levels organise cells into meaningful regions
-/// (rows, rooms, quadrants) without the rest of the domain caring.
+/// Tratar un grupo y una celda individual de forma uniforme (ambos son
+/// [BoardComponent]) permite que el [Board] responda "cuántas celdas" o "dame
+/// todas las celdas" con una única llamada delegada, y que los niveles organicen
+/// las celdas en regiones significativas (filas, habitaciones, cuadrantes) sin
+/// que el resto del dominio lo sepa.
 class BoardGroup implements BoardComponent {
+  /// Nombre descriptivo de este grupo (para depuración y diseño de niveles).
   final String name;
+
+  /// Hijos directos de este grupo (celdas u otros grupos).
   final List<BoardComponent> children;
 
   BoardGroup(this.name, [List<BoardComponent>? children])
       : children = children ?? <BoardComponent>[];
 
-  /// Add a child component (a cell or another group).
+  /// Agrega un componente hijo (una celda u otro grupo).
   void add(BoardComponent component) => children.add(component);
 
-  /// Remove a child component.
+  /// Elimina un componente hijo.
   void remove(BoardComponent component) => children.remove(component);
 
   @override
@@ -30,5 +34,5 @@ class BoardGroup implements BoardComponent {
       [for (final child in children) ...child.collectCells()];
 
   @override
-  String toString() => 'BoardGroup($name, ${children.length} children)';
+  String toString() => 'BoardGroup($name, ${children.length} hijos)';
 }

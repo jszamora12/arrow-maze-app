@@ -3,93 +3,98 @@ import '../value_objects/direction.dart';
 import 'board_group.dart';
 import 'cell.dart';
 
-/// The playing field, and the **aggregate root** for everything inside it.
+/// El campo de juego y la **raíz del agregado** (aggregate root) de todo lo que
+/// contiene.
 ///
-/// The board is modelled as a **directed graph**: nodes are [Cell]s addressed
-/// by [CellId] and edges are directed adjacencies labelled by [Direction].
-/// This is the decision taken in class — it supports arbitrary board shapes and
-/// scales to 3D (an edge can point at any node, not just a grid neighbour),
-/// while a plain grid is just the special case where every edge follows the
-/// position delta.
+/// El tablero se modela como un **grafo dirigido**: los nodos son [Cell]s
+/// identificadas por [CellId] y las aristas son adyacencias dirigidas etiquetadas
+/// por [Direction]. Esta fue la decisión tomada en clase — soporta formas de
+/// tablero arbitrarias y escala a 3D (una arista puede apuntar a cualquier nodo,
+/// no solo a un vecino de cuadrícula), mientras que una cuadrícula simple es solo
+/// el caso especial donde cada arista sigue el delta de posición.
 ///
-/// Structure (which cells exist, how they are grouped) is held as a
-/// **Composite** via [root]; adjacency (how the player moves) is held as the
-/// edge map. As the aggregate root, the board guards its invariants: the start
-/// cell must exist and be traversable, and edges may only reference cells that
-/// belong to the board.
+/// La estructura (qué celdas existen, cómo se agrupan) se mantiene como
+/// **Composite** a través de [root]; la adyacencia (cómo se mueve el personaje)
+/// se mantiene en el mapa de aristas. Como raíz del agregado, el tablero protege
+/// sus invariantes: la celda inicial debe existir y ser transitable, y las aristas
+/// solo pueden referenciar celdas que pertenezcan al tablero.
 class Board {
+  /// Mapa de id de celda a su objeto celda (índice de nodos del grafo).
   final Map<CellId, Cell> _cells;
+
+  /// Mapa de aristas: cellId → (dirección → cellId destino).
   final Map<CellId, Map<Direction, CellId>> _edges;
 
-  /// Composite root describing how the board's cells are grouped.
+  /// Raíz del Composite que describe cómo se agrupan las celdas del tablero.
   final BoardGroup root;
 
-  /// Where the moving player begins.
+  /// Identificador de la celda donde comienza el personaje.
   final CellId startCellId;
 
   Board._(this._cells, this._edges, this.root, this.startCellId);
 
-  /// Build a board from a Composite [root] and a [startCellId], validating the
-  /// aggregate's invariants.
+  /// Construye un tablero desde un [root] Composite y un [startCellId],
+  /// validando los invariantes del agregado.
   factory Board({required BoardGroup root, required CellId startCellId}) {
     final cells = {for (final c in root.collectCells()) c.id: c};
     final start = cells[startCellId];
     if (start == null) {
-      throw ArgumentError('startCellId $startCellId is not on the board');
+      throw ArgumentError('startCellId $startCellId no pertenece al tablero');
     }
     if (!start.isTraversable) {
-      throw ArgumentError('start cell $startCellId must be traversable');
+      throw ArgumentError('la celda inicial $startCellId debe ser transitable');
     }
     return Board._(cells, {}, root, startCellId);
   }
 
-  /// Connect [from] to [to] with a directed edge labelled [direction].
+  /// Conecta [from] con [to] mediante una arista dirigida etiquetada [direction].
   void connect(CellId from, Direction direction, CellId to) {
     if (!_cells.containsKey(from)) {
-      throw ArgumentError('unknown source cell $from');
+      throw ArgumentError('celda origen desconocida: $from');
     }
     if (!_cells.containsKey(to)) {
-      throw ArgumentError('unknown target cell $to');
+      throw ArgumentError('celda destino desconocida: $to');
     }
     (_edges[from] ??= <Direction, CellId>{})[direction] = to;
   }
 
-  /// The cell reached by leaving [from] in [direction], or `null` if no edge
-  /// exists that way (the path would leave the board).
+  /// La celda que se alcanza saliendo de [from] en [direction], o `null` si no
+  /// existe esa arista (el camino saldría del tablero).
   Cell? neighbor(CellId from, Direction direction) {
     final toId = _edges[from]?[direction];
     return toId == null ? null : _cells[toId];
   }
 
-  /// Look up a cell by id; throws if it does not belong to the board.
+  /// Busca una celda por id; lanza excepción si no pertenece al tablero.
   Cell cellById(CellId id) {
     final cell = _cells[id];
-    if (cell == null) throw ArgumentError('no cell with id $id');
+    if (cell == null) throw ArgumentError('no hay celda con id $id');
     return cell;
   }
 
-  /// Rotate the arrow of an interactive cell; throws for non-interactive cells.
+  /// Rota la flecha de una celda interactiva; lanza excepción para celdas no
+  /// interactivas.
   void rotateCell(CellId id) {
     final cell = cellById(id);
     if (cell is! Interactive) {
-      throw StateError('cell $id is not interactive and cannot be rotated');
+      throw StateError('la celda $id no es interactiva y no se puede rotar');
     }
     (cell as Interactive).rotate();
   }
 
-  /// Total number of cells (delegated to the Composite root).
+  /// Número total de celdas (delegado a la raíz del Composite).
   int get cellCount => root.cellCount;
 
-  /// Every cell on the board (delegated to the Composite root).
+  /// Todas las celdas del tablero (delegado a la raíz del Composite).
   List<Cell> get cells => root.collectCells();
 
-  /// Cells the player can rotate.
+  /// Celdas que el jugador puede rotar.
   List<Cell> get interactiveCells =>
       cells.where((c) => c.isInteractive).toList();
 
-  /// The cell the player starts on.
+  /// La celda en la que comienza el personaje.
   Cell get startCell => cellById(startCellId);
 
   @override
-  String toString() => 'Board($cellCount cells, start: $startCellId)';
+  String toString() => 'Board($cellCount celdas, inicio: $startCellId)';
 }

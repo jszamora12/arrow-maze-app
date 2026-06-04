@@ -1,14 +1,16 @@
 import '../entities/level.dart';
 import '../value_objects/level_id.dart';
 
-/// Port for loading level definitions. The domain and use cases depend on this
-/// abstraction (DIP); concrete adapters (local JSON/Hive, remote API) live in
-/// outer layers and are injected in. Returning `Future`s keeps it agnostic to
-/// whether the source is local or remote.
+/// Puerto para cargar definiciones de niveles.
+///
+/// El dominio y los casos de uso dependen de esta abstracción (principio DIP);
+/// los adaptadores concretos (JSON/Hive local, API remota) viven en capas
+/// externas y se inyectan. Devolver `Future`s mantiene el puerto agnóstico
+/// respecto a si la fuente es local o remota.
 abstract interface class ILevelRepository {
-  /// All levels, ordered by their progression number.
+  /// Todos los niveles, ordenados por su número de progresión.
   Future<List<Level>> getAll();
 
-  /// A single level by id, or `null` if it does not exist.
+  /// Un nivel por id, o `null` si no existe.
   Future<Level?> getById(LevelId id);
 }

@@ -1,45 +1,46 @@
 import 'cell_id.dart';
 
-/// How a single step of the moving player ended.
+/// Resultado de un único paso del personaje en movimiento.
 enum MoveStatus {
-  /// Advanced to a traversable neighbour that is not the exit.
+  /// Avanzó a una celda adyacente transitable que no es la salida.
   moved,
 
-  /// Advanced onto the exit cell — the level is solved.
+  /// Llegó a la celda de salida — el nivel está resuelto.
   reachedExit,
 
-  /// The arrow points at a non-traversable cell (wall or empty).
+  /// La flecha apunta a una celda no transitable (pared o vacía).
   blocked,
 
-  /// The arrow points off the board (no edge in that direction).
+  /// La flecha apunta fuera del tablero (no hay arista en esa dirección).
   offBoard,
 }
 
-/// Outcome of resolving the full path from the start cell by following arrows.
+/// Resultado de resolver el camino completo desde la celda inicial siguiendo flechas.
 enum PathOutcome {
-  /// The path reaches the exit cell — victory.
+  /// El camino llega a la celda de salida — victoria.
   reachedExit,
 
-  /// The path runs into a wall or empty cell.
+  /// El camino choca con una pared o celda vacía.
   blocked,
 
-  /// The path leaves the board (a missing edge).
+  /// El camino sale del tablero (arista faltante).
   offBoard,
 
-  /// The path enters a cycle and never terminates — the player is stuck.
+  /// El camino entra en un ciclo y nunca termina — el jugador está atrapado.
   looped,
 }
 
-/// Result of advancing the player one cell.
+/// Resultado de avanzar al personaje una celda.
 class MoveResult {
   final MoveStatus status;
 
-  /// The cell moved onto, or `null` when the move did not happen
-  /// ([MoveStatus.blocked] or [MoveStatus.offBoard]).
+  /// La celda a la que se movió, o `null` si el movimiento no ocurrió
+  /// ([MoveStatus.blocked] o [MoveStatus.offBoard]).
   final CellId? to;
 
   const MoveResult(this.status, [this.to]);
 
+  /// Indica si el personaje realmente cambió de celda.
   bool get didMove =>
       status == MoveStatus.moved || status == MoveStatus.reachedExit;
 
@@ -55,15 +56,19 @@ class MoveResult {
   String toString() => 'MoveResult($status, $to)';
 }
 
-/// Result of resolving the whole path: the cells visited and how it ended.
+/// Resultado de resolver el camino completo: las celdas visitadas y cómo terminó.
 class PathResult {
+  /// Secuencia de celdas visitadas en orden, incluyendo la celda inicial.
   final List<CellId> path;
+
+  /// Cómo terminó el recorrido.
   final PathOutcome outcome;
 
   const PathResult(this.path, this.outcome);
 
+  /// Indica si el resultado es una victoria (llegó a la salida).
   bool get isVictory => outcome == PathOutcome.reachedExit;
 
   @override
-  String toString() => 'PathResult($outcome, ${path.length} cells)';
+  String toString() => 'PathResult($outcome, ${path.length} celdas)';
 }

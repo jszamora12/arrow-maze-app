@@ -1,4 +1,4 @@
-/// Thrown when a transition is requested that the current state forbids.
+/// Se lanza cuando se solicita una transición que el estado actual prohíbe.
 class InvalidStateTransitionException implements Exception {
   final String message;
   const InvalidStateTransitionException(this.message);
@@ -7,32 +7,41 @@ class InvalidStateTransitionException implements Exception {
   String toString() => 'InvalidStateTransitionException: $message';
 }
 
-/// **State** pattern for the game's lifecycle.
+/// Patrón **State** para el ciclo de vida del juego.
 ///
-/// Each concrete state decides which transitions are legal and what the session
-/// may do while in it ([canRotate], [canMove]). Illegal transitions throw
-/// rather than being silently ignored, so misuse surfaces in tests. The
-/// `GameSession` delegates behaviour to its current state instead of branching
-/// on an enum, which keeps adding a new state closed for modification (OCP).
+/// Cada estado concreto decide qué transiciones son legales y qué puede hacer
+/// la sesión mientras está en él ([canRotate], [canMove]). Las transiciones
+/// ilegales lanzan excepción en lugar de ignorarse silenciosamente, para que
+/// el mal uso se detecte en los tests. El `GameSession` delega el comportamiento
+/// a su estado actual en lugar de ramificar con un enum, lo que hace que añadir
+/// un nuevo estado sea cerrado a modificación (principio OCP).
 ///
-/// Lifecycle: Menu →(start)→ Playing ⇄(pause/resume) Paused, and from Playing
-/// either →(win)→ Victory or →(lose)→ GameOver (both terminal).
+/// Ciclo de vida: Menú →(iniciar)→ Jugando ⇄(pausar/reanudar) Pausado, y desde
+/// Jugando ya sea →(ganar)→ Victoria o →(perder)→ GameOver (ambos terminales).
 abstract class GameState {
   const GameState();
 
+  /// Nombre legible del estado (para mensajes de error y debug).
   String get name;
+
+  /// Si el jugador puede rotar celdas en este estado.
   bool get canRotate;
+
+  /// Si el personaje puede moverse en este estado.
   bool get canMove;
+
+  /// Si este estado es terminal (no hay transiciones desde él).
   bool get isTerminal;
 
-  GameState start() => _reject('start');
-  GameState pause() => _reject('pause');
-  GameState resume() => _reject('resume');
-  GameState win() => _reject('win');
-  GameState lose() => _reject('lose');
+  GameState start() => _rechazar('iniciar');
+  GameState pause() => _rechazar('pausar');
+  GameState resume() => _rechazar('reanudar');
+  GameState win() => _rechazar('ganar');
+  GameState lose() => _rechazar('perder');
 
-  Never _reject(String action) =>
-      throw InvalidStateTransitionException('cannot "$action" from $name');
+  Never _rechazar(String accion) =>
+      throw InvalidStateTransitionException(
+          'no se puede "$accion" desde el estado $name');
 
   @override
   bool operator ==(Object other) =>
@@ -45,12 +54,12 @@ abstract class GameState {
   String toString() => name;
 }
 
-/// At a menu, no level in progress. The only way out is to start playing.
+/// En el menú principal, sin nivel en progreso. La única salida es iniciar el juego.
 class MenuState extends GameState {
   const MenuState();
 
   @override
-  String get name => 'Menu';
+  String get name => 'Menú';
   @override
   bool get canRotate => false;
   @override
@@ -62,12 +71,12 @@ class MenuState extends GameState {
   GameState start() => const PlayingState();
 }
 
-/// Actively playing: the player may rotate arrows and the character may move.
+/// Jugando activamente: el jugador puede rotar flechas y el personaje puede moverse.
 class PlayingState extends GameState {
   const PlayingState();
 
   @override
-  String get name => 'Playing';
+  String get name => 'Jugando';
   @override
   bool get canRotate => true;
   @override
@@ -83,12 +92,12 @@ class PlayingState extends GameState {
   GameState lose() => const GameOverState();
 }
 
-/// Paused: frozen, no rotation or movement, until resumed.
+/// Pausado: congelado, sin rotación ni movimiento, hasta que se reanude.
 class PausedState extends GameState {
   const PausedState();
 
   @override
-  String get name => 'Paused';
+  String get name => 'Pausado';
   @override
   bool get canRotate => false;
   @override
@@ -100,12 +109,12 @@ class PausedState extends GameState {
   GameState resume() => const PlayingState();
 }
 
-/// Terminal: the level was solved.
+/// Terminal: el nivel fue resuelto exitosamente.
 class VictoryState extends GameState {
   const VictoryState();
 
   @override
-  String get name => 'Victory';
+  String get name => 'Victoria';
   @override
   bool get canRotate => false;
   @override
@@ -114,7 +123,7 @@ class VictoryState extends GameState {
   bool get isTerminal => true;
 }
 
-/// Terminal: the run failed (stuck or out of time).
+/// Terminal: la partida falló (bloqueado o sin tiempo).
 class GameOverState extends GameState {
   const GameOverState();
 

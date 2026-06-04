@@ -3,24 +3,25 @@ import '../entities/cell.dart';
 import '../entities/player.dart';
 import '../value_objects/traversal.dart';
 
-/// Moves the player one cell along the board graph.
+/// Mueve al personaje una celda a lo largo del grafo del tablero.
 ///
-/// Holding the movement logic here, out of the [Player] entity, is the
-/// enunciado's SRP example (`PlayerMovementService` is separate from rendering
-/// and persistence). One [step] reads the current cell's arrow, follows the
-/// matching edge, and reports what happened via a [MoveResult].
+/// Mantener la lógica de movimiento aquí, fuera de la entidad [Player], es el
+/// ejemplo de SRP del enunciado (`PlayerMovementService` está separado del
+/// renderizado y la persistencia). Un [step] lee la flecha de la celda actual,
+/// sigue la arista correspondiente e informa lo que ocurrió mediante un
+/// [MoveResult].
 class PlayerMovementService {
   const PlayerMovementService();
 
-  /// Advance [player] one cell on [board]. Mutates the player only when the
-  /// move actually happens; otherwise reports why it could not.
+  /// Avanza al [player] una celda en el [board]. Muta el personaje solo cuando
+  /// el movimiento realmente ocurre; de lo contrario informa por qué no pudo.
   MoveResult step(Board board, Player player) {
     final current = board.cellById(player.currentCellId);
 
-    // Already on the exit: nothing to do, the run is solved.
+    // Ya está en la salida: nada que hacer, el nivel está resuelto.
     if (current.isExit) return const MoveResult(MoveStatus.reachedExit);
 
-    // Only arrow cells provide a direction to follow.
+    // Solo las celdas de flecha proporcionan una dirección a seguir.
     if (current is! ArrowCell) {
       return const MoveResult(MoveStatus.blocked);
     }

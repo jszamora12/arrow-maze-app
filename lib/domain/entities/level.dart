@@ -3,21 +3,29 @@ import '../value_objects/level_config.dart';
 import '../value_objects/level_id.dart';
 import 'board.dart';
 
-/// A designed level: its layout plus the rules that score and bound it.
+/// Un nivel diseñado: su diseño de tablero más las reglas que lo puntúan y lo acotan.
 ///
-/// Entity identified by [LevelId]. It owns the [board] layout (the Composite +
-/// graph the player will solve), its [difficulty] tier and its [config]
-/// (par moves, optional time limit, base points). [number] is the 1-based order
-/// used for progression and unlocking.
+/// Entidad identificada por [LevelId]. Posee el diseño del [board] (el Composite +
+/// grafo que el jugador resolverá), su nivel de [difficulty] y su [config]
+/// (par de movimientos, límite de tiempo opcional, puntos base). [number] es el
+/// orden base-1 usado para la progresión y el desbloqueo.
 ///
-/// Whether a level is *unlocked* is deliberately not stored here — that is per
-/// player progress, owned by the player-progress repository, not by the level
-/// definition itself (SRP/aggregate boundaries).
+/// Si un nivel está *desbloqueado* no se almacena aquí intencionalmente — eso es
+/// por progreso del jugador, propiedad del repositorio de progreso, no de la
+/// definición del nivel en sí (SRP y límites del agregado).
 class Level {
   final LevelId id;
+
+  /// Número de orden del nivel (base 1) para mostrar la progresión.
   final int number;
+
+  /// Nivel de dificultad que afecta el multiplicador de puntos.
   final Difficulty difficulty;
+
+  /// El tablero (grafo + Composite) que el jugador debe resolver.
   final Board board;
+
+  /// Configuración de puntuación y límites del nivel.
   final LevelConfig config;
 
   Level({

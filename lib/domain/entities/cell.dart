@@ -3,53 +3,53 @@ import '../value_objects/direction.dart';
 import '../value_objects/position.dart';
 import 'board_component.dart';
 
-/// Capability interface for cells the player can interact with by rotating.
+/// Interfaz de capacidad para celdas que el jugador puede interactuar rotando.
 ///
-/// This is the project's **Interface Segregation** seam: code that reacts to a
-/// tap depends on [Interactive], not on the whole [Cell] API, and cells that
-/// cannot be rotated (walls, empties, exits) simply do not implement it. The
-/// enunciado's `IRenderable` example is intentionally *not* here — rendering is
-/// a framework concern and would violate the Dependency Rule if it lived in the
-/// domain; the framework layer maps a cell's type to its visual.
+/// Este es el punto de **Segregación de Interfaces (ISP)** del proyecto: el código
+/// que reacciona a un toque depende de [Interactive] y no de toda la API de [Cell].
+/// Las celdas que no se pueden rotar (paredes, vacías, salidas) simplemente no la
+/// implementan. El ejemplo `IRenderable` del enunciado NO está aquí intencionalmente
+/// — renderizar es responsabilidad de la capa Framework y meterlo aquí violaría la
+/// Regla de Dependencia; la capa Framework mapea el tipo de celda a su visual.
 abstract interface class Interactive {
-  /// Rotate the arrow 90° clockwise (one tap).
+  /// Rotar la flecha 90° en sentido horario (un toque del jugador).
   void rotate();
 }
 
-/// A node of the board graph. Base class of the **Factory Method** products.
+/// Un nodo del grafo del tablero. Clase base de los productos del **Factory Method**.
 ///
-/// A cell is an *entity*: it has identity ([id]) and, for arrow cells, mutable
-/// state (the arrow rotates during play). Following DDD, equality is by
-/// identity, never by attributes. It is also the **Composite** leaf, so it
-/// implements [BoardComponent].
+/// Una celda es una *entidad*: tiene identidad ([id]) y, para las celdas de flecha,
+/// estado mutable (la flecha rota durante el juego). Siguiendo DDD, la igualdad
+/// es por identidad, nunca por atributos. También es la hoja del **Composite**,
+/// por lo que implementa [BoardComponent].
 ///
-/// Subclasses are kept substitutable (LSP): anywhere a [Cell] is expected, a
-/// [WallCell] or [ArrowCell] works, because shared questions are answered
-/// through the [isTraversable], [isInteractive] and [isExit] getters rather
-/// than by type checks.
+/// Las subclases se mantienen sustituibles (LSP): donde se espera una [Cell], una
+/// [WallCell] o [ArrowCell] funciona, porque las preguntas compartidas se responden
+/// mediante los getters [isTraversable], [isInteractive] e [isExit] en lugar de
+/// comprobaciones de tipo.
 abstract class Cell implements BoardComponent {
   final CellId id;
   final Position position;
 
   Cell(this.id, this.position);
 
-  /// Whether the moving player can stand on / pass through this cell.
+  /// Si el personaje en movimiento puede pararse sobre / pasar por esta celda.
   bool get isTraversable;
 
-  /// Whether the player can rotate this cell's arrow.
+  /// Si el jugador puede rotar la flecha de esta celda.
   bool get isInteractive;
 
-  /// Whether reaching this cell wins the level.
+  /// Si llegar a esta celda gana el nivel.
   bool get isExit;
 
-  // --- Composite leaf ---
+  // --- Hoja del Composite ---
   @override
   int get cellCount => 1;
 
   @override
   List<Cell> collectCells() => [this];
 
-  // --- Entity identity equality ---
+  // --- Igualdad por identidad de entidad ---
   @override
   bool operator ==(Object other) =>
       identical(this, other) || other is Cell && other.id == id;
@@ -58,9 +58,10 @@ abstract class Cell implements BoardComponent {
   int get hashCode => id.hashCode;
 }
 
-/// A cell holding a rotatable arrow. The path flows through it in the arrow's
-/// current [direction]. The only [Interactive] cell type.
+/// Celda que contiene una flecha rotable. El camino fluye por ella en la
+/// [direction] actual de la flecha. Es el único tipo de celda [Interactive].
 class ArrowCell extends Cell implements Interactive {
+  /// Dirección actual hacia donde apunta la flecha de esta celda.
   Direction direction;
 
   ArrowCell(super.id, super.position, this.direction);
@@ -81,7 +82,7 @@ class ArrowCell extends Cell implements Interactive {
   String toString() => 'ArrowCell($id, $position, $direction)';
 }
 
-/// A solid wall. Blocks the path and cannot be rotated.
+/// Pared sólida. Bloquea el camino y no se puede rotar.
 class WallCell extends Cell {
   WallCell(super.id, super.position);
 
@@ -98,8 +99,8 @@ class WallCell extends Cell {
   String toString() => 'WallCell($id, $position)';
 }
 
-/// An empty gap. Lets levels take arbitrary, non-rectangular shapes; not part
-/// of the playable path.
+/// Hueco vacío. Permite que los niveles tengan formas no rectangulares arbitrarias;
+/// no forma parte del camino jugable.
 class EmptyCell extends Cell {
   EmptyCell(super.id, super.position);
 
@@ -116,8 +117,8 @@ class EmptyCell extends Cell {
   String toString() => 'EmptyCell($id, $position)';
 }
 
-/// The goal. Reaching it ends the level in victory. Traversable but not
-/// interactive (you cannot rotate the exit).
+/// La meta. Llegar a ella termina el nivel con victoria. Transitable pero no
+/// interactiva (no se puede rotar la salida).
 class ExitCell extends Cell {
   ExitCell(super.id, super.position);
 

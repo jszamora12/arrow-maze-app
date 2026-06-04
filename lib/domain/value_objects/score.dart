@@ -1,9 +1,10 @@
-/// Result of scoring a completed level.
+/// Resultado de puntuar un nivel completado.
 ///
-/// Immutable Value Object that records the awarded [points] together with the
-/// inputs that produced them ([moves], [time]) so the breakdown stays
-/// transparent and the same VO can feed the leaderboard. Ordering is by points
-/// descending (the natural leaderboard order), exposed via [Comparable].
+/// Objeto de Valor inmutable que registra los [points] obtenidos junto con los
+/// insumos que los produjeron ([moves] y [time]) para que el desglose sea
+/// transparente y el mismo VO pueda alimentar el leaderboard. El ordenamiento
+/// es descendente por puntos (el orden natural del ranking), expuesto mediante
+/// [Comparable].
 class Score implements Comparable<Score> {
   final int points;
   final int moves;
@@ -15,7 +16,7 @@ class Score implements Comparable<Score> {
     required this.time,
   });
 
-  /// Higher points rank first; ties broken by fewer moves, then less time.
+  /// Más puntos primero; empates resueltos por menos movimientos, luego menos tiempo.
   @override
   int compareTo(Score other) {
     if (points != other.points) return other.points.compareTo(points);
@@ -36,5 +37,5 @@ class Score implements Comparable<Score> {
 
   @override
   String toString() =>
-      'Score(points: $points, moves: $moves, time: ${time.inSeconds}s)';
+      'Score(puntos: $points, movimientos: $moves, tiempo: ${time.inSeconds}s)';
 }

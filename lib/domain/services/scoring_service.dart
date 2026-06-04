@@ -3,17 +3,19 @@ import '../value_objects/level_config.dart';
 import '../value_objects/score.dart';
 import 'scoring_strategy.dart';
 
-/// Domain service that scores a finished run. It is the **Strategy** context:
-/// it holds a [ScoringStrategy] and delegates the calculation to it, allowing
-/// the algorithm to be chosen at construction or swapped at runtime via
-/// [strategy]. Kept separate from the entities (SRP) and depending only on the
-/// strategy abstraction (DIP).
+/// Servicio de dominio que puntúa una partida terminada.
+/// Es el **contexto del patrón Strategy**: mantiene una [ScoringStrategy] y le
+/// delega el cálculo, permitiendo elegir el algoritmo en la construcción o
+/// cambiarlo en tiempo de ejecución mediante [strategy]. Se mantiene separado de
+/// las entidades (SRP) y depende solo de la abstracción de la estrategia (DIP).
 class ScoringService {
-  /// The active strategy; reassign to swap the scoring algorithm at runtime.
+  /// La estrategia activa; reasignar para cambiar el algoritmo de puntuación en
+  /// tiempo de ejecución.
   ScoringStrategy strategy;
 
   ScoringService(this.strategy);
 
+  /// Calcula la puntuación de la partida terminada delegando a [strategy].
   Score calculate({
     required LevelConfig config,
     required int moves,

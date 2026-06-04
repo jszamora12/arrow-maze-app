@@ -1,13 +1,20 @@
-/// Tuning parameters of a level that drive scoring and win/lose conditions.
+/// Parámetros de configuración de un nivel que controlan la puntuación y las
+/// condiciones de victoria/derrota.
 ///
-/// Kept as a Value Object separate from the [Level] entity so the scoring
-/// strategies depend only on these numbers, not on the whole level graph
-/// (ISP/DIP). [parMoves] is the designer's target move count, [timeLimit] is
-/// optional (only advanced levels are timed, per the enunciado) and
-/// [basePoints] is the reward before penalties.
+/// Se mantiene como Objeto de Valor separado de la entidad [Level] para que las
+/// estrategias de puntuación dependan solo de estos números y no del grafo
+/// completo del nivel (principios ISP y DIP). [parMoves] es el número objetivo
+/// de movimientos definido por el diseñador, [timeLimit] es opcional (solo los
+/// niveles avanzados tienen tiempo límite, según el enunciado) y [basePoints]
+/// es la recompensa antes de aplicar penalizaciones.
 class LevelConfig {
+  /// Número de movimientos ideal definido por el diseñador del nivel.
   final int parMoves;
+
+  /// Tiempo límite opcional; si es nulo, el nivel no tiene restricción de tiempo.
   final Duration? timeLimit;
+
+  /// Puntos base que se otorgan antes de descontar penalizaciones.
   final int basePoints;
 
   const LevelConfig({
@@ -16,6 +23,7 @@ class LevelConfig {
     this.timeLimit,
   });
 
+  /// Indica si el nivel tiene restricción de tiempo.
   bool get isTimed => timeLimit != null;
 
   @override
@@ -31,5 +39,5 @@ class LevelConfig {
 
   @override
   String toString() =>
-      'LevelConfig(par: $parMoves, base: $basePoints, limit: $timeLimit)';
+      'LevelConfig(par: $parMoves, base: $basePoints, límite: $timeLimit)';
 }

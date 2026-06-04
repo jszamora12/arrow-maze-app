@@ -1,24 +1,28 @@
-/// Cardinal direction an arrow can point to and, equivalently, the label of a
-/// directed edge in the board graph.
+/// Dirección cardinal que puede apuntar una flecha y, equivalentemente,
+/// la etiqueta de una arista dirigida en el grafo del tablero.
 ///
-/// Modelled as an enhanced enum so it stays a pure, immutable Value Object with
-/// behaviour but no identity. Rotation is defined here (the player rotates a
-/// cell's arrow) instead of leaking into the entities that hold a [Direction].
+/// Se modela como enum enriquecido para que sea un Objeto de Valor puro e
+/// inmutable con comportamiento propio pero sin identidad. La rotación se
+/// define aquí (el jugador rota la flecha de una celda) en lugar de dispersar
+/// esa lógica en las entidades que contienen una [Direction].
 ///
-/// The declaration order encodes the clockwise cycle: up → right → down → left.
+/// El orden de declaración codifica el ciclo en sentido horario:
+/// arriba → derecha → abajo → izquierda.
 enum Direction {
   up,
   right,
   down,
   left;
 
-  /// The direction reached by rotating 90° clockwise (a single player tap).
-  Direction get clockwise => Direction.values[(index + 1) % Direction.values.length];
+  /// Dirección resultante de rotar 90° en sentido horario (un toque del jugador).
+  Direction get clockwise =>
+      Direction.values[(index + 1) % Direction.values.length];
 
-  /// The direction reached by rotating 90° counter-clockwise.
+  /// Dirección resultante de rotar 90° en sentido antihorario.
   Direction get counterClockwise =>
       Direction.values[(index + 3) % Direction.values.length];
 
-  /// The direction pointing the opposite way (180°).
-  Direction get opposite => Direction.values[(index + 2) % Direction.values.length];
+  /// Dirección opuesta (180°).
+  Direction get opposite =>
+      Direction.values[(index + 2) % Direction.values.length];
 }

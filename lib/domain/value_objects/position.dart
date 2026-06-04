@@ -1,24 +1,25 @@
 import 'direction.dart';
 
-/// Spatial coordinate of a cell within a level layout.
+/// Coordenada espacial de una celda dentro del diseño de un nivel.
 ///
-/// Although the board is traversed as a directed graph (adjacency lives in the
-/// edges), every node still carries a [Position] so that grid-shaped levels can
-/// be laid out and rendered, and so a grid-based level builder can infer edges
-/// from positions. The graph remains the source of truth for traversal; this
-/// Value Object is a layout hint.
+/// Aunque el tablero se recorre como un grafo dirigido (la adyacencia vive en
+/// las aristas), cada nodo conserva una [Position] para que los niveles con
+/// forma de cuadrícula puedan diseñarse visualmente y para que un constructor
+/// de niveles pueda inferir aristas a partir de posiciones. El grafo sigue
+/// siendo la fuente de verdad para el recorrido; este Objeto de Valor es solo
+/// una referencia de diseño.
 ///
-/// Immutable and compared by value. A `z` axis is intentionally absent for now,
-/// but the graph model already supports arbitrary topology, leaving 3D as a
-/// future extension of this VO without touching traversal.
+/// Inmutable y comparado por valor. El eje `z` está ausente intencionalmente
+/// por ahora, pero el modelo de grafo ya soporta topología arbitraria, dejando
+/// la extensión 3D como mejora futura sin tocar el recorrido.
 class Position {
   final int row;
   final int col;
 
   const Position(this.row, this.col);
 
-  /// The neighbouring grid position one step toward [direction], assuming the
-  /// conventional screen orientation (row grows downward).
+  /// Posición vecina en la cuadrícula un paso hacia [direction], asumiendo la
+  /// orientación de pantalla convencional (la fila crece hacia abajo).
   Position step(Direction direction) {
     switch (direction) {
       case Direction.up:

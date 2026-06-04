@@ -3,21 +3,26 @@ import '../value_objects/cell_id.dart';
 import '../value_objects/direction.dart';
 import '../value_objects/position.dart';
 
-/// The kinds of cell a level can contain.
+/// Tipos de celda que puede contener un nivel.
 enum CellType { arrow, wall, empty, exit }
 
-/// **Factory Method**: an abstract creator whose [create] is overridden by each
-/// concrete factory to produce one concrete [Cell] product.
+/// **Factory Method**: creador abstracto cuyo método [create] es sobreescrito
+/// por cada fábrica concreta para producir un producto [Cell] concreto.
 ///
-/// Client code (the level builder, tests) depends on this abstraction and never
-/// names `ArrowCell`, `WallCell`, … directly, so adding a new cell type means
-/// adding a factory, not editing existing creation code (OCP).
+/// El código cliente (el constructor de niveles, los tests) depende de esta
+/// abstracción y nunca nombra directamente `ArrowCell`, `WallCell`... así que
+/// agregar un nuevo tipo de celda significa agregar una fábrica, no editar el
+/// código de creación existente (principio OCP).
 abstract class CellFactory {
   const CellFactory();
 
-  Cell create(CellId id, Position position, {Direction direction = Direction.up});
+  /// Crea una celda del tipo correspondiente con la identidad, posición y
+  /// dirección dadas.
+  Cell create(CellId id, Position position,
+      {Direction direction = Direction.up});
 }
 
+/// Fábrica concreta que produce [ArrowCell]s.
 class ArrowCellFactory extends CellFactory {
   const ArrowCellFactory();
 
@@ -27,6 +32,7 @@ class ArrowCellFactory extends CellFactory {
       ArrowCell(id, position, direction);
 }
 
+/// Fábrica concreta que produce [WallCell]s.
 class WallCellFactory extends CellFactory {
   const WallCellFactory();
 
@@ -36,6 +42,7 @@ class WallCellFactory extends CellFactory {
       WallCell(id, position);
 }
 
+/// Fábrica concreta que produce [EmptyCell]s.
 class EmptyCellFactory extends CellFactory {
   const EmptyCellFactory();
 
@@ -45,6 +52,7 @@ class EmptyCellFactory extends CellFactory {
       EmptyCell(id, position);
 }
 
+/// Fábrica concreta que produce [ExitCell]s.
 class ExitCellFactory extends CellFactory {
   const ExitCellFactory();
 
@@ -54,11 +62,12 @@ class ExitCellFactory extends CellFactory {
       ExitCell(id, position);
 }
 
-/// Selects the right [CellFactory] for a [CellType]. This Abstract-Factory-style
-/// dispatch lets data-driven code (e.g. a JSON level builder) turn a type token
-/// into the matching factory without a `switch` over concrete classes.
+/// Selecciona la [CellFactory] correcta para un [CellType]. Este despacho de
+/// estilo Abstract Factory permite que el código basado en datos (p.ej. un
+/// constructor de niveles JSON) convierta un token de tipo en la fábrica
+/// correspondiente sin un `switch` sobre clases concretas.
 class CellFactoryProvider {
-  static const Map<CellType, CellFactory> _factories = {
+  static const Map<CellType, CellFactory> _fabricas = {
     CellType.arrow: ArrowCellFactory(),
     CellType.wall: WallCellFactory(),
     CellType.empty: EmptyCellFactory(),
@@ -67,5 +76,6 @@ class CellFactoryProvider {
 
   const CellFactoryProvider();
 
-  CellFactory forType(CellType type) => _factories[type]!;
+  /// Devuelve la fábrica correspondiente al [type] dado.
+  CellFactory forType(CellType type) => _fabricas[type]!;
 }
