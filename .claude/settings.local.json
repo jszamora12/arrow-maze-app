@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(nest --version)",
+      "Bash(mkdir -p /Users/jszamora/arrow-maze-backend)",
+      "Read(//Users/jszamora/**)",
+      "Bash(nest new *)",
+      "Bash(ls /opt/homebrew/Caskroom/flutter 2>/dev/null || echo \"Flutter not yet installed\"; ls /Users/jszamora/arrow-maze-backend/src 2>/dev/null)",
+      "Bash(mkdir -p /Users/jszamora/arrow-maze-backend/src/domain/entities \\\\ *)",
+      "Bash(brew install *)",
+      "Bash(git init *)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)"
+    ]
+  }
+}
