@@ -1,1 +1,59 @@
-// TODO
+import '../../domain/entities/level.dart';
+import '../../domain/ports/i_level_repository.dart';
+import '../../domain/value_objects/level_id.dart';
+import '../mappers/level_mapper.dart';
+import '../models/level_data.dart';
+import 'data_sources.dart';
+
+/// Implementación offline-first de [ILevelRepository]: intenta refrescar el
+/// catálogo desde el backend y, si falla o llega vacío, sirve la caché local
+/// (sembrada desde assets en el arranque — jugar nunca depende de la red).
+class LevelRepositoryImpl implements ILevelRepository {
+  final ILevelRemoteDataSource _remote;
+  final ILevelLocalDataSource _local;
+
+  LevelRepositoryImpl(this._remote, this._local);
+
+  Future<List<LevelData>> _catalog() async {
+    try {
+      final fresh = await _remote.fetchLevels();
+      if (fresh.isNotEmpty) {
+        await _local.saveLevels(fresh);
+        return fresh;
+      }
+    } catch (_) {
+      // Sin conexión o backend caído: se sirve la caché sin propagar el error.
+    }
+    return _local.readLevels();
+  }
+
+  @override
+  Future<List<Level>> getAll() async {
+    final levels = (await _catalog()).map(LevelMapper.toDomain).toList()
+      ..sort((a, b) => a.number.compareTo(b.number));
+    return levels;
+  }
+
+  @override
+  Future<Level?> getById(LevelId id) async {
+    final data = await _find(id);
+    return data != null ? LevelMapper.toDomain(data) : null;
+  }
+
+  @override
+  Future<String> getLayoutJson(LevelId id) async {
+    final data = await _find(id);
+    if (data == null) {
+      throw StateError('No hay layout para el nivel $id');
+    }
+    return data.layoutJson;
+  }
+
+  Future<LevelData?> _find(LevelId id) async {
+    final catalog = await _catalog();
+    for (final level in catalog) {
+      if (level.id == id.value) return level;
+    }
+    return null;
+  }
+}
