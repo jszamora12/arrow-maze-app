@@ -181,12 +181,12 @@ ocurrida y aceptada: Fase 4 se adelantó a Fase 3-App por eficiencia; ver Estado
 | 2 | Código: Capa de Dominio (App + Backend), re-implementado sobre diagramas aprobados + tests. Feedback #2 Alonzo (Parcial #2): corrección de LevelRankingService/GlobalRankingService en scoring | ✅ Completo |
 | 3 | Diagramas: Capa de Casos de Uso (App + Backend) — Use Cases + puertos en Lucid | 🟡 Backend ✅ · App ⬜ **pendiente — siguiente acción inmediata** |
 | 4 | Código: Casos de Uso (App + Backend) — `application/use_cases/` + tests con mocks/fakes | ✅ Completo (backend 7 use cases incl. LoginUserUseCase; app 6 use cases + BaseUseCase Template Method + Command; 118 tests app en verde) |
-| 5 | AOP — App: logging/exception wrapper sobre Use Cases; Backend: LoggingInterceptor + ExceptionFilter (NestJS); estrategia SOLID documentada | ⬜ Pendiente |
+| 5 | AOP — App: logging/exception wrapper sobre Use Cases; Backend: LoggingInterceptor + ExceptionFilter (NestJS); estrategia SOLID documentada | ✅ Completo |
 | 6 | Diagramas: Capa de Infraestructura (App + Backend) — Backend: Controllers/DTOs/SupabaseRepos/JwtAdapter fusionados en un solo anillo (ver nota Alonzo arriba); App: HttpRepos/LocalRepos(Hive)/DTOs/Mappers | ⬜ Pendiente |
-| 7 | Código: Backend completo — NestJS Controllers + DTOs, repos Supabase, JWT auth (register/login), Swagger/OpenAPI, wiring DI en `app.module.ts` | ⬜ Pendiente |
-| 8 | Código: Capa de datos App — repos locales (Hive/Isar), repos remotos (HTTP/Dio), DTOs + Mappers, `DataSourceImpl`, patrones Adapter/Facade | ⬜ Pendiente |
-| 9 | Código: UI Flutter — ViewModels (Riverpod/MVVM), 6 pantallas (inicio, selección, juego, victoria, derrota, ajustes), sonido + i18n (ES/EN), 15 niveles en JSON, GoF faltantes sobre la marcha (Singleton, Decorator, Facade, Template Method de UI) | ⬜ Pendiente |
-| 10 | Tests + CI/CD — integración (App+Backend), widget tests Flutter, GitHub Actions por PR, contract tests Pact (opcional) | ⬜ Pendiente |
+| 7 | Código: Backend completo — NestJS Controllers + DTOs, repos Supabase, JWT auth (register/login), Swagger/OpenAPI, wiring DI en `app.module.ts` | ✅ Completo |
+| 8 | Código: Capa de datos App — repos locales (Hive), repos remotos (HTTP/Dio), modelos + Mappers, patrones Adapter/Facade (decisión: sin `UseCaseDataSource` genérico; repos implementan puertos de dominio) | ✅ Completo |
+| 9 | Código: UI Flutter — ViewModels (Riverpod/MVVM), 6 pantallas (inicio, selección, juego, victoria, derrota, ajustes) + leaderboard, sonido + i18n (ES/EN), 15 niveles en JSON, Singleton (AudioManager) y Facade (GameServiceFacade) | ✅ Completo |
+| 10 | Tests + CI/CD — integración (App+Backend), widget tests Flutter, GitHub Actions por PR | ✅ Completo (código; Pact no se hizo) |
 | 11 | Documentación — README completo en inglés (ambos repos), AI_USAGE.md, diagrama de capas CLEAN embebido, `/docs` con fuentes editables | ⬜ Pendiente |
 | 12 | Deploy — APK release en GitHub, backend deploy (Railway/Render). **Deadline: 03 julio 2026** | ⬜ Pendiente |
 | 13 | Guía de Desarrollo Personal — documento de metodología completa (arquitectura, proceso de diseño, patrones GoF, AOP sin librerías, flujo Git, uso de IA, lecciones aprendidas) como referencia para proyectos futuros | ⬜ Pendiente |
@@ -212,16 +212,55 @@ ocurrida y aceptada: Fase 4 se adelantó a Fase 3-App por eficiencia; ver Estado
 
 > Actualizar al terminar cada sesión
 
-**Última actualización**: 2026-07-07
-**Fase activa**: 3 (App) / 5 (tras cerrar 3) — ver detalle abajo
-**Completado**: Fases 0, 1, 2 y 4 completas. Fase 3 completa solo para Backend.
+**Última actualización**: 2026-07-07 (maratón Fases 5→10)
+**Fase activa**: 3 (App, diagrama) y 6 (diagramas de infraestructura) — todo el CÓDIGO de las fases 5, 7, 8, 9 y 10 está completo
+**Completado**: Fases 0, 1, 2, 4, 5, 7, 8, 9, 10. Fase 3 completa solo para Backend.
 
-### Siguiente acción inmediata (para la próxima sesión)
+### Maratón 2026-07-07 — resumen
 
-Cerrar Fase 3 para la App: generar `arrow-maze-app/docs/casos_de_uso_resumen.md` (mismo
-formato que el del backend, ver más abajo) para que el usuario lo pegue en el chat
-diagramador de Lucid y complete el diagrama de casos de uso de la App. Después de eso,
-**arrancar Fase 5 (AOP)** en ambos sistemas.
+**Backend** (43 unit + 11 e2e en verde, lint limpio):
+- Fase 5 AOP: `LoggingInterceptor`, jerarquía `DomainException` (shared-kernel) +
+  `HttpExceptionFilter` (400/401/404/409/422 en vez de 500), `BcryptPasswordHasher`,
+  `JwtTokenIssuer` (+`JwtStrategy`/`JwtAuthGuard` protegiendo POST /scores, /players/sync
+  y /levels; userId siempre sale del token, nunca del body).
+- Fase 7: repos Supabase para los 4 puertos (`interface_adapters/repositories/supabase/`)
+  con fallback automático a repos en memoria si faltan `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY`
+  (ver `.env.example` y `supabase/schema.sql`); `IEventBus` + `LoggingEventBus` (los use cases
+  publican eventos tras persistir; `ProgressSynced` ya se emite); `ProgressSyncService` inyectado;
+  `SyncProgress` ahora recibe primitivos (DTO plano) y devuelve resultado serializable;
+  `IUsernameDirectory` resuelve usernames reales del leaderboard; DTOs con class-validator +
+  Swagger en `/api`; ValidationPipe global (whitelist+transform) en `main.ts`; composition root
+  completo en `app.module.ts` (use cases como clases puras vía useFactory).
+- Fase 10: e2e con supertest (flujo completo) + CI restaurado (.github/workflows/ci.yml:
+  lint→unit→e2e→build). **OJO: push necesita token con scope workflow.**
+
+**App** (192 tests en verde, analyze limpio):
+- Fase 5 AOP: interfaz `UseCase<I,O>` (Component del Decorator), `LoggingUseCaseDecorator`,
+  `ExceptionHandlingUseCaseDecorator` (reintentos+fallback; AppException pasa intacta),
+  `AuthorizedUseCaseDecorator` + puerto `ISessionProvider`; jerarquía `AppException`;
+  puerto `ILogger` (impl: `PrintLogger`).
+- Fase 8: capa de datos offline-first — modelos `LevelData`/`ScoreData`, contratos de data
+  sources en `adapters/repositories/data_sources.dart`, gateways Dio (`ApiClient` Adapter +
+  level/score/auth gateways), DAOs Hive (level/player/score/session/settings), mappers
+  (basePoints=1000 constante, BoardId sale del layout), repos que implementan los puertos del
+  dominio, composition root get_it (`framework/di/injection_container.dart`) apilando los
+  decoradores AOP. `use_case_data_source.dart` eliminado (decisión: puertos de dominio directos).
+- Fase 9 UI: ViewModels MVVM (Game/LevelSelect/Leaderboard/Settings) con Riverpod
+  (ChangeNotifierProvider vía `flutter_riverpod/legacy.dart` — riverpod 3.x); 7 pantallas;
+  `GameServiceFacade` (GoF Facade); `AudioManager` Singleton con placeholders silenciosos
+  (`assets/audio/README.md`); i18n ES/EN (`AppStrings`); 15 niveles JSON deterministas en
+  `assets/levels/` (generados; resolubles, verificado por test BFS); niveles hard con límite
+  de tiempo (derrota por timeout en el ticker del GameViewModel).
+- Fase 10: test de integración end-to-end (`test/integration/`) sobre el grafo real de DI
+  con Hive temporal: juega el nivel 1 completo, verifica desbloqueo del 2 y persistencia.
+
+**Pendiente que debe proveer el usuario** (no bloqueó nada, hay fallbacks dev):
+1. Credenciales Supabase (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`) + ejecutar `supabase/schema.sql`.
+2. `JWT_SECRET` de producción (dev usa fallback documentado).
+3. Archivos de audio reales en `assets/audio/` (rotate/go/win/lose.mp3).
+4. Push de backend requiere token GitHub con scope `workflow` (ci.yml restaurado).
+
+**Siguientes fases**: 3-App y 6 (diagramas, fuera del maratón), 11 (docs), 12 (deploy), 13 (guía).
 
 ### Fase 4 — Casos de Uso (código) — resumen de lo hecho
 
