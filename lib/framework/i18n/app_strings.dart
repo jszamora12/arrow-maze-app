@@ -11,9 +11,10 @@ class AppStrings {
   final String level;
   final String locked;
   final String moves;
-  final String par;
+  final String arrowsLeft;
+  final String movesLeft;
   final String time;
-  final String go;
+  final String rotateHint;
   final String victory;
   final String defeat;
   final String defeatHint;
@@ -43,9 +44,10 @@ class AppStrings {
     required this.level,
     required this.locked,
     required this.moves,
-    required this.par,
+    required this.arrowsLeft,
+    required this.movesLeft,
     required this.time,
-    required this.go,
+    required this.rotateHint,
     required this.victory,
     required this.defeat,
     required this.defeatHint,
@@ -76,12 +78,13 @@ class AppStrings {
     level: 'Nivel',
     locked: 'Bloqueado',
     moves: 'Movimientos',
-    par: 'Par',
+    arrowsLeft: 'Flechas',
+    movesLeft: 'Movimientos',
     time: 'Tiempo',
-    go: '¡Ir!',
+    rotateHint: 'Toca una flecha para dispararla · mantenla pulsada para rotarla (gasta 1 movimiento)',
     victory: '¡Victoria!',
     defeat: 'Derrota',
-    defeatHint: 'El camino no llegó a la salida. ¡Inténtalo de nuevo!',
+    defeatHint: 'Te quedaste sin movimientos y aún hay flechas en el tablero. ¡Inténtalo de nuevo!',
     score: 'Puntuación',
     retry: 'Reintentar',
     nextLevel: 'Siguiente nivel',
@@ -109,12 +112,13 @@ class AppStrings {
     level: 'Level',
     locked: 'Locked',
     moves: 'Moves',
-    par: 'Par',
+    arrowsLeft: 'Arrows',
+    movesLeft: 'Moves',
     time: 'Time',
-    go: 'Go!',
+    rotateHint: 'Tap an arrow to fire it · long-press to rotate it (costs 1 move)',
     victory: 'Victory!',
     defeat: 'Defeat',
-    defeatHint: 'The path did not reach the exit. Try again!',
+    defeatHint: 'You ran out of moves with arrows still on the board. Try again!',
     score: 'Score',
     retry: 'Retry',
     nextLevel: 'Next level',

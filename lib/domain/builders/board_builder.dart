@@ -1,25 +1,20 @@
 import '../entities/board.dart';
 
-/// **Builder** (interfaz): contrato para construir un [Board] paso a paso.
+/// Interfaz del patrón **Builder** para construir tableros pieza a pieza.
 ///
-/// Separa la construcción del tablero de su representación final, permitiendo
-/// que el mismo proceso de construcción produzca tableros desde distintas fuentes
-/// (JSON, YAML, base de datos) sin modificar el código cliente. El [BoardFromJsonDirector]
-/// orquesta este proceso; las implementaciones concretas ([JsonBoardBuilder]) se
-/// encargan de los detalles de cada formato.
-abstract interface class BoardBuilder {
-  /// Añade una celda al tablero en construcción.
-  /// [data] es un mapa con al menos: 'id', 'type', 'row', 'col'.
-  /// Las celdas de flecha incluyen adicionalmente 'direction'.
+/// El Director alimenta al builder con datos crudos (mapas parseados del JSON
+/// del nivel) en el orden correcto; el builder concreto decide cómo convertir
+/// cada pieza en objetos del dominio.
+abstract class BoardBuilder {
+  /// Agrega un tile del tablero desde sus datos crudos.
   void addCell(Map<String, dynamic> data);
 
-  /// Añade una arista dirigida al grafo del tablero.
-  /// [data] contiene: 'from' (CellId), 'direction', 'to' (CellId).
-  void addEdge(Map<String, dynamic> data);
+  /// Agrega una flecha desde sus datos crudos.
+  void addArrow(Map<String, dynamic> data);
 
-  /// Ensambla y devuelve el [Board] con las celdas y aristas añadidas.
+  /// Ensambla el tablero validando los invariantes del agregado.
   Board build();
 
-  /// Reinicia el estado interno para reutilizar el builder.
+  /// Limpia el estado interno para construir otro tablero.
   void reset();
 }

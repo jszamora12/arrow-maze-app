@@ -5,102 +5,98 @@ import 'package:arrow_maze_app/domain/value_objects/level_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  const config = LevelConfig(parMoves: 3, basePoints: 1000);
+  const config = LevelConfig(moveLimit: 10, basePoints: 1000);
 
   group('MovesAndTimeScoringStrategy', () {
     const strategy = MovesAndTimeScoringStrategy(
-      penaltyPerExtraMove: 50,
-      penaltyPerSecond: 5,
+      bonusPerRemainingMove: 25,
+      penaltyPerSecond: 2,
     );
 
-    test('should_award_base_points_when_at_par_and_no_time_on_easy', () {
+    test('should_add_bonus_per_remaining_move_when_under_budget', () {
+      // Arrange: 6 usados de 10 → 4 sobrantes; 10 s de reloj
       final score = strategy.score(
         config: config,
-        moves: 3,
-        elapsed: Duration.zero,
-        difficulty: Difficulty.easy,
-      );
-      expect(score.points, 1000);
-    });
-
-    test('should_subtract_penalty_when_over_par_moves', () {
-      // 2 extra moves * 50 = 100 penalty.
-      final score = strategy.score(
-        config: config,
-        moves: 5,
-        elapsed: Duration.zero,
-        difficulty: Difficulty.easy,
-      );
-      expect(score.points, 900);
-    });
-
-    test('should_subtract_penalty_when_time_elapses', () {
-      // 10s * 5 = 50 penalty.
-      final score = strategy.score(
-        config: config,
-        moves: 3,
+        moves: 6,
         elapsed: const Duration(seconds: 10),
         difficulty: Difficulty.easy,
       );
-      expect(score.points, 950);
+
+      // Assert: 1000 + 4*25 − 10*2 = 1080
+      expect(score.points, 1080);
+      expect(score.moves, 6);
     });
 
-    test('should_apply_difficulty_multiplier_when_hard', () {
-      // 1000 * 2.0 = 2000.
+    test('should_scale_by_multiplier_when_difficulty_is_hard', () {
       final score = strategy.score(
         config: config,
-        moves: 3,
-        elapsed: Duration.zero,
+        moves: 6,
+        elapsed: const Duration(seconds: 10),
         difficulty: Difficulty.hard,
       );
-      expect(score.points, 2000);
+
+      // (1000 + 100 − 20) × 2.0
+      expect(score.points, 2160);
     });
 
-    test('should_floor_points_at_zero_when_penalties_exceed_base', () {
+    test('should_floor_at_zero_when_time_penalty_exceeds_base', () {
       final score = strategy.score(
         config: config,
-        moves: 100,
-        elapsed: const Duration(minutes: 10),
+        moves: 10, // sin bono
+        elapsed: const Duration(seconds: 600), // −1200
         difficulty: Difficulty.easy,
       );
+
       expect(score.points, 0);
+    });
+
+    test('should_give_no_bonus_when_budget_fully_spent', () {
+      final score = strategy.score(
+        config: config,
+        moves: 10,
+        elapsed: Duration.zero,
+        difficulty: Difficulty.easy,
+      );
+
+      expect(score.points, 1000);
     });
   });
 
-  group('ScoringService (Strategy context)', () {
-    test('should_delegate_to_injected_strategy_when_calculating', () {
+  group('ScoringService (contexto del Strategy)', () {
+    test('should_delegate_to_current_strategy_when_calculating', () {
       final service = ScoringService(const MovesAndTimeScoringStrategy());
+
       final score = service.calculate(
         config: config,
-        moves: 3,
+        moves: 10,
         elapsed: Duration.zero,
         difficulty: Difficulty.easy,
       );
+
       expect(score.points, 1000);
     });
 
-    test('should_change_result_when_strategy_swapped_at_runtime', () {
-      // Arrange: TimeAttack ignores moves entirely.
+    test('should_change_algorithm_when_strategy_swapped_at_runtime', () {
+      // Arrange
       final service = ScoringService(const MovesAndTimeScoringStrategy());
-      final withMoves = service.calculate(
+      final before = service.calculate(
         config: config,
-        moves: 10,
-        elapsed: Duration.zero,
+        moves: 2, // muchos movimientos sobrantes → bono alto
+        elapsed: const Duration(seconds: 30),
         difficulty: Difficulty.easy,
       );
 
-      // Act
+      // Act: TimeAttack ignora los movimientos
       service.strategy = const TimeAttackScoringStrategy();
-      final timeAttack = service.calculate(
+      final after = service.calculate(
         config: config,
-        moves: 10,
-        elapsed: Duration.zero,
+        moves: 2,
+        elapsed: const Duration(seconds: 30),
         difficulty: Difficulty.easy,
       );
 
-      // Assert: same inputs, different algorithm, different score.
-      expect(withMoves.points, isNot(timeAttack.points));
-      expect(timeAttack.points, 1000); // moves ignored, no time
+      // Assert: mismo insumo, puntuaciones distintas → el algoritmo cambió
+      expect(before.points, isNot(after.points));
     });
   });
 }

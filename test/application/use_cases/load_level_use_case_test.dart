@@ -8,52 +8,44 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support.dart';
 
-const _layoutJson = '''
-{
-  "id": "board-1",
-  "startCellId": "c0",
-  "cells": [
-    {"id": "c0", "type": "arrow", "row": 0, "col": 0, "direction": "right"},
-    {"id": "c1", "type": "exit", "row": 0, "col": 1}
-  ],
-  "edges": [
-    {"from": "c0", "direction": "right", "to": "c1"}
-  ]
-}
-''';
-
-LoadLevelUseCase buildUseCase(FakeLevelRepository repo) => LoadLevelUseCase(
-      repo,
-      BoardFromJsonDirector(JsonBoardBuilder(const CellFactoryProvider())),
-    );
+const _layout = '{"id":"board-1",'
+    '"cells":['
+    '{"id":"t-0-0","type":"floor","row":0,"col":0},'
+    '{"id":"t-0-1","type":"floor","row":0,"col":1},'
+    '{"id":"t-0-2","type":"wall","row":0,"col":2}],'
+    '"arrows":[{"id":"a1","color":3,"direction":"left",'
+    '"body":[{"row":0,"col":1},{"row":0,"col":0}]}]}';
 
 void main() {
+  final director =
+      BoardFromJsonDirector(JsonBoardBuilder(const CellFactoryProvider()));
+
   group('LoadLevelUseCase', () {
-    test('should_build_session_with_board_when_level_exists', () async {
+    test('should_build_session_with_arrows_when_level_exists', () async {
       // Arrange
+      final level = buildLevel(id: 'L1');
       final repo = FakeLevelRepository(
-        levels: {'L1': buildLevel(id: 'L1')},
-        layouts: {'L1': _layoutJson},
+        levels: {'L1': level},
+        layouts: {'L1': _layout},
       );
-      final useCase = buildUseCase(repo);
+      final useCase = LoadLevelUseCase(repo, director);
 
       // Act
       final session = await useCase.execute(const LevelId('L1'));
 
-      // Assert
-      expect(session.level.id, const LevelId('L1'));
-      expect(session.board.cellCount, 2);
-      expect(session.board.startCellId, cid('c0'));
-      expect(session.state, const MenuState()); // inicia en Menú
+      // Assert: tablero construido con tiles, pared y flecha; sesión en Menú
+      expect(session.level, level);
+      expect(session.board.cellCount, 3);
+      expect(session.board.remainingArrows, 1);
+      expect(session.board.wallPositions, hasLength(1));
+      expect(session.state, isA<MenuState>());
     });
 
-    test('should_throw_when_level_not_found', () async {
-      // Arrange
-      final useCase = buildUseCase(FakeLevelRepository());
+    test('should_throw_when_level_does_not_exist', () async {
+      final useCase = LoadLevelUseCase(FakeLevelRepository(), director);
 
-      // Act & Assert
       await expectLater(
-        useCase.execute(const LevelId('missing')),
+        useCase.execute(const LevelId('nope')),
         throwsStateError,
       );
     });

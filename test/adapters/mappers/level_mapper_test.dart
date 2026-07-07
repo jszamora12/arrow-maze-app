@@ -22,7 +22,7 @@ void main() {
       expect(level.id.value, 'L3');
       expect(level.number, 3);
       expect(level.difficulty, Difficulty.hard);
-      expect(level.config.parMoves, 2);
+      expect(level.config.moveLimit, 2);
       expect(level.config.timeLimit, const Duration(seconds: 90));
       expect(level.config.basePoints, LevelMapper.basePoints);
     });

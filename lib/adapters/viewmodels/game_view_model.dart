@@ -2,59 +2,64 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../domain/entities/arrow.dart';
 import '../../domain/entities/cell.dart';
 import '../../domain/entities/game_session.dart';
 import '../../domain/states/game_state.dart';
-import '../../domain/value_objects/cell_id.dart';
+import '../../domain/value_objects/arrow_id.dart';
 import '../../domain/value_objects/level_id.dart';
+import '../../domain/value_objects/position.dart';
 import '../../domain/value_objects/score.dart';
-import '../../domain/value_objects/traversal.dart';
 import '../facades/game_service_facade.dart';
 
 /// Fases visuales de la partida que la pantalla de juego renderiza.
-enum GamePhase { loading, playing, resolving, victory, defeat, error }
+enum GamePhase { loading, playing, victory, defeat, error }
 
 /// ViewModel MVVM de la pantalla de juego.
 ///
-/// Orquesta la partida a través del [GameServiceFacade] (nunca toca el
-/// dominio directamente para mutar; solo lee para renderizar) y expone
-/// estado observable: fase, celda del personaje, camino recorrido, contadores.
+/// Orquesta la partida a través del [GameServiceFacade] y expone estado
+/// observable: fase, tiles, flechas restantes, presupuesto de movimientos y
+/// la última flecha bloqueada (para el destello de feedback). Tocar una
+/// flecha la dispara; mantenerla pulsada la rota (penitencia: gasta 1
+/// movimiento igual que un disparo).
 class GameViewModel extends ChangeNotifier {
   final GameServiceFacade _game;
   final Future<void> Function(String)? _playSound;
-  final Duration stepDelay;
+
+  /// Cuánto dura el destello de "flecha bloqueada" antes de apagarse.
+  final Duration blockedFlashDuration;
 
   GameViewModel(
     this._game, {
     this._playSound,
-    this.stepDelay = const Duration(milliseconds: 220),
+    this.blockedFlashDuration = const Duration(milliseconds: 350),
   });
 
   GameSession? _session;
   GamePhase _phase = GamePhase.loading;
-  CellId? _playerCellId;
-  List<CellId> _trail = const [];
+  ArrowId? _blockedArrowId;
   Score? _finalScore;
-  PathOutcome? _lastOutcome;
   Timer? _ticker;
+  Timer? _flashTimer;
   bool _disposed = false;
 
   GameSession? get session => _session;
   GamePhase get phase => _phase;
-  CellId? get playerCellId => _playerCellId;
-  List<CellId> get trail => _trail;
+
+  /// La flecha cuyo último disparo chocó (para el destello), o null.
+  ArrowId? get blockedArrowId => _blockedArrowId;
+
   Score? get finalScore => _finalScore;
-  PathOutcome? get lastOutcome => _lastOutcome;
-  int get moveCount => _session?.moveCount ?? 0;
+  int get movesUsed => _session?.movesUsed ?? 0;
+  int get movesRemaining => _session?.movesRemaining ?? 0;
+  int get remainingArrows => _session?.board.remainingArrows ?? 0;
   Duration get elapsed => _session?.elapsed ?? Duration.zero;
 
-  /// Segundos restantes en niveles con límite, o null si no hay límite.
-  int? get remainingSeconds {
-    final limit = _session?.level.config.timeLimit;
-    if (limit == null) return null;
-    final left = limit - elapsed;
-    return left.isNegative ? 0 : left.inSeconds;
-  }
+  /// Tiles del tablero para renderizar (vacío mientras carga).
+  List<Cell> get tiles => _session?.board.cells ?? const [];
+
+  /// Flechas aún en el tablero.
+  List<Arrow> get arrows => _session?.board.arrows ?? const [];
 
   /// Carga el nivel, arranca la partida y el reloj.
   Future<void> loadAndStart(LevelId levelId) async {
@@ -64,8 +69,6 @@ class GameViewModel extends ChangeNotifier {
       final session = await _game.loadLevel(levelId);
       _session = session;
       session.begin();
-      _playerCellId = session.board.startCellId;
-      _trail = [session.board.startCellId];
       _phase = GamePhase.playing;
       _startTicker();
     } catch (_) {
@@ -74,71 +77,71 @@ class GameViewModel extends ChangeNotifier {
     _notify();
   }
 
-  /// Rota la celda tocada (solo si es interactiva y se está jugando).
-  Future<void> rotate(CellId cellId) async {
+  /// Dispara la flecha que ocupa [position] (tap del jugador).
+  /// Gasta un movimiento salga o choque; ignora taps sobre celdas vacías.
+  Future<void> fireAt(Position position) async {
     final session = _session;
     if (session == null || _phase != GamePhase.playing) return;
-    if (!session.board.cellById(cellId).isInteractive) return;
+    final arrow = session.board.arrowAt(position);
+    if (arrow == null) return;
 
-    await _game.rotate(session, cellId);
-    unawaited(_playSound?.call('rotate'));
-    _notify();
+    final result = await _game.fire(session, arrow.id);
+
+    if (result.isCleared) {
+      unawaited(_playSound?.call('go'));
+    } else {
+      _flashBlocked(arrow.id);
+    }
+    await _settleAfterAction(session);
   }
 
-  /// Lanza el recorrido: anima el camino y cierra con victoria o derrota.
-  Future<void> go() async {
+  /// Acción opcional con penitencia: rota la punta de la flecha en [position]
+  /// (long-press del jugador). Gasta un movimiento igual que un disparo.
+  Future<void> rotateAt(Position position) async {
     final session = _session;
     if (session == null || _phase != GamePhase.playing) return;
+    final arrow = session.board.arrowAt(position);
+    if (arrow == null) return;
 
-    _phase = GamePhase.resolving;
-    _notify();
-    unawaited(_playSound?.call('go'));
+    await _game.rotate(session, arrow.id);
+    unawaited(_playSound?.call('rotate'));
+    await _settleAfterAction(session);
+  }
 
-    final path = await _game.resolvePath(session);
-    _lastOutcome = path.outcome;
-
-    for (final cellId in path.path) {
-      _playerCellId = cellId;
-      _trail = path.path.sublist(0, path.path.indexOf(cellId) + 1);
-      _notify();
-      await Future<void>.delayed(stepDelay);
-    }
-
-    final score = await _game.checkVictory(session, path);
-    _stopTicker();
-
-    if (score != null) {
-      _finalScore = score;
-      await _game.submitScore(session.level.id, score);
+  /// Tras cada acción, refleja el estado del dominio en la fase visual y
+  /// cierra la partida (persistir score / sonidos de fin).
+  Future<void> _settleAfterAction(GameSession session) async {
+    final state = session.state;
+    if (state is VictoryState) {
+      _finalScore = session.score;
       _phase = GamePhase.victory;
+      _stopTicker();
+      // Se espera el submit: el progreso/desbloqueo debe estar persistido
+      // antes de navegar a la pantalla de victoria.
+      await _game.submitScore(session.level.id, session.score!);
       unawaited(_playSound?.call('win'));
-    } else {
+    } else if (state is GameOverState) {
       _phase = GamePhase.defeat;
+      _stopTicker();
       unawaited(_playSound?.call('lose'));
     }
     _notify();
   }
 
-  /// Celdas del tablero para renderizar (vacío mientras carga).
-  List<Cell> get cells => _session?.board.cells ?? const [];
+  void _flashBlocked(ArrowId id) {
+    _blockedArrowId = id;
+    _flashTimer?.cancel();
+    _flashTimer = Timer(blockedFlashDuration, () {
+      _blockedArrowId = null;
+      _notify();
+    });
+  }
 
   void _startTicker() {
     _ticker?.cancel();
+    // El tiempo solo presiona la puntuación: no hay derrota por timeout.
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      final session = _session;
-      if (session == null) return;
-      session.tick(const Duration(seconds: 1));
-
-      // Derrota por tiempo agotado en niveles cronometrados.
-      final limit = session.level.config.timeLimit;
-      if (limit != null &&
-          session.elapsed >= limit &&
-          session.state is PlayingState) {
-        session.lose();
-        _phase = GamePhase.defeat;
-        _stopTicker();
-        unawaited(_playSound?.call('lose'));
-      }
+      _session?.tick(const Duration(seconds: 1));
       _notify();
     });
   }
@@ -156,6 +159,7 @@ class GameViewModel extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _stopTicker();
+    _flashTimer?.cancel();
     super.dispose();
   }
 }

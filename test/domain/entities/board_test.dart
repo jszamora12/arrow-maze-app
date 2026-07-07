@@ -1,97 +1,86 @@
 import 'package:arrow_maze_app/domain/entities/board.dart';
 import 'package:arrow_maze_app/domain/entities/board_group.dart';
+import 'package:arrow_maze_app/domain/value_objects/arrow_id.dart';
 import 'package:arrow_maze_app/domain/value_objects/board_id.dart';
 import 'package:arrow_maze_app/domain/value_objects/direction.dart';
+import 'package:arrow_maze_app/domain/value_objects/position.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support.dart';
 
 void main() {
-  group('Board construction', () {
-    test('should_throw_when_start_cell_not_on_board', () {
-      final root = BoardGroup('b', [arrow('a', Direction.up)]);
-      expect(
-        () => Board(id: const BoardId('b'), root: root, startCellId: id('missing')),
-        throwsArgumentError,
-      );
-    });
-
-    test('should_throw_when_start_cell_not_traversable', () {
-      final root = BoardGroup('b', [wall('w')]);
-      expect(
-        () => Board(id: const BoardId('b'), root: root, startCellId: id('w')),
-        throwsArgumentError,
-      );
-    });
-
-    test('should_count_cells_via_composite_when_built', () {
-      final root = BoardGroup('b', [arrow('a', Direction.up), wall('w'), exit('e')]);
-      final board = Board(id: const BoardId('b'), root: root, startCellId: id('a'));
-      expect(board.cellCount, 3);
-    });
-  });
-
-  group('Board graph edges', () {
-    test('should_return_neighbor_when_edge_exists', () {
+  group('Board (raíz de agregado)', () {
+    test('should_index_tiles_and_arrows_when_built', () {
       // Arrange
-      final root = BoardGroup('b', [arrow('a', Direction.right), exit('e')]);
-      final board = Board(id: const BoardId('b'), root: root, startCellId: id('a'))
-        ..connect(id('a'), Direction.right, id('e'));
-
-      // Act
-      final neighbor = board.neighbor(id('a'), Direction.right);
+      final board = tangledBoard();
 
       // Assert
-      expect(neighbor, isNotNull);
-      expect(neighbor!.id, id('e'));
+      expect(board.cellCount, 9);
+      expect(board.remainingArrows, 2);
+      expect(board.hasTileAt(const Position(0, 0)), isTrue);
+      expect(board.hasTileAt(const Position(9, 9)), isFalse);
     });
 
-    test('should_return_null_when_no_edge_in_direction', () {
-      final root = BoardGroup('b', [arrow('a', Direction.up)]);
-      final board = Board(id: const BoardId('b'), root: root, startCellId: id('a'));
-      expect(board.neighbor(id('a'), Direction.up), isNull);
-    });
-
-    test('should_throw_when_connecting_unknown_cell', () {
-      final root = BoardGroup('b', [arrow('a', Direction.up)]);
-      final board = Board(id: const BoardId('b'), root: root, startCellId: id('a'));
+    test('should_reject_arrow_when_it_rests_outside_the_tiles', () {
       expect(
-        () => board.connect(id('a'), Direction.up, id('ghost')),
+        () => gridBoard(2, 2, [
+          arrow('a1', Direction.up, [(5, 5)]),
+        ]),
         throwsArgumentError,
       );
     });
-  });
 
-  group('Board cell access', () {
-    test('should_throw_when_cell_id_unknown', () {
-      final root = BoardGroup('b', [arrow('a', Direction.up)]);
-      final board = Board(id: const BoardId('b'), root: root, startCellId: id('a'));
-      expect(() => board.cellById(id('nope')), throwsArgumentError);
+    test('should_reject_arrow_when_it_rests_on_a_wall', () {
+      final root = BoardGroup('g', [floor(0, 0), wall(0, 1)]);
+
+      expect(
+        () => Board(id: const BoardId('b'), root: root, arrows: [
+          arrow('a1', Direction.up, [(0, 1)]),
+        ]),
+        throwsArgumentError,
+      );
     });
 
-    test('should_rotate_arrow_when_cell_interactive', () {
+    test('should_reject_arrows_when_they_overlap', () {
+      expect(
+        () => gridBoard(3, 3, [
+          arrow('a1', Direction.up, [(1, 1)]),
+          arrow('a2', Direction.down, [(1, 1), (1, 2)]),
+        ]),
+        throwsArgumentError,
+      );
+    });
+
+    test('should_find_arrow_by_any_body_cell_when_hit_testing', () {
+      // Arrange: el tap vale sobre la cabeza o el cuerpo
+      final board = tangledBoard();
+
+      // Act & Assert
+      expect(board.arrowAt(const Position(2, 2))?.id, const ArrowId('a2'));
+      expect(board.arrowAt(const Position(1, 2))?.id, const ArrowId('a2'));
+      expect(board.arrowAt(const Position(0, 0)), isNull);
+    });
+
+    test('should_report_cleared_when_all_arrows_removed', () {
       // Arrange
-      final cell = arrow('a', Direction.up);
-      final board = Board(id: const BoardId('b'), root: BoardGroup('b', [cell]), startCellId: id('a'));
+      final board = tangledBoard();
+      expect(board.isCleared, isFalse);
 
       // Act
-      board.rotateCell(id('a'));
+      board.removeArrow(const ArrowId('a1'));
+      board.removeArrow(const ArrowId('a2'));
 
       // Assert
-      expect(cell.direction, Direction.right);
+      expect(board.isCleared, isTrue);
+      expect(board.remainingArrows, 0);
     });
 
-    test('should_throw_state_error_when_rotating_non_interactive_cell', () {
-      final root = BoardGroup('b', [arrow('a', Direction.up), wall('w')]);
-      final board = Board(id: const BoardId('b'), root: root, startCellId: id('a'));
-      expect(() => board.rotateCell(id('w')), throwsStateError);
-    });
+    test('should_expose_wall_positions_when_asked', () {
+      final root = BoardGroup('g', [floor(0, 0), wall(1, 0)]);
+      final board = Board(id: const BoardId('b'), root: root);
 
-    test('should_list_only_interactive_cells_when_queried', () {
-      final root = BoardGroup('b', [arrow('a', Direction.up), wall('w'), exit('e')]);
-      final board = Board(id: const BoardId('b'), root: root, startCellId: id('a'));
-      expect(board.interactiveCells.length, 1);
-      expect(board.interactiveCells.single.id, id('a'));
+      expect(board.wallPositions, {const Position(1, 0)});
+      expect(board.isWallAt(const Position(1, 0)), isTrue);
     });
   });
 }

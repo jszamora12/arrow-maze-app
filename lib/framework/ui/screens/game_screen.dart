@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../adapters/viewmodels/game_view_model.dart';
+import '../../i18n/app_strings.dart';
 import '../../routes/app_routes.dart';
 import '../providers.dart';
 import '../widgets/board_widget.dart';
 
-/// Pantalla de juego: tablero interactivo, HUD y botón de lanzar recorrido.
+/// Pantalla de juego: tablero neón interactivo y HUD de flechas/movimientos.
 class GameScreen extends ConsumerStatefulWidget {
   final GameArgs args;
 
@@ -51,26 +52,24 @@ class _GameScreenState extends ConsumerState<GameScreen> {
               _Hud(strings: strings, vm: vm),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(16),
                   child: Center(
                     child: BoardWidget(
-                      cells: vm.cells,
-                      playerCellId: vm.playerCellId,
-                      trail: vm.trail,
-                      onCellTap: vm.rotate,
+                      tiles: vm.tiles,
+                      arrows: vm.arrows,
+                      blockedArrowId: vm.blockedArrowId,
+                      onCellTap: vm.fireAt,
+                      onCellLongPress: vm.rotateAt,
                     ),
                   ),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(16),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: vm.phase == GamePhase.playing ? vm.go : null,
-                    icon: const Icon(Icons.play_arrow),
-                    label: Text(strings.go),
-                  ),
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+                child: Text(
+                  strings.rotateHint,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
             ],
@@ -111,34 +110,46 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 }
 
 class _Hud extends StatelessWidget {
-  final dynamic strings;
+  final AppStrings strings;
   final GameViewModel vm;
 
   const _Hud({required this.strings, required this.vm});
 
   @override
   Widget build(BuildContext context) {
-    final remaining = vm.remainingSeconds;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          _stat('${strings.moves}', '${vm.moveCount}'),
-          _stat('${strings.par}', '${vm.session?.level.config.parMoves ?? '-'}'),
-          _stat(
-            '${strings.time}',
-            remaining != null ? '${remaining}s' : '${vm.elapsed.inSeconds}s',
+          _stat(context, strings.movesLeft, '${vm.movesRemaining}'),
+          // El contador central: flechas que quedan por despejar.
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 8),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Text(
+              '${vm.remainingArrows}',
+              style: Theme.of(context)
+                  .textTheme
+                  .headlineMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
+            ),
           ),
+          _stat(context, strings.time, '${vm.elapsed.inSeconds}s'),
         ],
       ),
     );
   }
 
-  Widget _stat(String label, String value) => Column(
+  Widget _stat(BuildContext context, String label, String value) => Column(
         children: [
           Text(label, style: const TextStyle(fontSize: 12)),
-          Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          Text(value,
+              style:
+                  const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         ],
       );
 }

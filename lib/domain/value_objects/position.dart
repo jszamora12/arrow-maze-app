@@ -33,6 +33,25 @@ class Position {
     }
   }
 
+  /// Posición resultante de trasladarse [steps] celdas hacia [direction]
+  /// (traslación rígida del disparo de una flecha).
+  Position translated(Direction direction, int steps) {
+    switch (direction) {
+      case Direction.up:
+        return Position(row - steps, col);
+      case Direction.down:
+        return Position(row + steps, col);
+      case Direction.left:
+        return Position(row, col - steps);
+      case Direction.right:
+        return Position(row, col + steps);
+    }
+  }
+
+  /// Si [other] es vecina ortogonal inmediata (contigüidad del cuerpo de una flecha).
+  bool isAdjacentTo(Position other) =>
+      (row - other.row).abs() + (col - other.col).abs() == 1;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||

@@ -1,120 +1,133 @@
-import 'package:arrow_maze_app/domain/entities/board.dart';
-import 'package:arrow_maze_app/domain/entities/board_group.dart';
 import 'package:arrow_maze_app/domain/entities/game_session.dart';
-import 'package:arrow_maze_app/domain/entities/level.dart';
+import 'package:arrow_maze_app/domain/services/arrow_firing_service.dart';
 import 'package:arrow_maze_app/domain/states/game_state.dart';
-import 'package:arrow_maze_app/domain/value_objects/board_id.dart';
-import 'package:arrow_maze_app/domain/value_objects/difficulty.dart';
+import 'package:arrow_maze_app/domain/value_objects/arrow_id.dart';
 import 'package:arrow_maze_app/domain/value_objects/direction.dart';
-import 'package:arrow_maze_app/domain/value_objects/level_config.dart';
-import 'package:arrow_maze_app/domain/value_objects/level_id.dart';
 import 'package:arrow_maze_app/domain/value_objects/score.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support.dart';
 
-GameSession buildSession() {
-  final board = Board(
-    id: const BoardId('b'),
-    root: BoardGroup('b', [arrow('a', Direction.up), exit('e')]),
-    startCellId: id('a'),
-  );
-  final level = Level(
-    id: const LevelId('L1'),
-    number: 1,
-    difficulty: Difficulty.easy,
-    boardId: const BoardId('b'),
-    config: const LevelConfig(parMoves: 2, basePoints: 1000),
-  );
-  return GameSession(level: level, board: board);
-}
-
 void main() {
-  group('GameSession lifecycle', () {
-    test('should_begin_in_menu_state_when_created', () {
-      expect(buildSession().state, const MenuState());
-    });
+  const firing = ArrowFiringService();
 
-    test('should_enter_playing_state_when_begun', () {
-      final session = buildSession()..begin();
-      expect(session.state, const PlayingState());
-    });
-
-    test('should_enter_paused_state_when_paused_while_playing', () {
-      final session = buildSession()
-        ..begin()
-        ..pause();
-      expect(session.state, const PausedState());
-    });
-
-    test('should_return_to_playing_when_resumed', () {
-      final session = buildSession()
-        ..begin()
-        ..pause()
-        ..resume();
-      expect(session.state, const PlayingState());
-    });
-  });
-
-  group('GameSession rotation rules', () {
-    test('should_throw_when_rotating_before_begin', () {
-      final session = buildSession();
-      expect(() => session.rotate(id('a')), throwsStateError);
-    });
-
-    test('should_increment_move_count_and_rotate_cell_when_playing', () {
+  group('GameSession', () {
+    test('should_spend_one_move_when_shot_clears', () {
       // Arrange
-      final session = buildSession()..begin();
+      final session = playingSession(board: singleArrowBoard());
 
       // Act
-      session.rotate(id('a'));
+      final result = session.fire(const ArrowId('a1'), firing);
 
       // Assert
-      expect(session.moveCount, 1);
-      expect(session.board.cellById(id('a')), isNotNull);
+      expect(result.isCleared, isTrue);
+      expect(session.movesUsed, 1);
+      expect(session.board.isCleared, isTrue);
     });
 
-    test('should_throw_when_rotating_while_paused', () {
-      final session = buildSession()
-        ..begin()
-        ..pause();
-      expect(() => session.rotate(id('a')), throwsStateError);
-    });
-  });
+    test('should_spend_one_move_even_when_shot_is_blocked', () {
+      // Regla central del juego: el intento cuesta, salga o choque
+      final session = playingSession(); // a1 bloqueada por a2
 
-  group('GameSession outcomes', () {
-    test('should_store_score_and_enter_victory_when_won', () {
+      final result = session.fire(const ArrowId('a1'), firing);
+
+      expect(result.isCleared, isFalse);
+      expect(session.movesUsed, 1);
+      expect(session.board.remainingArrows, 2); // nadie se despejó
+    });
+
+    test('should_spend_one_move_when_rotating_as_penance', () {
+      // Arrange: la rotación es opcional y cuesta igual que un disparo
+      final session = playingSession();
+
+      // Act
+      session.rotateArrow(const ArrowId('a1'));
+
+      // Assert
+      expect(session.movesUsed, 1);
+      expect(
+        session.board.arrowById(const ArrowId('a1')).direction,
+        Direction.down, // right → down (horario)
+      );
+    });
+
+    test('should_refuse_to_fire_when_budget_is_exhausted', () {
+      // Arrange: presupuesto de 1, gastado en un choque
+      final session = playingSession(moveLimit: 1);
+      session.fire(const ArrowId('a1'), firing); // choca y gasta el último
+
+      // Act & Assert
+      expect(session.isOutOfMoves, isTrue);
+      expect(
+        () => session.fire(const ArrowId('a2'), firing),
+        throwsStateError,
+      );
+    });
+
+    test('should_refuse_actions_when_not_playing', () {
+      // Arrange: sesión aún en el menú
+      final session = GameSession(
+        level: buildLevel(),
+        board: singleArrowBoard(),
+      );
+
+      // Act & Assert
+      expect(
+        () => session.fire(const ArrowId('a1'), firing),
+        throwsStateError,
+      );
+      expect(
+        () => session.rotateArrow(const ArrowId('a1')),
+        throwsStateError,
+      );
+    });
+
+    test('should_transition_to_victory_with_score_when_won', () {
       // Arrange
-      final session = buildSession()..begin();
-      const score = Score(points: 900, moves: 1, time: Duration(seconds: 5));
+      final session = playingSession(board: singleArrowBoard());
+      session.fire(const ArrowId('a1'), firing);
+      const score = Score(points: 900, moves: 1, time: Duration(seconds: 3));
 
       // Act
       session.win(score);
 
       // Assert
-      expect(session.state, const VictoryState());
+      expect(session.state, isA<VictoryState>());
       expect(session.score, score);
     });
 
-    test('should_enter_game_over_when_lost', () {
-      final session = buildSession()..begin();
-      session.lose();
-      expect(session.state, const GameOverState());
-      expect(session.state.isTerminal, isTrue);
-    });
-  });
+    test('should_transition_to_game_over_when_lost', () {
+      final session = playingSession();
 
-  group('GameSession time', () {
-    test('should_accumulate_time_when_playing', () {
-      final session = buildSession()..begin();
-      session.tick(const Duration(seconds: 3));
+      session.lose();
+
+      expect(session.state, isA<GameOverState>());
+    });
+
+    test('should_accumulate_time_only_while_playing_when_ticking', () {
+      // Arrange
+      final session = playingSession();
+      session.tick(const Duration(seconds: 2));
+
+      // Act: en pausa el reloj no corre
+      session.pause();
+      session.tick(const Duration(seconds: 9));
+      session.resume();
+      session.tick(const Duration(seconds: 1));
+
+      // Assert
       expect(session.elapsed, const Duration(seconds: 3));
     });
 
-    test('should_ignore_time_when_not_playing', () {
-      final session = buildSession(); // still in menu
-      session.tick(const Duration(seconds: 3));
-      expect(session.elapsed, Duration.zero);
+    test('should_report_moves_remaining_when_budget_partially_used', () {
+      final session = playingSession(moveLimit: 5);
+
+      session.fire(const ArrowId('a2'), firing); // despeja
+      session.fire(const ArrowId('a1'), firing); // ahora sale
+
+      expect(session.movesUsed, 2);
+      expect(session.movesRemaining, 3);
+      expect(session.isBoardCleared, isTrue);
     });
   });
 }

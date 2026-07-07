@@ -5,10 +5,11 @@ import 'package:arrow_maze_app/adapters/repositories/data_sources.dart';
 import 'package:arrow_maze_app/application/ports/i_session_provider.dart';
 
 /// Layout mínimo válido para el Director del dominio.
-const String sampleLayoutJson = '{"id":"board-1","startCellId":"a",'
-    '"cells":[{"id":"a","type":"arrow","row":0,"col":0,"direction":"right"},'
-    '{"id":"e","type":"exit","row":0,"col":1}],'
-    '"edges":[{"from":"a","direction":"right","to":"e"}]}';
+const String sampleLayoutJson = '{"id":"board-1",'
+    '"cells":[{"id":"t-0-0","type":"floor","row":0,"col":0},'
+    '{"id":"t-0-1","type":"floor","row":0,"col":1}],'
+    '"arrows":[{"id":"a1","color":0,"direction":"right",'
+    '"body":[{"row":0,"col":0}]}]}';
 
 LevelData levelData({
   String id = 'L1',

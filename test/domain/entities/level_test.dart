@@ -1,33 +1,24 @@
-import 'package:arrow_maze_app/domain/entities/level.dart';
-import 'package:arrow_maze_app/domain/value_objects/board_id.dart';
 import 'package:arrow_maze_app/domain/value_objects/difficulty.dart';
-import 'package:arrow_maze_app/domain/value_objects/level_config.dart';
-import 'package:arrow_maze_app/domain/value_objects/level_id.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Level buildLevel(String levelId) => Level(
-      id: LevelId(levelId),
-      number: 1,
-      difficulty: Difficulty.easy,
-      boardId: const BoardId('board-test'),
-      config: const LevelConfig(parMoves: 2, basePoints: 1000),
-    );
+import '../support.dart';
 
 void main() {
   group('Level', () {
     test('should_be_equal_when_ids_match', () {
-      // Entity identity equality, independent of other fields.
-      expect(buildLevel('L1'), buildLevel('L1'));
+      // Igualdad de entidad, independiente del resto de campos
+      expect(buildLevel(id: 'L1'), buildLevel(id: 'L1', number: 9));
     });
 
     test('should_not_be_equal_when_ids_differ', () {
-      expect(buildLevel('L1'), isNot(buildLevel('L2')));
+      expect(buildLevel(id: 'L1'), isNot(buildLevel(id: 'L2')));
     });
 
-    test('should_expose_difficulty_and_config_when_built', () {
-      final level = buildLevel('L1');
+    test('should_expose_difficulty_and_move_budget_when_built', () {
+      final level = buildLevel(moveLimit: 7);
+
       expect(level.difficulty, Difficulty.easy);
-      expect(level.config.parMoves, 2);
+      expect(level.config.moveLimit, 7);
     });
   });
 }

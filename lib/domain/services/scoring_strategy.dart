@@ -8,7 +8,7 @@ import '../value_objects/score.dart';
 /// tocar las entidades ni los casos de uso que solicitan la puntuación.
 abstract class ScoringStrategy {
   /// Calcula la puntuación dada la configuración del nivel, los movimientos
-  /// realizados, el tiempo transcurrido y la dificultad.
+  /// gastados, el tiempo transcurrido y la dificultad.
   Score score({
     required LevelConfig config,
     required int moves,
@@ -17,20 +17,20 @@ abstract class ScoringStrategy {
   });
 }
 
-/// Estrategia predeterminada requerida por el enunciado: puntúa según número de
-/// movimientos y tiempo usado. Parte de [LevelConfig.basePoints], resta una
-/// penalización por cada movimiento sobre el par y por cada segundo transcurrido,
-/// pone el mínimo en cero, luego escala por el multiplicador de dificultad.
+/// Estrategia predeterminada: premia la eficiencia. Parte de
+/// [LevelConfig.basePoints], suma un bono por cada movimiento que sobró del
+/// presupuesto, resta una penalización leve por segundo, pone el mínimo en
+/// cero y escala por el multiplicador de dificultad.
 class MovesAndTimeScoringStrategy implements ScoringStrategy {
-  /// Puntos descontados por cada movimiento que supere el par del nivel.
-  final int penaltyPerExtraMove;
+  /// Puntos ganados por cada movimiento no gastado del presupuesto.
+  final int bonusPerRemainingMove;
 
   /// Puntos descontados por cada segundo transcurrido.
   final int penaltyPerSecond;
 
   const MovesAndTimeScoringStrategy({
-    this.penaltyPerExtraMove = 50,
-    this.penaltyPerSecond = 5,
+    this.bonusPerRemainingMove = 25,
+    this.penaltyPerSecond = 2,
   });
 
   @override
@@ -40,12 +40,12 @@ class MovesAndTimeScoringStrategy implements ScoringStrategy {
     required Duration elapsed,
     required Difficulty difficulty,
   }) {
-    // Movimientos que superan el par (nunca negativo).
-    final extraMoves = (moves - config.parMoves).clamp(0, 1 << 30);
+    // Movimientos que sobraron del presupuesto (nunca negativo).
+    final remaining = (config.moveLimit - moves).clamp(0, 1 << 30);
 
     // Puntos brutos antes de escalar por dificultad.
-    final raw = config.basePoints -
-        extraMoves * penaltyPerExtraMove -
+    final raw = config.basePoints +
+        remaining * bonusPerRemainingMove -
         elapsed.inSeconds * penaltyPerSecond;
 
     // Piso en cero: el jugador nunca puede quedar con puntos negativos.

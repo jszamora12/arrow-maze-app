@@ -1,85 +1,45 @@
 import '../entities/cell.dart';
 import '../value_objects/cell_id.dart';
-import '../value_objects/direction.dart';
 import '../value_objects/position.dart';
 
-/// Tipos de celda que puede contener un nivel.
+/// Tipos de tile que un nivel puede declarar en su layout.
 enum CellType {
-  arrow('arrow'),
-  wall('wall'),
-  empty('empty'),
-  exit('exit');
+  floor('floor'),
+  wall('wall');
 
   final String value;
   const CellType(this.value);
 }
 
-/// **Factory Method**: creador abstracto cuyo método [create] es sobreescrito
-/// por cada fábrica concreta para producir un producto [Cell] concreto.
-///
-/// El código cliente (el constructor de niveles, los tests) depende de esta
-/// abstracción y nunca nombra directamente `ArrowCell`, `WallCell`... así que
-/// agregar un nuevo tipo de celda significa agregar una fábrica, no editar el
-/// código de creación existente (principio OCP).
+/// **Factory Method**: creador abstracto. Cada fábrica concreta sabe construir
+/// un tipo de tile; añadir un tipo nuevo es añadir una fábrica sin tocar el
+/// código que consume tiles (OCP).
 abstract class CellFactory {
   const CellFactory();
 
-  /// Crea una celda del tipo correspondiente con la identidad, posición y
-  /// dirección dadas.
-  Cell create(CellId id, Position position,
-      {Direction direction = Direction.up});
+  Cell create(CellId id, Position position);
 }
 
-/// Fábrica concreta que produce [ArrowCell]s.
-class ArrowCellFactory extends CellFactory {
-  const ArrowCellFactory();
+class FloorCellFactory extends CellFactory {
+  const FloorCellFactory();
 
   @override
-  Cell create(CellId id, Position position,
-          {Direction direction = Direction.up}) =>
-      ArrowCell(id, position, direction);
+  Cell create(CellId id, Position position) => FloorCell(id, position);
 }
 
-/// Fábrica concreta que produce [WallCell]s.
 class WallCellFactory extends CellFactory {
   const WallCellFactory();
 
   @override
-  Cell create(CellId id, Position position,
-          {Direction direction = Direction.up}) =>
-      WallCell(id, position);
+  Cell create(CellId id, Position position) => WallCell(id, position);
 }
 
-/// Fábrica concreta que produce [EmptyCell]s.
-class EmptyCellFactory extends CellFactory {
-  const EmptyCellFactory();
-
-  @override
-  Cell create(CellId id, Position position,
-          {Direction direction = Direction.up}) =>
-      EmptyCell(id, position);
-}
-
-/// Fábrica concreta que produce [ExitCell]s.
-class ExitCellFactory extends CellFactory {
-  const ExitCellFactory();
-
-  @override
-  Cell create(CellId id, Position position,
-          {Direction direction = Direction.up}) =>
-      ExitCell(id, position);
-}
-
-/// Selecciona la [CellFactory] correcta para un [CellType]. Este despacho de
-/// estilo Abstract Factory permite que el código basado en datos (p.ej. un
-/// constructor de niveles JSON) convierta un token de tipo en la fábrica
-/// correspondiente sin un `switch` sobre clases concretas.
+/// Proveedor estilo Abstract Factory: mapea el [CellType] declarado en el JSON
+/// del nivel a su fábrica concreta.
 class CellFactoryProvider {
   static const Map<CellType, CellFactory> _fabricas = {
-    CellType.arrow: ArrowCellFactory(),
+    CellType.floor: FloorCellFactory(),
     CellType.wall: WallCellFactory(),
-    CellType.empty: EmptyCellFactory(),
-    CellType.exit: ExitCellFactory(),
   };
 
   const CellFactoryProvider();

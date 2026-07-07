@@ -11,13 +11,13 @@ import '../../application/decorators/exception_handling_use_case_decorator.dart'
 import '../../application/decorators/logging_use_case_decorator.dart';
 import '../../application/ports/i_logger.dart';
 import '../../application/ports/i_session_provider.dart';
-import '../../application/commands/rotate_cell_command.dart';
+import '../../application/commands/fire_arrow_command.dart';
+import '../../application/commands/rotate_arrow_command.dart';
 import '../../application/use_cases/base_use_case.dart';
-import '../../application/use_cases/check_victory_use_case.dart';
+import '../../application/use_cases/fire_arrow_use_case.dart';
 import '../../application/use_cases/load_level_use_case.dart';
 import '../../application/use_cases/load_levels_use_case.dart';
-import '../../application/use_cases/resolve_path_use_case.dart';
-import '../../application/use_cases/rotate_cell_use_case.dart';
+import '../../application/use_cases/rotate_arrow_use_case.dart';
 import '../../application/use_cases/submit_score_use_case.dart';
 import '../../application/use_cases/use_case.dart';
 import '../../domain/builders/board_from_json_director.dart';
@@ -27,14 +27,11 @@ import '../../domain/factories/cell_factory.dart';
 import '../../domain/ports/i_level_repository.dart';
 import '../../domain/ports/i_player_repository.dart';
 import '../../domain/ports/i_score_repository.dart';
-import '../../domain/services/path_resolution_service.dart';
-import '../../domain/services/player_movement_service.dart';
 import '../../domain/services/scoring_service.dart';
 import '../../domain/services/scoring_strategy.dart';
 import '../../domain/states/game_state.dart';
+import '../../domain/value_objects/firing.dart';
 import '../../domain/value_objects/level_id.dart';
-import '../../domain/value_objects/score.dart';
-import '../../domain/value_objects/traversal.dart';
 import '../local/level_dao.dart';
 import '../local/player_dao.dart';
 import '../local/score_dao.dart';
@@ -141,9 +138,6 @@ void registerDependencies(
     ..registerLazySingleton<ScoringService>(
       () => ScoringService(const MovesAndTimeScoringStrategy()),
     )
-    ..registerLazySingleton<PathResolutionService>(
-      () => const PathResolutionService(PlayerMovementService()),
-    )
     ..registerFactory<BoardFromJsonDirector>(
       () => BoardFromJsonDirector(JsonBoardBuilder(const CellFactoryProvider())),
     );
@@ -178,20 +172,11 @@ void registerDependencies(
         'LoadLevel',
       ),
     )
-    ..registerLazySingleton<UseCase<RotateCellCommand, GameState>>(
-      () => aop(RotateCellUseCase(), 'RotateCell'),
+    ..registerLazySingleton<UseCase<FireArrowCommand, FireResult>>(
+      () => aop(FireArrowUseCase(container<ScoringService>()), 'FireArrow'),
     )
-    ..registerLazySingleton<UseCase<GameSession, PathResult>>(
-      () => aop(
-        ResolvePathUseCase(container<PathResolutionService>()),
-        'ResolvePath',
-      ),
-    )
-    ..registerLazySingleton<UseCase<CheckVictoryInput, Score?>>(
-      () => aop(
-        CheckVictoryUseCase(container<ScoringService>()),
-        'CheckVictory',
-      ),
+    ..registerLazySingleton<UseCase<RotateArrowCommand, GameState>>(
+      () => aop(RotateArrowUseCase(), 'RotateArrow'),
     )
     ..registerLazySingleton<UseCase<SubmitScoreInput, void>>(
       () => aop(
@@ -207,9 +192,8 @@ void registerDependencies(
   container.registerLazySingleton<GameServiceFacade>(
     () => GameServiceFacade(
       loadLevel: container(),
-      rotateCell: container(),
-      resolvePath: container(),
-      checkVictory: container(),
+      fireArrow: container(),
+      rotateArrow: container(),
       submitScore: container(),
     ),
   );

@@ -1,7 +1,9 @@
+import '../entities/arrow.dart';
 import '../entities/board.dart';
 import '../entities/board_group.dart';
 import '../entities/cell.dart';
 import '../factories/cell_factory.dart';
+import '../value_objects/arrow_id.dart';
 import '../value_objects/board_id.dart';
 import '../value_objects/cell_id.dart';
 import '../value_objects/direction.dart';
@@ -10,29 +12,21 @@ import 'board_builder.dart';
 
 /// **Concrete Builder**: construye un [Board] desde datos parseados de un JSON.
 ///
-/// Usa [CellFactoryProvider] internamente para crear cada celda según su tipo
-/// (Factory Method), desacoplando el Builder de las clases concretas de celda
-/// (OCP). El [BoardFromJsonDirector] llama a [addCell] y [addEdge] en orden
-/// para cada entrada del JSON y luego llama a [build].
-///
-/// Además de la interfaz [BoardBuilder], expone [setMetadata] para que el
-/// Director pase el identificador del tablero y la celda inicial, que están
-/// en el JSON de nivel pero no forman parte de las celdas individuales.
+/// Usa [CellFactoryProvider] internamente para crear cada tile según su tipo
+/// (Factory Method), desacoplando el Builder de las clases concretas de tile
+/// (OCP). El Director llama a [addCell] y [addArrow] en orden para cada
+/// entrada del JSON y luego llama a [build].
 class JsonBoardBuilder implements BoardBuilder {
   final CellFactoryProvider _factory;
 
   final List<Cell> _cells = [];
-  final Map<CellId, Map<Direction, CellId>> _edges = {};
+  final List<Arrow> _arrows = [];
   BoardId _boardId = const BoardId('board');
-  CellId? _startCellId;
 
   JsonBoardBuilder(this._factory);
 
-  /// Recibe el [BoardId] y la [CellId] de inicio desde el Director.
-  void setMetadata(BoardId boardId, CellId startCellId) {
-    _boardId = boardId;
-    _startCellId = startCellId;
-  }
+  /// Recibe el [BoardId] desde el Director.
+  void setMetadata(BoardId boardId) => _boardId = boardId;
 
   @override
   void addCell(Map<String, dynamic> data) {
@@ -41,45 +35,37 @@ class JsonBoardBuilder implements BoardBuilder {
     final type = CellType.values.firstWhere((t) => t.value == typeStr);
     final row = data['row'] as int;
     final col = data['col'] as int;
-    final dirStr = data['direction'] as String?;
-    final dir = dirStr != null
-        ? Direction.values.firstWhere((d) => d.value == dirStr)
-        : Direction.up;
 
-    _cells.add(_factory.forType(type).create(cellId, Position(row, col), direction: dir));
+    _cells.add(_factory.forType(type).create(cellId, Position(row, col)));
   }
 
   @override
-  void addEdge(Map<String, dynamic> data) {
-    final from = CellId(data['from'] as String);
-    final to = CellId(data['to'] as String);
-    final dir = Direction.values.firstWhere(
-      (d) => d.value == (data['direction'] as String),
-    );
-    (_edges[from] ??= <Direction, CellId>{})[dir] = to;
+  void addArrow(Map<String, dynamic> data) {
+    final body = (data['body'] as List)
+        .cast<Map<String, dynamic>>()
+        .map((p) => Position(p['row'] as int, p['col'] as int))
+        .toList();
+    final direction = Direction.values
+        .firstWhere((d) => d.value == (data['direction'] as String));
+
+    _arrows.add(Arrow(
+      id: ArrowId(data['id'] as String),
+      body: body,
+      direction: direction,
+      colorIndex: (data['color'] as int?) ?? 0,
+    ));
   }
 
   @override
   Board build() {
-    final startCellId = _startCellId ??
-        (_cells.isNotEmpty ? _cells.first.id : const CellId('start'));
-
     final root = BoardGroup('root', List.of(_cells));
-    final board = Board(id: _boardId, root: root, startCellId: startCellId);
-
-    for (final entry in _edges.entries) {
-      for (final edge in entry.value.entries) {
-        board.connect(entry.key, edge.key, edge.value);
-      }
-    }
-    return board;
+    return Board(id: _boardId, root: root, arrows: List.of(_arrows));
   }
 
   @override
   void reset() {
     _cells.clear();
-    _edges.clear();
+    _arrows.clear();
     _boardId = const BoardId('board');
-    _startCellId = null;
   }
 }

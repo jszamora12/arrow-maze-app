@@ -28,7 +28,9 @@ class LevelMapper {
       ),
       boardId: BoardId(layout['id'] as String),
       config: LevelConfig(
-        parMoves: data.parMoves,
+        // El contrato HTTP conserva el nombre histórico parMoves; en el
+        // dominio es el presupuesto de movimientos del nivel.
+        moveLimit: data.parMoves,
         basePoints: basePoints,
         timeLimit: data.timeLimitSeconds != null
             ? Duration(seconds: data.timeLimitSeconds!)

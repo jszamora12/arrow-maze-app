@@ -1,21 +1,16 @@
 import 'dart:io';
 
 import 'package:arrow_maze_app/adapters/repositories/data_sources.dart';
+import 'package:arrow_maze_app/application/commands/fire_arrow_command.dart';
 import 'package:arrow_maze_app/application/use_cases/base_use_case.dart';
 import 'package:arrow_maze_app/application/use_cases/load_levels_use_case.dart';
+import 'package:arrow_maze_app/application/use_cases/submit_score_use_case.dart';
 import 'package:arrow_maze_app/application/use_cases/use_case.dart';
-import 'package:arrow_maze_app/domain/entities/cell.dart';
 import 'package:arrow_maze_app/domain/entities/game_session.dart';
 import 'package:arrow_maze_app/domain/ports/i_score_repository.dart';
-import 'package:arrow_maze_app/domain/value_objects/cell_id.dart';
-import 'package:arrow_maze_app/domain/value_objects/direction.dart';
-import 'package:arrow_maze_app/domain/value_objects/level_id.dart';
-import 'package:arrow_maze_app/domain/value_objects/score.dart';
-import 'package:arrow_maze_app/domain/value_objects/traversal.dart';
-import 'package:arrow_maze_app/application/use_cases/check_victory_use_case.dart';
-import 'package:arrow_maze_app/application/commands/rotate_cell_command.dart';
-import 'package:arrow_maze_app/application/use_cases/submit_score_use_case.dart';
 import 'package:arrow_maze_app/domain/states/game_state.dart';
+import 'package:arrow_maze_app/domain/value_objects/firing.dart';
+import 'package:arrow_maze_app/domain/value_objects/level_id.dart';
 import 'package:arrow_maze_app/framework/di/injection_container.dart';
 import 'package:arrow_maze_app/framework/local/asset_level_seeder.dart';
 import 'package:arrow_maze_app/framework/local/level_dao.dart';
@@ -27,8 +22,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
 
+import '../solver_support.dart';
+
 /// Test de integración de la app completa (sin UI): el grafo real de DI con
-/// Hive de verdad y los 15 niveles reales, jugando el nivel 1 de punta a
+/// Hive de verdad y los 15 niveles reales, despejando el nivel 1 de punta a
 /// punta. El backend no está disponible (puerto muerto): valida además la
 /// política offline-first de los repositorios.
 void main() {
@@ -68,53 +65,8 @@ void main() {
     await tempDir.delete(recursive: true);
   });
 
-  /// Resuelve el nivel como lo haría el jugador: encuentra el camino más
-  /// corto hacia la salida y rota cada flecha hasta alinearla con él.
-  Future<void> solve(GameSession session) async {
-    final board = session.board;
-
-    // BFS de celdas transitables para reconstruir el camino óptimo
-    final previous = <CellId, CellId>{};
-    final queue = [board.startCellId];
-    final visited = <CellId>{board.startCellId};
-    CellId? exitId;
-    while (queue.isNotEmpty) {
-      final current = queue.removeAt(0);
-      if (board.cellById(current).isExit) {
-        exitId = current;
-        break;
-      }
-      for (final direction in Direction.values) {
-        final next = board.neighbor(current, direction);
-        if (next != null && next.isTraversable && visited.add(next.id)) {
-          previous[next.id] = current;
-          queue.add(next.id);
-        }
-      }
-    }
-    expect(exitId, isNotNull, reason: 'el nivel debe ser resoluble');
-
-    final path = <CellId>[exitId!];
-    while (path.first != board.startCellId) {
-      path.insert(0, previous[path.first]!);
-    }
-
-    // Alinear cada flecha del camino con su siguiente paso (rotando de a 90°)
-    final rotateCell = container<UseCase<RotateCellCommand, GameState>>();
-    for (var i = 0; i < path.length - 1; i++) {
-      final cell = board.cellById(path[i]);
-      if (cell is! ArrowCell) continue;
-      final required = Direction.values.firstWhere(
-        (d) => board.neighbor(path[i], d)?.id == path[i + 1],
-      );
-      while (cell.direction != required) {
-        await rotateCell.execute(RotateCellCommand(session, path[i]));
-      }
-    }
-  }
-
   test(
-      'should_unlock_level_2_and_record_score_when_level_1_is_played_end_to_end',
+      'should_unlock_level_2_and_record_score_when_level_1_is_cleared_end_to_end',
       () async {
     // Arrange: catálogo con solo el nivel 1 desbloqueado
     final loadLevels = container<UseCase<NoParams, List<UnlockableLevel>>>();
@@ -128,20 +80,28 @@ void main() {
         .execute(initial.first.level.id);
     session.begin();
 
-    // Act 2: resolver rotando flechas y lanzar el recorrido
-    await solve(session);
-    final path = await container<UseCase<GameSession, PathResult>>()
-        .execute(session);
-    expect(path.isVictory, isTrue);
+    // Act 2: resolver el puzzle (orden de despeje por backtracking) y
+    // disparar cada flecha en ese orden por el caso de uso real (con AOP)
+    final order = solveClearingOrder(session.board);
+    expect(order, isNotNull, reason: 'el nivel 1 debe ser resoluble');
+    final fireArrow = container<UseCase<FireArrowCommand, FireResult>>();
+    for (final arrowId in order!) {
+      final result =
+          await fireArrow.execute(FireArrowCommand(session, arrowId));
+      expect(result.isCleared, isTrue,
+          reason: 'la flecha $arrowId debía salir');
+    }
 
-    // Act 3: cerrar la partida y registrar la puntuación
-    final score = await container<UseCase<CheckVictoryInput, Score?>>()
-        .execute(CheckVictoryInput(session, path));
-    expect(score, isNotNull);
+    // Assert: victoria dentro del presupuesto
+    expect(session.state, isA<VictoryState>());
+    expect(session.movesUsed, order.length);
+    expect(session.movesUsed, lessThanOrEqualTo(session.level.config.moveLimit));
+
+    // Act 3: registrar la puntuación (como hace el ViewModel al ganar),
+    // lo que marca el nivel completado y desbloquea el siguiente
     await container<UseCase<SubmitScoreInput, void>>()
-        .execute(SubmitScoreInput(session.level.id, score!));
+        .execute(SubmitScoreInput(session.level.id, session.score!));
 
-    // Assert: nivel 2 desbloqueado y mejor marca persistida en Hive
     final after = await loadLevels.execute(const NoParams());
     expect(after[0].unlocked, isTrue);
     expect(after[1].unlocked, isTrue);
@@ -149,7 +109,7 @@ void main() {
 
     final best = await container<IScoreRepository>().best(session.level.id);
     expect(best, isNotNull);
-    expect(best!.points, score.points);
+    expect(best!.points, session.score!.points);
   });
 
   test('should_survive_dead_backend_when_loading_catalog', () async {
