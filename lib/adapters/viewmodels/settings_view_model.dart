@@ -1,0 +1,88 @@
+import 'package:flutter/foundation.dart';
+
+import '../../adapters/repositories/data_sources.dart';
+import '../../application/ports/i_session_provider.dart';
+import '../../framework/local/settings_dao.dart';
+import '../../framework/remote/auth_remote_gateway.dart';
+
+/// ViewModel MVVM de ajustes: idioma, sonido y sesión de usuario.
+class SettingsViewModel extends ChangeNotifier {
+  final SettingsDao _settings;
+  final AuthRemoteGateway _auth;
+  final ISessionProvider _sessionReader;
+  final ISessionStorage _sessionWriter;
+
+  SettingsViewModel({
+    required this._settings,
+    required this._auth,
+    required this._sessionReader,
+    required this._sessionWriter,
+  }) {
+    _locale = _settings.locale;
+    _soundEnabled = _settings.soundEnabled;
+    _refreshSession();
+  }
+
+  late String _locale;
+  late bool _soundEnabled;
+  bool _isAuthenticated = false;
+  bool _isBusy = false;
+  bool _authFailed = false;
+
+  String get locale => _locale;
+  bool get soundEnabled => _soundEnabled;
+  bool get isAuthenticated => _isAuthenticated;
+  bool get isBusy => _isBusy;
+  bool get authFailed => _authFailed;
+
+  Future<void> setLocale(String code) async {
+    _locale = code;
+    await _settings.saveLocale(code);
+    notifyListeners();
+  }
+
+  Future<void> setSoundEnabled(bool enabled) async {
+    _soundEnabled = enabled;
+    await _settings.saveSoundEnabled(enabled);
+    notifyListeners();
+  }
+
+  Future<void> login(String email, String password) => _authenticate(
+        () => _auth.login(email: email, password: password),
+      );
+
+  Future<void> register(String email, String username, String password) =>
+      _authenticate(
+        () => _auth.register(
+          // Id estable por instalación: soporte offline-first sin backend de ids.
+          userId: 'u-${DateTime.now().millisecondsSinceEpoch}',
+          email: email,
+          username: username,
+          password: password,
+        ),
+      );
+
+  Future<void> logout() async {
+    await _sessionWriter.clearToken();
+    await _refreshSession();
+  }
+
+  Future<void> _authenticate(Future<String> Function() request) async {
+    _isBusy = true;
+    _authFailed = false;
+    notifyListeners();
+    try {
+      final token = await request();
+      await _sessionWriter.saveToken(token);
+    } catch (_) {
+      _authFailed = true;
+    }
+    _isBusy = false;
+    await _refreshSession();
+  }
+
+  Future<void> _refreshSession() async {
+    _isAuthenticated = await _sessionReader.isAuthenticated();
+    notifyListeners();
+  }
+}

@@ -1,0 +1,48 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+
+import '../../adapters/models/level_data.dart';
+import '../../adapters/repositories/data_sources.dart';
+
+/// Siembra la caché local con los 15 niveles empaquetados como assets.
+///
+/// Garantiza la regla offline-first: la primera pantalla de selección de
+/// niveles funciona sin red ni backend. Si el backend luego publica un
+/// catálogo más nuevo, LevelRepositoryImpl lo sobreescribe al refrescar.
+class AssetLevelSeeder {
+  static const int levelCount = 15;
+
+  final AssetBundle _bundle;
+  final ILevelLocalDataSource _local;
+
+  AssetLevelSeeder(this._bundle, this._local);
+
+  Future<void> seedIfEmpty() async {
+    final cached = await _local.readLevels();
+    if (cached.isNotEmpty) return;
+
+    final levels = <LevelData>[];
+    for (var i = 1; i <= levelCount; i++) {
+      final raw = await _bundle.loadString(
+        'assets/levels/level_${i.toString().padLeft(2, '0')}.json',
+      );
+      levels.add(parseAssetLevel(raw));
+    }
+    await _local.saveLevels(levels);
+  }
+
+  /// El asset lleva el layout como objeto anidado (legible para el diseñador);
+  /// el contrato interno lo transporta como cadena JSON (Published Language).
+  static LevelData parseAssetLevel(String raw) {
+    final json = jsonDecode(raw) as Map<String, dynamic>;
+    return LevelData(
+      id: json['id'] as String,
+      number: json['number'] as int,
+      difficulty: json['difficulty'] as String,
+      layoutJson: jsonEncode(json['layout']),
+      parMoves: json['parMoves'] as int,
+      timeLimitSeconds: json['timeLimit'] as int?,
+    );
+  }
+}

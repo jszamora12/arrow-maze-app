@@ -1,0 +1,860 @@
+{
+  "id": "level-15",
+  "number": 15,
+  "difficulty": "hard",
+  "parMoves": 33,
+  "timeLimit": 120,
+  "layout": {
+    "id": "board-15",
+    "startCellId": "c-0-0",
+    "cells": [
+      {
+        "id": "c-0-0",
+        "type": "arrow",
+        "row": 0,
+        "col": 0,
+        "direction": "left"
+      },
+      {
+        "id": "c-0-1",
+        "type": "arrow",
+        "row": 0,
+        "col": 1,
+        "direction": "left"
+      },
+      {
+        "id": "c-0-2",
+        "type": "arrow",
+        "row": 0,
+        "col": 2,
+        "direction": "down"
+      },
+      {
+        "id": "c-0-3",
+        "type": "arrow",
+        "row": 0,
+        "col": 3,
+        "direction": "up"
+      },
+      {
+        "id": "c-0-4",
+        "type": "arrow",
+        "row": 0,
+        "col": 4,
+        "direction": "left"
+      },
+      {
+        "id": "c-0-5",
+        "type": "arrow",
+        "row": 0,
+        "col": 5,
+        "direction": "left"
+      },
+      {
+        "id": "c-1-5",
+        "type": "arrow",
+        "row": 1,
+        "col": 5,
+        "direction": "left"
+      },
+      {
+        "id": "c-1-4",
+        "type": "arrow",
+        "row": 1,
+        "col": 4,
+        "direction": "up"
+      },
+      {
+        "id": "c-1-3",
+        "type": "arrow",
+        "row": 1,
+        "col": 3,
+        "direction": "left"
+      },
+      {
+        "id": "c-1-2",
+        "type": "arrow",
+        "row": 1,
+        "col": 2,
+        "direction": "right"
+      },
+      {
+        "id": "c-1-1",
+        "type": "arrow",
+        "row": 1,
+        "col": 1,
+        "direction": "right"
+      },
+      {
+        "id": "c-1-0",
+        "type": "arrow",
+        "row": 1,
+        "col": 0,
+        "direction": "up"
+      },
+      {
+        "id": "c-2-0",
+        "type": "arrow",
+        "row": 2,
+        "col": 0,
+        "direction": "down"
+      },
+      {
+        "id": "c-2-1",
+        "type": "arrow",
+        "row": 2,
+        "col": 1,
+        "direction": "up"
+      },
+      {
+        "id": "c-2-2",
+        "type": "arrow",
+        "row": 2,
+        "col": 2,
+        "direction": "up"
+      },
+      {
+        "id": "c-2-3",
+        "type": "arrow",
+        "row": 2,
+        "col": 3,
+        "direction": "up"
+      },
+      {
+        "id": "c-2-4",
+        "type": "arrow",
+        "row": 2,
+        "col": 4,
+        "direction": "up"
+      },
+      {
+        "id": "c-2-5",
+        "type": "arrow",
+        "row": 2,
+        "col": 5,
+        "direction": "down"
+      },
+      {
+        "id": "c-3-5",
+        "type": "arrow",
+        "row": 3,
+        "col": 5,
+        "direction": "down"
+      },
+      {
+        "id": "c-3-4",
+        "type": "arrow",
+        "row": 3,
+        "col": 4,
+        "direction": "up"
+      },
+      {
+        "id": "c-3-3",
+        "type": "exit",
+        "row": 3,
+        "col": 3
+      },
+      {
+        "id": "c-3-2",
+        "type": "arrow",
+        "row": 3,
+        "col": 2,
+        "direction": "left"
+      },
+      {
+        "id": "c-3-1",
+        "type": "wall",
+        "row": 3,
+        "col": 1
+      },
+      {
+        "id": "c-3-0",
+        "type": "arrow",
+        "row": 3,
+        "col": 0,
+        "direction": "up"
+      },
+      {
+        "id": "c-4-0",
+        "type": "arrow",
+        "row": 4,
+        "col": 0,
+        "direction": "up"
+      },
+      {
+        "id": "c-4-1",
+        "type": "wall",
+        "row": 4,
+        "col": 1
+      },
+      {
+        "id": "c-4-2",
+        "type": "arrow",
+        "row": 4,
+        "col": 2,
+        "direction": "down"
+      },
+      {
+        "id": "c-4-3",
+        "type": "wall",
+        "row": 4,
+        "col": 3
+      },
+      {
+        "id": "c-4-4",
+        "type": "wall",
+        "row": 4,
+        "col": 4
+      },
+      {
+        "id": "c-4-5",
+        "type": "wall",
+        "row": 4,
+        "col": 5
+      },
+      {
+        "id": "c-5-5",
+        "type": "arrow",
+        "row": 5,
+        "col": 5,
+        "direction": "left"
+      },
+      {
+        "id": "c-5-4",
+        "type": "arrow",
+        "row": 5,
+        "col": 4,
+        "direction": "down"
+      },
+      {
+        "id": "c-5-3",
+        "type": "arrow",
+        "row": 5,
+        "col": 3,
+        "direction": "left"
+      },
+      {
+        "id": "c-5-2",
+        "type": "wall",
+        "row": 5,
+        "col": 2
+      },
+      {
+        "id": "c-5-1",
+        "type": "arrow",
+        "row": 5,
+        "col": 1,
+        "direction": "down"
+      },
+      {
+        "id": "c-5-0",
+        "type": "arrow",
+        "row": 5,
+        "col": 0,
+        "direction": "down"
+      }
+    ],
+    "edges": [
+      {
+        "from": "c-4-0",
+        "direction": "up",
+        "to": "c-3-0"
+      },
+      {
+        "from": "c-4-0",
+        "direction": "right",
+        "to": "c-4-1"
+      },
+      {
+        "from": "c-4-0",
+        "direction": "down",
+        "to": "c-5-0"
+      },
+      {
+        "from": "c-3-4",
+        "direction": "up",
+        "to": "c-2-4"
+      },
+      {
+        "from": "c-3-4",
+        "direction": "right",
+        "to": "c-3-5"
+      },
+      {
+        "from": "c-3-4",
+        "direction": "down",
+        "to": "c-4-4"
+      },
+      {
+        "from": "c-3-4",
+        "direction": "left",
+        "to": "c-3-3"
+      },
+      {
+        "from": "c-4-3",
+        "direction": "up",
+        "to": "c-3-3"
+      },
+      {
+        "from": "c-4-3",
+        "direction": "right",
+        "to": "c-4-4"
+      },
+      {
+        "from": "c-4-3",
+        "direction": "down",
+        "to": "c-5-3"
+      },
+      {
+        "from": "c-4-3",
+        "direction": "left",
+        "to": "c-4-2"
+      },
+      {
+        "from": "c-3-1",
+        "direction": "up",
+        "to": "c-2-1"
+      },
+      {
+        "from": "c-3-1",
+        "direction": "right",
+        "to": "c-3-2"
+      },
+      {
+        "from": "c-3-1",
+        "direction": "down",
+        "to": "c-4-1"
+      },
+      {
+        "from": "c-3-1",
+        "direction": "left",
+        "to": "c-3-0"
+      },
+      {
+        "from": "c-5-4",
+        "direction": "up",
+        "to": "c-4-4"
+      },
+      {
+        "from": "c-5-4",
+        "direction": "right",
+        "to": "c-5-5"
+      },
+      {
+        "from": "c-5-4",
+        "direction": "left",
+        "to": "c-5-3"
+      },
+      {
+        "from": "c-5-1",
+        "direction": "up",
+        "to": "c-4-1"
+      },
+      {
+        "from": "c-5-1",
+        "direction": "right",
+        "to": "c-5-2"
+      },
+      {
+        "from": "c-5-1",
+        "direction": "left",
+        "to": "c-5-0"
+      },
+      {
+        "from": "c-0-2",
+        "direction": "right",
+        "to": "c-0-3"
+      },
+      {
+        "from": "c-0-2",
+        "direction": "down",
+        "to": "c-1-2"
+      },
+      {
+        "from": "c-0-2",
+        "direction": "left",
+        "to": "c-0-1"
+      },
+      {
+        "from": "c-0-5",
+        "direction": "down",
+        "to": "c-1-5"
+      },
+      {
+        "from": "c-0-5",
+        "direction": "left",
+        "to": "c-0-4"
+      },
+      {
+        "from": "c-2-2",
+        "direction": "up",
+        "to": "c-1-2"
+      },
+      {
+        "from": "c-2-2",
+        "direction": "right",
+        "to": "c-2-3"
+      },
+      {
+        "from": "c-2-2",
+        "direction": "down",
+        "to": "c-3-2"
+      },
+      {
+        "from": "c-2-2",
+        "direction": "left",
+        "to": "c-2-1"
+      },
+      {
+        "from": "c-1-0",
+        "direction": "up",
+        "to": "c-0-0"
+      },
+      {
+        "from": "c-1-0",
+        "direction": "right",
+        "to": "c-1-1"
+      },
+      {
+        "from": "c-1-0",
+        "direction": "down",
+        "to": "c-2-0"
+      },
+      {
+        "from": "c-2-5",
+        "direction": "up",
+        "to": "c-1-5"
+      },
+      {
+        "from": "c-2-5",
+        "direction": "down",
+        "to": "c-3-5"
+      },
+      {
+        "from": "c-2-5",
+        "direction": "left",
+        "to": "c-2-4"
+      },
+      {
+        "from": "c-1-3",
+        "direction": "up",
+        "to": "c-0-3"
+      },
+      {
+        "from": "c-1-3",
+        "direction": "right",
+        "to": "c-1-4"
+      },
+      {
+        "from": "c-1-3",
+        "direction": "down",
+        "to": "c-2-3"
+      },
+      {
+        "from": "c-1-3",
+        "direction": "left",
+        "to": "c-1-2"
+      },
+      {
+        "from": "c-4-2",
+        "direction": "up",
+        "to": "c-3-2"
+      },
+      {
+        "from": "c-4-2",
+        "direction": "right",
+        "to": "c-4-3"
+      },
+      {
+        "from": "c-4-2",
+        "direction": "down",
+        "to": "c-5-2"
+      },
+      {
+        "from": "c-4-2",
+        "direction": "left",
+        "to": "c-4-1"
+      },
+      {
+        "from": "c-3-0",
+        "direction": "up",
+        "to": "c-2-0"
+      },
+      {
+        "from": "c-3-0",
+        "direction": "right",
+        "to": "c-3-1"
+      },
+      {
+        "from": "c-3-0",
+        "direction": "down",
+        "to": "c-4-0"
+      },
+      {
+        "from": "c-4-5",
+        "direction": "up",
+        "to": "c-3-5"
+      },
+      {
+        "from": "c-4-5",
+        "direction": "down",
+        "to": "c-5-5"
+      },
+      {
+        "from": "c-4-5",
+        "direction": "left",
+        "to": "c-4-4"
+      },
+      {
+        "from": "c-3-3",
+        "direction": "up",
+        "to": "c-2-3"
+      },
+      {
+        "from": "c-3-3",
+        "direction": "right",
+        "to": "c-3-4"
+      },
+      {
+        "from": "c-3-3",
+        "direction": "down",
+        "to": "c-4-3"
+      },
+      {
+        "from": "c-3-3",
+        "direction": "left",
+        "to": "c-3-2"
+      },
+      {
+        "from": "c-5-0",
+        "direction": "up",
+        "to": "c-4-0"
+      },
+      {
+        "from": "c-5-0",
+        "direction": "right",
+        "to": "c-5-1"
+      },
+      {
+        "from": "c-5-3",
+        "direction": "up",
+        "to": "c-4-3"
+      },
+      {
+        "from": "c-5-3",
+        "direction": "right",
+        "to": "c-5-4"
+      },
+      {
+        "from": "c-5-3",
+        "direction": "left",
+        "to": "c-5-2"
+      },
+      {
+        "from": "c-0-1",
+        "direction": "right",
+        "to": "c-0-2"
+      },
+      {
+        "from": "c-0-1",
+        "direction": "down",
+        "to": "c-1-1"
+      },
+      {
+        "from": "c-0-1",
+        "direction": "left",
+        "to": "c-0-0"
+      },
+      {
+        "from": "c-2-4",
+        "direction": "up",
+        "to": "c-1-4"
+      },
+      {
+        "from": "c-2-4",
+        "direction": "right",
+        "to": "c-2-5"
+      },
+      {
+        "from": "c-2-4",
+        "direction": "down",
+        "to": "c-3-4"
+      },
+      {
+        "from": "c-2-4",
+        "direction": "left",
+        "to": "c-2-3"
+      },
+      {
+        "from": "c-1-2",
+        "direction": "up",
+        "to": "c-0-2"
+      },
+      {
+        "from": "c-1-2",
+        "direction": "right",
+        "to": "c-1-3"
+      },
+      {
+        "from": "c-1-2",
+        "direction": "down",
+        "to": "c-2-2"
+      },
+      {
+        "from": "c-1-2",
+        "direction": "left",
+        "to": "c-1-1"
+      },
+      {
+        "from": "c-0-4",
+        "direction": "right",
+        "to": "c-0-5"
+      },
+      {
+        "from": "c-0-4",
+        "direction": "down",
+        "to": "c-1-4"
+      },
+      {
+        "from": "c-0-4",
+        "direction": "left",
+        "to": "c-0-3"
+      },
+      {
+        "from": "c-2-1",
+        "direction": "up",
+        "to": "c-1-1"
+      },
+      {
+        "from": "c-2-1",
+        "direction": "right",
+        "to": "c-2-2"
+      },
+      {
+        "from": "c-2-1",
+        "direction": "down",
+        "to": "c-3-1"
+      },
+      {
+        "from": "c-2-1",
+        "direction": "left",
+        "to": "c-2-0"
+      },
+      {
+        "from": "c-1-5",
+        "direction": "up",
+        "to": "c-0-5"
+      },
+      {
+        "from": "c-1-5",
+        "direction": "down",
+        "to": "c-2-5"
+      },
+      {
+        "from": "c-1-5",
+        "direction": "left",
+        "to": "c-1-4"
+      },
+      {
+        "from": "c-3-2",
+        "direction": "up",
+        "to": "c-2-2"
+      },
+      {
+        "from": "c-3-2",
+        "direction": "right",
+        "to": "c-3-3"
+      },
+      {
+        "from": "c-3-2",
+        "direction": "down",
+        "to": "c-4-2"
+      },
+      {
+        "from": "c-3-2",
+        "direction": "left",
+        "to": "c-3-1"
+      },
+      {
+        "from": "c-4-1",
+        "direction": "up",
+        "to": "c-3-1"
+      },
+      {
+        "from": "c-4-1",
+        "direction": "right",
+        "to": "c-4-2"
+      },
+      {
+        "from": "c-4-1",
+        "direction": "down",
+        "to": "c-5-1"
+      },
+      {
+        "from": "c-4-1",
+        "direction": "left",
+        "to": "c-4-0"
+      },
+      {
+        "from": "c-3-5",
+        "direction": "up",
+        "to": "c-2-5"
+      },
+      {
+        "from": "c-3-5",
+        "direction": "down",
+        "to": "c-4-5"
+      },
+      {
+        "from": "c-3-5",
+        "direction": "left",
+        "to": "c-3-4"
+      },
+      {
+        "from": "c-5-2",
+        "direction": "up",
+        "to": "c-4-2"
+      },
+      {
+        "from": "c-5-2",
+        "direction": "right",
+        "to": "c-5-3"
+      },
+      {
+        "from": "c-5-2",
+        "direction": "left",
+        "to": "c-5-1"
+      },
+      {
+        "from": "c-4-4",
+        "direction": "up",
+        "to": "c-3-4"
+      },
+      {
+        "from": "c-4-4",
+        "direction": "right",
+        "to": "c-4-5"
+      },
+      {
+        "from": "c-4-4",
+        "direction": "down",
+        "to": "c-5-4"
+      },
+      {
+        "from": "c-4-4",
+        "direction": "left",
+        "to": "c-4-3"
+      },
+      {
+        "from": "c-5-5",
+        "direction": "up",
+        "to": "c-4-5"
+      },
+      {
+        "from": "c-5-5",
+        "direction": "left",
+        "to": "c-5-4"
+      },
+      {
+        "from": "c-0-0",
+        "direction": "right",
+        "to": "c-0-1"
+      },
+      {
+        "from": "c-0-0",
+        "direction": "down",
+        "to": "c-1-0"
+      },
+      {
+        "from": "c-1-1",
+        "direction": "up",
+        "to": "c-0-1"
+      },
+      {
+        "from": "c-1-1",
+        "direction": "right",
+        "to": "c-1-2"
+      },
+      {
+        "from": "c-1-1",
+        "direction": "down",
+        "to": "c-2-1"
+      },
+      {
+        "from": "c-1-1",
+        "direction": "left",
+        "to": "c-1-0"
+      },
+      {
+        "from": "c-0-3",
+        "direction": "right",
+        "to": "c-0-4"
+      },
+      {
+        "from": "c-0-3",
+        "direction": "down",
+        "to": "c-1-3"
+      },
+      {
+        "from": "c-0-3",
+        "direction": "left",
+        "to": "c-0-2"
+      },
+      {
+        "from": "c-2-0",
+        "direction": "up",
+        "to": "c-1-0"
+      },
+      {
+        "from": "c-2-0",
+        "direction": "right",
+        "to": "c-2-1"
+      },
+      {
+        "from": "c-2-0",
+        "direction": "down",
+        "to": "c-3-0"
+      },
+      {
+        "from": "c-1-4",
+        "direction": "up",
+        "to": "c-0-4"
+      },
+      {
+        "from": "c-1-4",
+        "direction": "right",
+        "to": "c-1-5"
+      },
+      {
+        "from": "c-1-4",
+        "direction": "down",
+        "to": "c-2-4"
+      },
+      {
+        "from": "c-1-4",
+        "direction": "left",
+        "to": "c-1-3"
+      },
+      {
+        "from": "c-2-3",
+        "direction": "up",
+        "to": "c-1-3"
+      },
+      {
+        "from": "c-2-3",
+        "direction": "right",
+        "to": "c-2-4"
+      },
+      {
+        "from": "c-2-3",
+        "direction": "down",
+        "to": "c-3-3"
+      },
+      {
+        "from": "c-2-3",
+        "direction": "left",
+        "to": "c-2-2"
+      }
+    ]
+  }
+}

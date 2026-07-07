@@ -5,6 +5,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import '../../adapters/repositories/data_sources.dart';
 import '../../adapters/repositories/level_repository_impl.dart';
 import '../../adapters/repositories/player_repository_impl.dart';
+import '../../adapters/facades/game_service_facade.dart';
 import '../../adapters/repositories/score_repository_impl.dart';
 import '../../application/decorators/exception_handling_use_case_decorator.dart';
 import '../../application/decorators/logging_use_case_decorator.dart';
@@ -38,6 +39,7 @@ import '../local/level_dao.dart';
 import '../local/player_dao.dart';
 import '../local/score_dao.dart';
 import '../local/session_dao.dart';
+import '../local/settings_dao.dart';
 import '../logging/print_logger.dart';
 import '../remote/api_client.dart';
 import '../remote/auth_remote_gateway.dart';
@@ -63,6 +65,7 @@ Future<void> initDependencies({String apiBaseUrl = _defaultApiBaseUrl}) async {
   final progressBox = await Hive.openBox<dynamic>(PlayerDao.boxName);
   final scoreBox = await Hive.openBox<dynamic>(ScoreDao.boxName);
   final sessionBox = await Hive.openBox<dynamic>(SessionDao.boxName);
+  final settingsBox = await Hive.openBox<dynamic>(SettingsDao.boxName);
 
   registerDependencies(
     getIt,
@@ -71,6 +74,7 @@ Future<void> initDependencies({String apiBaseUrl = _defaultApiBaseUrl}) async {
     progressBox: progressBox,
     scoreBox: scoreBox,
     sessionBox: sessionBox,
+    settingsBox: settingsBox,
   );
 }
 
@@ -83,10 +87,12 @@ void registerDependencies(
   required Box<dynamic> progressBox,
   required Box<dynamic> scoreBox,
   required Box<dynamic> sessionBox,
+  required Box<dynamic> settingsBox,
 }) {
   // --- Framework: sesión, logging, HTTP, DAOs ---
   final sessionDao = SessionDao(sessionBox);
   container
+    ..registerLazySingleton<SettingsDao>(() => SettingsDao(settingsBox))
     ..registerLazySingleton<ISessionProvider>(() => sessionDao)
     ..registerLazySingleton<ISessionStorage>(() => sessionDao)
     ..registerLazySingleton<ILogger>(PrintLogger.new)
@@ -196,4 +202,15 @@ void registerDependencies(
         'SubmitScore',
       ),
     );
+
+  // --- Adapters: fachada del juego para el GameViewModel (GoF Facade) ---
+  container.registerLazySingleton<GameServiceFacade>(
+    () => GameServiceFacade(
+      loadLevel: container(),
+      rotateCell: container(),
+      resolvePath: container(),
+      checkVictory: container(),
+      submitScore: container(),
+    ),
+  );
 }

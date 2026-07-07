@@ -10,8 +10,7 @@ class ApiClient {
   final Dio _dio;
   final Future<String?> Function()? _tokenProvider;
 
-  ApiClient(this._dio, {Future<String?> Function()? tokenProvider})
-      : _tokenProvider = tokenProvider; // ignore: prefer_initializing_formals
+  ApiClient(this._dio, {this._tokenProvider});
 
   Future<dynamic> get(String path, {Map<String, dynamic>? query}) async {
     final response = await _dio.get<dynamic>(
