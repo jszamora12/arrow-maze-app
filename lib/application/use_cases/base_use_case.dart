@@ -1,3 +1,5 @@
+import 'use_case.dart';
+
 /// Marcador para casos de uso que no reciben parámetros de entrada.
 class NoParams {
   const NoParams();
@@ -10,9 +12,10 @@ class NoParams {
 /// hook [validate] (precondiciones de la entrada) y luego el paso variable [run]
 /// (la lógica concreta). Centralizar el andamiaje en la clase base evita repetirlo
 /// en cada caso de uso y deja un único punto de extensión donde la capa AOP
-/// (Fase 4) envolverá la ejecución mediante decoradores (principio OCP).
-abstract class BaseUseCase<Input, Output> {
+/// (Fase 5) envuelve la ejecución mediante decoradores (principio OCP).
+abstract class BaseUseCase<Input, Output> implements UseCase<Input, Output> {
   /// Método plantilla. No sobreescribir: valida y luego ejecuta.
+  @override
   Future<Output> execute(Input input) async {
     await validate(input);
     return run(input);
