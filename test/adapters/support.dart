@@ -43,12 +43,20 @@ class FakeLevelRemote implements ILevelRemoteDataSource {
 
 class FakeLevelLocal implements ILevelLocalDataSource {
   List<LevelData> stored = [];
+  int catalogVersion = 0;
 
   @override
   Future<List<LevelData>> readLevels() async => stored;
 
   @override
   Future<void> saveLevels(List<LevelData> levels) async => stored = levels;
+
+  @override
+  Future<int> readCatalogVersion() async => catalogVersion;
+
+  @override
+  Future<void> saveCatalogVersion(int version) async =>
+      catalogVersion = version;
 }
 
 class FakeProgressLocal implements IProgressLocalDataSource {

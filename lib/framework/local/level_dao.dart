@@ -7,6 +7,7 @@ import '../../adapters/repositories/data_sources.dart';
 class LevelDao implements ILevelLocalDataSource {
   static const boxName = 'levels';
   static const _catalogKey = 'catalog';
+  static const _versionKey = 'catalogVersion';
 
   final Box<dynamic> _box;
 
@@ -24,4 +25,12 @@ class LevelDao implements ILevelLocalDataSource {
   @override
   Future<void> saveLevels(List<LevelData> levels) =>
       _box.put(_catalogKey, levels.map((l) => l.toJson()).toList());
+
+  @override
+  Future<int> readCatalogVersion() async =>
+      _box.get(_versionKey, defaultValue: 0) as int;
+
+  @override
+  Future<void> saveCatalogVersion(int version) =>
+      _box.put(_versionKey, version);
 }

@@ -15,9 +15,15 @@ abstract interface class ILevelRemoteDataSource {
 }
 
 /// Caché local del catálogo de niveles (para jugar sin conexión).
+///
+/// La versión de formato permite invalidar la caché cuando el esquema del
+/// layout cambia entre versiones de la app (la siembra desde assets vuelve
+/// a ejecutarse en vez de servir JSON incompatible).
 abstract interface class ILevelLocalDataSource {
   Future<List<LevelData>> readLevels();
   Future<void> saveLevels(List<LevelData> levels);
+  Future<int> readCatalogVersion();
+  Future<void> saveCatalogVersion(int version);
 }
 
 /// Progreso local del jugador: niveles completados.

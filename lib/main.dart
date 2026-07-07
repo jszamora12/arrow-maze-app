@@ -15,7 +15,7 @@ Future<void> main() async {
   await initDependencies();
   // Siembra los 15 niveles empaquetados para poder jugar sin backend.
   await AssetLevelSeeder(rootBundle, getIt<ILevelLocalDataSource>())
-      .seedIfEmpty();
+      .seedIfNeeded();
   runApp(const ProviderScope(child: ArrowMazeApp()));
 }
 

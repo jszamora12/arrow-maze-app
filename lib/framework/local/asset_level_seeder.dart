@@ -13,14 +13,19 @@ import '../../adapters/repositories/data_sources.dart';
 class AssetLevelSeeder {
   static const int levelCount = 15;
 
+  /// Versión del formato de layout empaquetado. Subirla invalida la caché
+  /// local y fuerza la re-siembra (v2 = puzzle de flechas enredadas).
+  static const int formatVersion = 2;
+
   final AssetBundle _bundle;
   final ILevelLocalDataSource _local;
 
   AssetLevelSeeder(this._bundle, this._local);
 
-  Future<void> seedIfEmpty() async {
+  Future<void> seedIfNeeded() async {
     final cached = await _local.readLevels();
-    if (cached.isNotEmpty) return;
+    final version = await _local.readCatalogVersion();
+    if (cached.isNotEmpty && version >= formatVersion) return;
 
     final levels = <LevelData>[];
     for (var i = 1; i <= levelCount; i++) {
@@ -30,6 +35,7 @@ class AssetLevelSeeder {
       levels.add(parseAssetLevel(raw));
     }
     await _local.saveLevels(levels);
+    await _local.saveCatalogVersion(formatVersion);
   }
 
   /// El asset lleva el layout como objeto anidado (legible para el diseñador);
