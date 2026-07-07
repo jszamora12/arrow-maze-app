@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:audioplayers/audioplayers.dart';
 
 /// Efectos de sonido del juego y su archivo esperado en `assets/audio/`.
@@ -11,26 +13,60 @@ enum GameSound {
   const GameSound(this.file);
 }
 
-/// **Singleton** (GoF): punto único de reproducción de efectos de sonido.
+/// Archivo del tema musical que suena en bucle durante toda la partida.
+const String _themeFile = 'theme.mp3';
+
+/// **Singleton** (GoF): punto único de reproducción de audio del juego.
 ///
 /// Los archivos esperados están documentados en `assets/audio/README.md`;
 /// si faltan (placeholders de desarrollo) o el plugin no está disponible
-/// (tests), [play] falla en silencio: el audio nunca rompe la partida.
+/// (tests/web sin gesto del usuario), toda operación falla en silencio: el
+/// audio nunca rompe la partida.
+///
+/// Usa dos reproductores separados (efectos y música) para que un efecto
+/// puntual (rotar, victoria) no corte ni reinicie el tema de fondo en bucle.
 class AudioManager {
   AudioManager._();
 
   static final AudioManager instance = AudioManager._();
 
-  /// Apagado global (ajustes del usuario y tests).
-  bool enabled = true;
+  bool _enabled = true;
+  AudioPlayer? _effectsPlayer;
+  AudioPlayer? _musicPlayer;
 
-  AudioPlayer? _player;
+  /// Activa o desactiva todo el audio. Al activar retoma el tema principal;
+  /// al desactivar lo detiene. Ligado al ajuste único de sonido (no hay
+  /// toggle separado de música vs. efectos).
+  set enabled(bool value) {
+    _enabled = value;
+    if (value) {
+      unawaited(playTheme());
+    } else {
+      unawaited(_musicPlayer?.stop());
+    }
+  }
+
+  bool get enabled => _enabled;
 
   Future<void> play(GameSound sound) async {
-    if (!enabled) return;
+    if (!_enabled) return;
     try {
-      _player ??= AudioPlayer();
-      await _player!.play(AssetSource('audio/${sound.file}'));
+      _effectsPlayer ??= AudioPlayer();
+      await _effectsPlayer!.play(AssetSource('audio/${sound.file}'));
+    } catch (_) {
+      // Asset ausente o plugin no disponible: silencio deliberado.
+    }
+  }
+
+  /// Reproduce el tema principal en bucle. No hace nada si ya está sonando
+  /// o si el audio está desactivado; seguro de llamar repetidas veces.
+  Future<void> playTheme() async {
+    if (!_enabled) return;
+    try {
+      _musicPlayer ??= AudioPlayer();
+      if (_musicPlayer!.state == PlayerState.playing) return;
+      await _musicPlayer!.setReleaseMode(ReleaseMode.loop);
+      await _musicPlayer!.play(AssetSource('audio/$_themeFile'));
     } catch (_) {
       // Asset ausente o plugin no disponible: silencio deliberado.
     }

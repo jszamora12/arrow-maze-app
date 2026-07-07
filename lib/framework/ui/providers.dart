@@ -33,8 +33,8 @@ final levelSelectViewModelProvider =
 
 final gameViewModelProvider =
     ChangeNotifierProvider.autoDispose<GameViewModel>((ref) {
-  AudioManager.instance.enabled =
-      ref.read(settingsViewModelProvider).soundEnabled;
+  // El estado enabled ya se sincroniza reactivamente en ArrowMazeApp
+  // (main.dart); aquí solo se conectan los efectos puntuales de la partida.
   return GameViewModel(
     getIt(),
     playSound: (name) => AudioManager.instance.play(
