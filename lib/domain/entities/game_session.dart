@@ -31,9 +31,8 @@ class GameSession {
   /// Puntuación final, disponible solo tras completar el nivel con victoria.
   Score? _score;
 
-  GameSession({required this.level})
-      : board = level.board,
-        player = Player(startCellId: level.board.startCellId),
+  GameSession({required this.level, required this.board})
+      : player = Player(startCellId: board.startCellId),
         _state = const MenuState(),
         _moveCount = 0,
         _elapsed = Duration.zero;

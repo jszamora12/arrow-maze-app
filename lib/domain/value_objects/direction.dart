@@ -9,10 +9,13 @@
 /// El orden de declaración codifica el ciclo en sentido horario:
 /// arriba → derecha → abajo → izquierda.
 enum Direction {
-  up,
-  right,
-  down,
-  left;
+  up('up'),
+  right('right'),
+  down('down'),
+  left('left');
+
+  final String value;
+  const Direction(this.value);
 
   /// Dirección resultante de rotar 90° en sentido horario (un toque del jugador).
   Direction get clockwise =>

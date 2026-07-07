@@ -1,6 +1,7 @@
+import '../value_objects/board_id.dart';
 import '../value_objects/cell_id.dart';
 import '../value_objects/direction.dart';
-import 'board_group.dart';
+import 'board_component.dart';
 import 'cell.dart';
 
 /// El campo de juego y la **raíz del agregado** (aggregate root) de todo lo que
@@ -19,6 +20,9 @@ import 'cell.dart';
 /// sus invariantes: la celda inicial debe existir y ser transitable, y las aristas
 /// solo pueden referenciar celdas que pertenezcan al tablero.
 class Board {
+  /// Identidad estable del tablero.
+  final BoardId id;
+
   /// Mapa de id de celda a su objeto celda (índice de nodos del grafo).
   final Map<CellId, Cell> _cells;
 
@@ -26,16 +30,21 @@ class Board {
   final Map<CellId, Map<Direction, CellId>> _edges;
 
   /// Raíz del Composite que describe cómo se agrupan las celdas del tablero.
-  final BoardGroup root;
+  /// Tipado como [BoardComponent] para permitir cualquier composición (LSP).
+  final BoardComponent root;
 
   /// Identificador de la celda donde comienza el personaje.
   final CellId startCellId;
 
-  Board._(this._cells, this._edges, this.root, this.startCellId);
+  Board._(this.id, this._cells, this._edges, this.root, this.startCellId);
 
-  /// Construye un tablero desde un [root] Composite y un [startCellId],
+  /// Construye un tablero desde un [id], un [root] Composite y un [startCellId],
   /// validando los invariantes del agregado.
-  factory Board({required BoardGroup root, required CellId startCellId}) {
+  factory Board({
+    required BoardId id,
+    required BoardComponent root,
+    required CellId startCellId,
+  }) {
     final cells = {for (final c in root.collectCells()) c.id: c};
     final start = cells[startCellId];
     if (start == null) {
@@ -44,7 +53,7 @@ class Board {
     if (!start.isTraversable) {
       throw ArgumentError('la celda inicial $startCellId debe ser transitable');
     }
-    return Board._(cells, {}, root, startCellId);
+    return Board._(id, cells, {}, root, startCellId);
   }
 
   /// Conecta [from] con [to] mediante una arista dirigida etiquetada [direction].

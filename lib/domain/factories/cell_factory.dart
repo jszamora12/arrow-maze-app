@@ -4,7 +4,15 @@ import '../value_objects/direction.dart';
 import '../value_objects/position.dart';
 
 /// Tipos de celda que puede contener un nivel.
-enum CellType { arrow, wall, empty, exit }
+enum CellType {
+  arrow('arrow'),
+  wall('wall'),
+  empty('empty'),
+  exit('exit');
+
+  final String value;
+  const CellType(this.value);
+}
 
 /// **Factory Method**: creador abstracto cuyo método [create] es sobreescrito
 /// por cada fábrica concreta para producir un producto [Cell] concreto.

@@ -1,7 +1,7 @@
+import '../value_objects/board_id.dart';
 import '../value_objects/difficulty.dart';
 import '../value_objects/level_config.dart';
 import '../value_objects/level_id.dart';
-import 'board.dart';
 
 /// Un nivel diseñado: su diseño de tablero más las reglas que lo puntúan y lo acotan.
 ///
@@ -22,8 +22,10 @@ class Level {
   /// Nivel de dificultad que afecta el multiplicador de puntos.
   final Difficulty difficulty;
 
-  /// El tablero (grafo + Composite) que el jugador debe resolver.
-  final Board board;
+  /// Referencia por identidad al tablero que el jugador debe resolver.
+  /// El [Board] se carga/construye por separado (desde el JSON del backend)
+  /// y se pasa a [GameSession] junto con este Level.
+  final BoardId boardId;
 
   /// Configuración de puntuación y límites del nivel.
   final LevelConfig config;
@@ -32,7 +34,7 @@ class Level {
     required this.id,
     required this.number,
     required this.difficulty,
-    required this.board,
+    required this.boardId,
     required this.config,
   });
 

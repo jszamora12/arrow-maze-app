@@ -2,6 +2,7 @@ import 'package:arrow_maze_app/domain/entities/board.dart';
 import 'package:arrow_maze_app/domain/entities/board_group.dart';
 import 'package:arrow_maze_app/domain/entities/player.dart';
 import 'package:arrow_maze_app/domain/services/player_movement_service.dart';
+import 'package:arrow_maze_app/domain/value_objects/board_id.dart';
 import 'package:arrow_maze_app/domain/value_objects/direction.dart';
 import 'package:arrow_maze_app/domain/value_objects/traversal.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +16,7 @@ void main() {
     test('should_move_to_neighbor_when_arrow_points_to_traversable_cell', () {
       // Arrange: a(→) connects to b.
       final board = Board(
+        id: const BoardId('b'),
         root: BoardGroup('b', [arrow('a', Direction.right), arrow('b', Direction.up)]),
         startCellId: id('a'),
       )..connect(id('a'), Direction.right, id('b'));
@@ -30,6 +32,7 @@ void main() {
 
     test('should_report_reached_exit_when_neighbor_is_exit', () {
       final board = Board(
+        id: const BoardId('b'),
         root: BoardGroup('b', [arrow('a', Direction.right), exit('e')]),
         startCellId: id('a'),
       )..connect(id('a'), Direction.right, id('e'));
@@ -43,6 +46,7 @@ void main() {
 
     test('should_report_blocked_when_neighbor_is_wall', () {
       final board = Board(
+        id: const BoardId('b'),
         root: BoardGroup('b', [arrow('a', Direction.right), wall('w')]),
         startCellId: id('a'),
       )..connect(id('a'), Direction.right, id('w'));
@@ -56,6 +60,7 @@ void main() {
 
     test('should_report_off_board_when_no_edge_in_arrow_direction', () {
       final board = Board(
+        id: const BoardId('b'),
         root: BoardGroup('b', [arrow('a', Direction.up)]),
         startCellId: id('a'),
       );
@@ -68,6 +73,7 @@ void main() {
 
     test('should_report_reached_exit_when_already_on_exit', () {
       final board = Board(
+        id: const BoardId('b'),
         root: BoardGroup('b', [exit('e'), arrow('a', Direction.up)]),
         startCellId: id('e'),
       );

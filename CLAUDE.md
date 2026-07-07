@@ -67,16 +67,21 @@ DataSourceImpl implementa UseCaseDataSource y decide si ir a remoto o local.
 
 **Patrón de presentación: MVVM** (recomendado explícitamente por el profesor sobre MVI).
 
-### Backend — Clean Architecture clásica (Uncle Bob)
+### Backend — Clean Architecture clásica (Uncle Bob) + DDD (Millett & Tune)
 ```
-Frameworks (NestJS, ORM, Supabase)
-    ↓
-Interface Adapters (Controllers, Repos concretos, Mappers, DTOs)
+Frameworks (NestJS, ORM, Supabase) + Interface Adapters (Controllers, Repos, Mappers, DTOs)
     ↓
 Use Cases (Application Layer)
     ↓
-Entities (Domain)
+Entities (Domain) — organizado por Bounded Contexts (identity, level-catalog, player-progress, scoring)
 ```
+
+**Nota de Alonzo (feedback directo, no cuestionar):** Interface Adapters NO se diagrama como
+capa CLEAN separada y explícita en el backend — los Controllers/DTOs de NestJS ya cumplen ese
+rol, así que se fusiona visualmente con Frameworks & Drivers en el diagrama de capas. El código
+puede seguir viviendo en `src/interface_adapters/` (separación física está bien), pero el
+**diagrama de capas CLEAN entregable** (enunciado §4.2) debe mostrar 3 agrupaciones efectivas,
+no 4 anillos concéntricos distintos.
 
 ### Estructura de carpetas — App
 ```
@@ -163,21 +168,33 @@ Ejemplo: should_return_victory_state_when_player_reaches_exit_cell
 
 ---
 
-## Plan de fases
+## Plan de fases (14 fases, 0-13 — DEFINITIVO, reemplaza cualquier tabla anterior)
+
+Cada capa sigue el ciclo **diagramar → corregir con Alonzo → programar** antes de pasar a la
+siguiente. No programar código de una capa sin su diagrama aprobado primero (excepción ya
+ocurrida y aceptada: Fase 4 se adelantó a Fase 3-App por eficiencia; ver Estado actual).
 
 | Fase | Descripción | Estado |
 |------|-------------|--------|
-| 0 | Setup repos, estructura carpetas, CI básico | ✅ Completo |
-| 1 | Dominio: entidades, VOs, servicios + tests unitarios | ✅ Completo |
-| 2 | Diagramas: Clases + Capas CLEAN mobile y backend | ⬜ Pendiente |
-| 3 | Use Cases + AOP logging | ⬜ Pendiente |
-| 4 | Backend completo (NestJS + Supabase) | ⬜ Pendiente |
-| 5 | Capa de datos app (DataSource, Gateways, DAOs) | ⬜ Pendiente |
-| 6 | UI Flutter (ViewModels, screens, 15 niveles) | ⬜ Pendiente |
-| 7 | AOP completo (3 aspectos) | ⬜ Pendiente |
-| 8 | Tests completos + CI/CD funcional | ⬜ Pendiente |
-| 9 | README + AI_USAGE.md (ambos repos) | ⬜ Pendiente |
-| 10 | Deploy + pulido final | ⬜ Pendiente |
+| 0 | Setup repos + estructura de directorios | ✅ Completo |
+| 1 | Diagramas: Capa de Dominio (App + Backend) — Lucid V.1.2 + Feedback #1 Alonzo | ✅ Completo |
+| 2 | Código: Capa de Dominio (App + Backend), re-implementado sobre diagramas aprobados + tests. Feedback #2 Alonzo (Parcial #2): corrección de LevelRankingService/GlobalRankingService en scoring | ✅ Completo |
+| 3 | Diagramas: Capa de Casos de Uso (App + Backend) — Use Cases + puertos en Lucid | 🟡 Backend ✅ · App ⬜ **pendiente — siguiente acción inmediata** |
+| 4 | Código: Casos de Uso (App + Backend) — `application/use_cases/` + tests con mocks/fakes | ✅ Completo (backend 7 use cases incl. LoginUserUseCase; app 6 use cases + BaseUseCase Template Method + Command; 118 tests app en verde) |
+| 5 | AOP — App: logging/exception wrapper sobre Use Cases; Backend: LoggingInterceptor + ExceptionFilter (NestJS); estrategia SOLID documentada | ⬜ Pendiente |
+| 6 | Diagramas: Capa de Infraestructura (App + Backend) — Backend: Controllers/DTOs/SupabaseRepos/JwtAdapter fusionados en un solo anillo (ver nota Alonzo arriba); App: HttpRepos/LocalRepos(Hive)/DTOs/Mappers | ⬜ Pendiente |
+| 7 | Código: Backend completo — NestJS Controllers + DTOs, repos Supabase, JWT auth (register/login), Swagger/OpenAPI, wiring DI en `app.module.ts` | ⬜ Pendiente |
+| 8 | Código: Capa de datos App — repos locales (Hive/Isar), repos remotos (HTTP/Dio), DTOs + Mappers, `DataSourceImpl`, patrones Adapter/Facade | ⬜ Pendiente |
+| 9 | Código: UI Flutter — ViewModels (Riverpod/MVVM), 6 pantallas (inicio, selección, juego, victoria, derrota, ajustes), sonido + i18n (ES/EN), 15 niveles en JSON, GoF faltantes sobre la marcha (Singleton, Decorator, Facade, Template Method de UI) | ⬜ Pendiente |
+| 10 | Tests + CI/CD — integración (App+Backend), widget tests Flutter, GitHub Actions por PR, contract tests Pact (opcional) | ⬜ Pendiente |
+| 11 | Documentación — README completo en inglés (ambos repos), AI_USAGE.md, diagrama de capas CLEAN embebido, `/docs` con fuentes editables | ⬜ Pendiente |
+| 12 | Deploy — APK release en GitHub, backend deploy (Railway/Render). **Deadline: 03 julio 2026** | ⬜ Pendiente |
+| 13 | Guía de Desarrollo Personal — documento de metodología completa (arquitectura, proceso de diseño, patrones GoF, AOP sin librerías, flujo Git, uso de IA, lecciones aprendidas) como referencia para proyectos futuros | ⬜ Pendiente |
+
+**Bibliografía por sistema (no mezclar, citar en README):**
+- **App**: *Clean Mobile Architecture* — Petros Efthymiou (capas Framework/Application/Data/Framework-Data/Domain, MVVM)
+- **Backend**: *Domain-Driven Design* — Scott Millett & Nick Tune (Bounded Contexts, Aggregates, Domain Services, Shared Kernel) + *Clean Architecture* — Robert C. Martin (el esqueleto de 4 capas concéntricas que pide el enunciado)
+- **Ambos**: *Design Patterns* — Gamma, Helm, Johnson, Vlissides (GoF) para el catálogo de patrones exigido
 
 ---
 
@@ -195,9 +212,56 @@ Ejemplo: should_return_victory_state_when_player_reaches_exit_cell
 
 > Actualizar al terminar cada sesión
 
-**Última actualización**: 2026-06-04
-**Fase activa**: 2 — Diagramas (Clases + Capas CLEAN)
-**Completado**: Fase 0 (Setup) + Fase 1 (Dominio)
+**Última actualización**: 2026-07-07
+**Fase activa**: 3 (App) / 5 (tras cerrar 3) — ver detalle abajo
+**Completado**: Fases 0, 1, 2 y 4 completas. Fase 3 completa solo para Backend.
+
+### Siguiente acción inmediata (para la próxima sesión)
+
+Cerrar Fase 3 para la App: generar `arrow-maze-app/docs/casos_de_uso_resumen.md` (mismo
+formato que el del backend, ver más abajo) para que el usuario lo pegue en el chat
+diagramador de Lucid y complete el diagrama de casos de uso de la App. Después de eso,
+**arrancar Fase 5 (AOP)** en ambos sistemas.
+
+### Fase 4 — Casos de Uso (código) — resumen de lo hecho
+
+**Backend** (`src/application/use_cases/<bounded-context>/`, capa transversal, NO dentro de
+cada BC): 7 use cases completos — `RegisterUserUseCase`, `LoginUserUseCase` (creado esta
+sesión, faltaba), `SubmitScoreUseCase`, `GetLeaderboardUseCase`, `SyncProgressUseCase`,
+`GetLevelsUseCase`, `PublishLevelUseCase`. Sin Template Method (decisión deliberada: NestJS
+resuelve cross-cutting concerns con Guards/Pipes/Interceptors en Fase 5). Build limpio, 5
+tests Jest en verde. Documentación completa para el diagramador en
+`arrow-maze-backend/docs/casos_de_uso_resumen.md` — **diagrama backend ya hecho por el
+usuario**.
+
+**Deuda técnica marcada para Fase 7 (backend completo):**
+- Ningún use case despacha domain events (falta puerto `IEventBus` + `pullDomainEvents()`)
+- `GetLeaderboardUseCase.usernames` llega `{}` desde el controller → se muestra 'Unknown'
+- `ProgressSynced` (evento) definido en dominio pero nunca instanciado
+- `SyncProgressUseCase` instancia `ProgressSyncService` con `new` (no inyectado)
+- `app.module.ts` sigue siendo el scaffold por defecto de NestJS (wiring DI real = Fase 7)
+
+**App** (`lib/application/`): `BaseUseCase<Input, Output>` (**Template Method**: `execute` =
+`validate` + `run`) + `NoParams`; `Command` + `RotateCellCommand`; 6 use cases —
+`LoadLevelsUseCase` (política de desbloqueo), `LoadLevelUseCase` (usa
+`BoardFromJsonDirector`), `RotateCellUseCase` (Command), `ResolvePathUseCase`,
+`CheckVictoryUseCase` (Strategy), `SubmitScoreUseCase`. 12 tests nuevos, **118 tests app en
+verde total**, `flutter analyze` limpio.
+
+**Cambios de dominio de la App a reflejar en su diagrama de casos de uso:**
+1. `ILevelRepository` ganó el método `getLayoutJson(LevelId)` — necesario para que
+   `LoadLevelUseCase` obtenga el JSON del tablero.
+2. El `SyncProgressUseCase` originalmente planeado para la App **no se implementó**: la App
+   no tiene agregado `PlayerProgress` (eso es exclusivo del dominio del backend). Se
+   reemplazó por `LoadLevelsUseCase`, que sí encaja con `IPlayerRepository` de la App.
+
+**Decisión arquitectónica (App):** los use cases dependen directamente de los **puertos de
+dominio** (`ILevelRepository`/`IPlayerRepository`/`IScoreRepository`) + servicios de dominio,
+tal como indica la sección DIP de este archivo. El `UseCaseDataSource`/`DataSourceImpl` de
+Efthymiou es la **capa de datos (Fase 8)**; el stub vacío
+`lib/application/ports/use_case_data_source.dart` queda intencionalmente para entonces.
+
+### Fase 1 — Qué se hizo (rama `feat/phase-1-domain`)
 
 ### Fase 1 — Qué se hizo (rama `feat/phase-1-domain`)
 

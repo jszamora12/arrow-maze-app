@@ -70,5 +70,20 @@ class PathResult {
   bool get isVictory => outcome == PathOutcome.reachedExit;
 
   @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! PathResult) return false;
+    if (other.outcome != outcome) return false;
+    if (other.path.length != path.length) return false;
+    for (var i = 0; i < path.length; i++) {
+      if (other.path[i] != path[i]) return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode => Object.hash(outcome, Object.hashAll(path));
+
+  @override
   String toString() => 'PathResult($outcome, ${path.length} celdas)';
 }

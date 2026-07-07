@@ -3,6 +3,7 @@ import 'package:arrow_maze_app/domain/entities/board_group.dart';
 import 'package:arrow_maze_app/domain/entities/game_session.dart';
 import 'package:arrow_maze_app/domain/entities/level.dart';
 import 'package:arrow_maze_app/domain/states/game_state.dart';
+import 'package:arrow_maze_app/domain/value_objects/board_id.dart';
 import 'package:arrow_maze_app/domain/value_objects/difficulty.dart';
 import 'package:arrow_maze_app/domain/value_objects/direction.dart';
 import 'package:arrow_maze_app/domain/value_objects/level_config.dart';
@@ -14,6 +15,7 @@ import '../support.dart';
 
 GameSession buildSession() {
   final board = Board(
+    id: const BoardId('b'),
     root: BoardGroup('b', [arrow('a', Direction.up), exit('e')]),
     startCellId: id('a'),
   );
@@ -21,10 +23,10 @@ GameSession buildSession() {
     id: const LevelId('L1'),
     number: 1,
     difficulty: Difficulty.easy,
-    board: board,
+    boardId: const BoardId('b'),
     config: const LevelConfig(parMoves: 2, basePoints: 1000),
   );
-  return GameSession(level: level);
+  return GameSession(level: level, board: board);
 }
 
 void main() {

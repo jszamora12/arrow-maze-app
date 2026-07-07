@@ -1,27 +1,17 @@
-import 'package:arrow_maze_app/domain/entities/board.dart';
-import 'package:arrow_maze_app/domain/entities/board_group.dart';
 import 'package:arrow_maze_app/domain/entities/level.dart';
+import 'package:arrow_maze_app/domain/value_objects/board_id.dart';
 import 'package:arrow_maze_app/domain/value_objects/difficulty.dart';
-import 'package:arrow_maze_app/domain/value_objects/direction.dart';
 import 'package:arrow_maze_app/domain/value_objects/level_config.dart';
 import 'package:arrow_maze_app/domain/value_objects/level_id.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support.dart';
-
-Level buildLevel(String levelId) {
-  final board = Board(
-    root: BoardGroup('b', [arrow('a', Direction.up), exit('e')]),
-    startCellId: id('a'),
-  );
-  return Level(
-    id: LevelId(levelId),
-    number: 1,
-    difficulty: Difficulty.easy,
-    board: board,
-    config: const LevelConfig(parMoves: 2, basePoints: 1000),
-  );
-}
+Level buildLevel(String levelId) => Level(
+      id: LevelId(levelId),
+      number: 1,
+      difficulty: Difficulty.easy,
+      boardId: const BoardId('board-test'),
+      config: const LevelConfig(parMoves: 2, basePoints: 1000),
+    );
 
 void main() {
   group('Level', () {

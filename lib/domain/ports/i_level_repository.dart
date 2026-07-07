@@ -13,4 +13,10 @@ abstract interface class ILevelRepository {
 
   /// Un nivel por id, o `null` si no existe.
   Future<Level?> getById(LevelId id);
+
+  /// El JSON de layout del tablero del nivel [id], usado por el caso de uso
+  /// LoadLevel para construir el [Board] mediante el Builder/Director del dominio.
+  /// El grafo del tablero se sirve como JSON (desde el backend o el caché local),
+  /// separado de la metadata del nivel que devuelve [getById].
+  Future<String> getLayoutJson(LevelId id);
 }
