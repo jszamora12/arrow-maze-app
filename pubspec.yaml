@@ -40,6 +40,7 @@ dependencies:
   get_it: ^9.2.1
   flutter_riverpod: ^3.3.2
   audioplayers: ^6.8.1
+  animations: ^2.2.0
 
 dev_dependencies:
   flutter_test:

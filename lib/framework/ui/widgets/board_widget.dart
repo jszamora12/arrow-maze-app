@@ -20,6 +20,11 @@ class BoardWidget extends StatelessWidget {
   final void Function(Position) onCellTap;
   final void Function(Position) onCellLongPress;
 
+  /// Flecha fantasma del replay de victoria y su desplazamiento en celdas
+  /// a lo largo de su dirección.
+  final Arrow? ghostArrow;
+  final double ghostOffsetCells;
+
   const BoardWidget({
     super.key,
     required this.tiles,
@@ -27,6 +32,8 @@ class BoardWidget extends StatelessWidget {
     required this.onCellTap,
     required this.onCellLongPress,
     this.blockedArrowId,
+    this.ghostArrow,
+    this.ghostOffsetCells = 0,
   });
 
   @override
@@ -61,15 +68,19 @@ class BoardWidget extends StatelessWidget {
             onTapUp: (details) => onCellTap(positionAt(details.localPosition)),
             onLongPressStart: (details) =>
                 onCellLongPress(positionAt(details.localPosition)),
-            child: CustomPaint(
-              size: Size(cols * cellSize, rows * cellSize),
-              painter: _BoardPainter(
-                tiles: tiles,
-                arrows: arrows,
-                blockedArrowId: blockedArrowId,
-                minRow: minRow,
-                minCol: minCol,
-                cellSize: cellSize,
+            child: ClipRect(
+              child: CustomPaint(
+                size: Size(cols * cellSize, rows * cellSize),
+                painter: _BoardPainter(
+                  tiles: tiles,
+                  arrows: arrows,
+                  blockedArrowId: blockedArrowId,
+                  ghostArrow: ghostArrow,
+                  ghostOffsetCells: ghostOffsetCells,
+                  minRow: minRow,
+                  minCol: minCol,
+                  cellSize: cellSize,
+                ),
               ),
             ),
           );
@@ -83,6 +94,8 @@ class _BoardPainter extends CustomPainter {
   final List<Cell> tiles;
   final List<Arrow> arrows;
   final ArrowId? blockedArrowId;
+  final Arrow? ghostArrow;
+  final double ghostOffsetCells;
   final int minRow;
   final int minCol;
   final double cellSize;
@@ -94,6 +107,8 @@ class _BoardPainter extends CustomPainter {
     required this.minRow,
     required this.minCol,
     required this.cellSize,
+    this.ghostArrow,
+    this.ghostOffsetCells = 0,
   });
 
   Offset _center(Position p) => Offset(
@@ -106,6 +121,14 @@ class _BoardPainter extends CustomPainter {
     _paintTiles(canvas);
     for (final arrow in arrows) {
       _paintArrow(canvas, arrow);
+    }
+    final ghost = ghostArrow;
+    if (ghost != null) {
+      _paintArrow(
+        canvas,
+        ghost,
+        offset: _delta(ghost.direction) * (ghostOffsetCells * cellSize),
+      );
     }
   }
 
@@ -139,20 +162,21 @@ class _BoardPainter extends CustomPainter {
     }
   }
 
-  void _paintArrow(Canvas canvas, Arrow arrow) {
+  void _paintArrow(Canvas canvas, Arrow arrow, {Offset offset = Offset.zero}) {
     final isBlocked = arrow.id == blockedArrowId;
     final color =
         isBlocked ? Colors.white : AppColors.arrowColor(arrow.colorIndex);
     final stroke = cellSize * BoardTokens.arrowStrokeFactor;
 
     final path = Path();
-    final centers = arrow.body.map(_center).toList();
+    final centers = arrow.body.map((p) => _center(p) + offset).toList();
     path.moveTo(centers.first.dx, centers.first.dy);
     for (final c in centers.skip(1)) {
       path.lineTo(c.dx, c.dy);
     }
     // Extiende la línea desde la cabeza hasta la base de la punta triangular.
     final headBase = _center(arrow.head) +
+        offset +
         _delta(arrow.direction) * (cellSize * BoardTokens.headBaseFactor);
     path.lineTo(headBase.dx, headBase.dy);
 
@@ -175,12 +199,12 @@ class _BoardPainter extends CustomPainter {
       ..color = color;
     canvas.drawPath(path, body);
 
-    _paintHead(canvas, arrow, color);
+    _paintHead(canvas, arrow, color, offset);
   }
 
   /// Punta triangular clara en la celda de la cabeza.
-  void _paintHead(Canvas canvas, Arrow arrow, Color color) {
-    final center = _center(arrow.head);
+  void _paintHead(Canvas canvas, Arrow arrow, Color color, Offset offset) {
+    final center = _center(arrow.head) + offset;
     final dir = _delta(arrow.direction);
     final normal = Offset(-dir.dy, dir.dx);
 
@@ -210,5 +234,7 @@ class _BoardPainter extends CustomPainter {
   bool shouldRepaint(_BoardPainter oldDelegate) =>
       oldDelegate.arrows != arrows ||
       oldDelegate.blockedArrowId != blockedArrowId ||
+      oldDelegate.ghostArrow != ghostArrow ||
+      oldDelegate.ghostOffsetCells != ghostOffsetCells ||
       oldDelegate.cellSize != cellSize;
 }

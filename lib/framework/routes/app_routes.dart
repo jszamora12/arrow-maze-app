@@ -1,6 +1,8 @@
+import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 
 import '../../domain/value_objects/level_id.dart';
+import '../ui/theme/app_tokens.dart';
 import '../../domain/value_objects/score.dart';
 import '../ui/screens/game_over_screen.dart';
 import '../ui/screens/game_screen.dart';
@@ -41,26 +43,57 @@ class AppRoutes {
   static Route<dynamic>? onGenerateRoute(RouteSettings route) {
     switch (route.name) {
       case menu:
-        return MaterialPageRoute(builder: (_) => const MenuScreen());
+        return _fadeThrough(route, const MenuScreen());
       case levels:
-        return MaterialPageRoute(builder: (_) => const LevelSelectScreen());
+        return _fadeThrough(route, const LevelSelectScreen());
       case game:
         final args = route.arguments as GameArgs;
-        return MaterialPageRoute(builder: (_) => GameScreen(args: args));
+        return _sharedAxis(route, GameScreen(args: args));
       case victory:
         final args = route.arguments as VictoryArgs;
-        return MaterialPageRoute(builder: (_) => VictoryScreen(args: args));
+        return _sharedAxis(route, VictoryScreen(args: args));
       case defeat:
         final args = route.arguments as DefeatArgs;
-        return MaterialPageRoute(builder: (_) => GameOverScreen(args: args));
+        return _sharedAxis(route, GameOverScreen(args: args));
       case settings:
-        return MaterialPageRoute(builder: (_) => const SettingsScreen());
+        return _fadeThrough(route, const SettingsScreen());
       case leaderboard:
         final levelId = route.arguments as LevelId;
-        return MaterialPageRoute(
-          builder: (_) => LeaderboardScreen(levelId: levelId),
-        );
+        return _fadeThrough(route, LeaderboardScreen(levelId: levelId));
     }
     return null;
   }
+
+  /// Navegación entre secciones: fade-through (Material motion).
+  static Route<T> _fadeThrough<T>(RouteSettings settings, Widget page) =>
+      PageRouteBuilder<T>(
+        settings: settings,
+        transitionDuration: AppDurations.medium,
+        reverseTransitionDuration: AppDurations.medium,
+        pageBuilder: (_, _, _) => page,
+        transitionsBuilder: (_, animation, secondaryAnimation, child) =>
+            FadeThroughTransition(
+          animation: animation,
+          secondaryAnimation: secondaryAnimation,
+          fillColor: AppColors.background,
+          child: child,
+        ),
+      );
+
+  /// Entrar/salir del flujo de juego: shared-axis horizontal (drill-in).
+  static Route<T> _sharedAxis<T>(RouteSettings settings, Widget page) =>
+      PageRouteBuilder<T>(
+        settings: settings,
+        transitionDuration: AppDurations.medium,
+        reverseTransitionDuration: AppDurations.medium,
+        pageBuilder: (_, _, _) => page,
+        transitionsBuilder: (_, animation, secondaryAnimation, child) =>
+            SharedAxisTransition(
+          animation: animation,
+          secondaryAnimation: secondaryAnimation,
+          transitionType: SharedAxisTransitionType.horizontal,
+          fillColor: AppColors.background,
+          child: child,
+        ),
+      );
 }

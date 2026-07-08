@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/animation.dart' show Curves;
 
 import '../../domain/entities/arrow.dart';
 import '../../domain/entities/cell.dart';
@@ -13,7 +14,7 @@ import '../../domain/value_objects/score.dart';
 import '../facades/game_service_facade.dart';
 
 /// Fases visuales de la partida que la pantalla de juego renderiza.
-enum GamePhase { loading, playing, victory, defeat, error }
+enum GamePhase { loading, playing, replaying, victory, defeat, error }
 
 /// ViewModel MVVM de la pantalla de juego.
 ///
@@ -25,14 +26,20 @@ enum GamePhase { loading, playing, victory, defeat, error }
 class GameViewModel extends ChangeNotifier {
   final GameServiceFacade _game;
   final Future<void> Function(String)? _playSound;
+  final Future<void> Function(String)? _playHaptic;
 
   /// Cuánto dura el destello de "flecha bloqueada" antes de apagarse.
   final Duration blockedFlashDuration;
 
+  /// Duración del vuelo de cada flecha en el replay de victoria.
+  final Duration replayArrowDuration;
+
   GameViewModel(
     this._game, {
     this._playSound,
+    this._playHaptic,
     this.blockedFlashDuration = const Duration(milliseconds: 350),
+    this.replayArrowDuration = const Duration(milliseconds: 380),
   });
 
   GameSession? _session;
@@ -43,6 +50,14 @@ class GameViewModel extends ChangeNotifier {
   Timer? _flashTimer;
   bool _disposed = false;
 
+  /// Historial de flechas despejadas, en el orden en que salieron
+  /// (alimenta el replay coreografiado de la victoria).
+  final List<Arrow> _clearHistory = [];
+
+  /// Flecha fantasma del replay y su desplazamiento (en celdas).
+  Arrow? _replayArrow;
+  double _replayOffsetCells = 0;
+
   GameSession? get session => _session;
   GamePhase get phase => _phase;
 
@@ -50,6 +65,12 @@ class GameViewModel extends ChangeNotifier {
   ArrowId? get blockedArrowId => _blockedArrowId;
 
   Score? get finalScore => _finalScore;
+
+  /// Despejes en orden de ejecución (solo lectura, para replay/depuración).
+  List<Arrow> get clearHistory => List.unmodifiable(_clearHistory);
+
+  Arrow? get replayArrow => _replayArrow;
+  double get replayOffsetCells => _replayOffsetCells;
   int get movesUsed => _session?.movesUsed ?? 0;
   int get movesRemaining => _session?.movesRemaining ?? 0;
   int get remainingArrows => _session?.board.remainingArrows ?? 0;
@@ -88,9 +109,13 @@ class GameViewModel extends ChangeNotifier {
     final result = await _game.fire(session, arrow.id);
 
     if (result.isCleared) {
+      _clearHistory.add(arrow);
       unawaited(_playSound?.call('go'));
+      unawaited(_playHaptic?.call('light'));
     } else {
       _flashBlocked(arrow.id);
+      unawaited(_playSound?.call('blocked'));
+      unawaited(_playHaptic?.call('error'));
     }
     await _settleAfterAction(session);
   }
@@ -105,27 +130,62 @@ class GameViewModel extends ChangeNotifier {
 
     await _game.rotate(session, arrow.id);
     unawaited(_playSound?.call('rotate'));
+    unawaited(_playHaptic?.call('selection'));
     await _settleAfterAction(session);
   }
 
   /// Tras cada acción, refleja el estado del dominio en la fase visual y
-  /// cierra la partida (persistir score / sonidos de fin).
+  /// cierra la partida (persistir score / replay / sonidos de fin).
   Future<void> _settleAfterAction(GameSession session) async {
     final state = session.state;
     if (state is VictoryState) {
       _finalScore = session.score;
-      _phase = GamePhase.victory;
       _stopTicker();
       // Se espera el submit: el progreso/desbloqueo debe estar persistido
       // antes de navegar a la pantalla de victoria.
       await _game.submitScore(session.level.id, session.score!);
+      await _playVictoryReplay();
+      _phase = GamePhase.victory;
       unawaited(_playSound?.call('win'));
+      unawaited(_playHaptic?.call('success'));
     } else if (state is GameOverState) {
       _phase = GamePhase.defeat;
       _stopTicker();
       unawaited(_playSound?.call('lose'));
+      unawaited(_playHaptic?.call('error'));
     }
     _notify();
+  }
+
+  /// Replay coreografiado: cada flecha despejada vuelve a aparecer y vuela
+  /// fuera del tablero en el orden en que se jugó, de forma escalonada.
+  Future<void> _playVictoryReplay() async {
+    final session = _session;
+    if (session == null || _clearHistory.isEmpty) return;
+
+    _phase = GamePhase.replaying;
+    _notify();
+
+    // Celdas que debe recorrer una flecha para salir con holgura del tablero.
+    final tiles = session.board.cells;
+    final rows = tiles.map((t) => t.position.row).toSet();
+    final cols = tiles.map((t) => t.position.col).toSet();
+    final extent = (rows.length > cols.length ? rows.length : cols.length);
+
+    const framesPerArrow = 18;
+    for (final arrow in _clearHistory) {
+      final distance = (extent + arrow.length + 1).toDouble();
+      _replayArrow = arrow;
+      for (var frame = 1; frame <= framesPerArrow; frame++) {
+        final t = Curves.easeInQuad.transform(frame / framesPerArrow);
+        _replayOffsetCells = distance * t;
+        _notify();
+        if (_disposed) return;
+        await Future<void>.delayed(replayArrowDuration ~/ framesPerArrow);
+      }
+    }
+    _replayArrow = null;
+    _replayOffsetCells = 0;
   }
 
   void _flashBlocked(ArrowId id) {

@@ -59,6 +59,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                       tiles: vm.tiles,
                       arrows: vm.arrows,
                       blockedArrowId: vm.blockedArrowId,
+                      ghostArrow: vm.replayArrow,
+                      ghostOffsetCells: vm.replayOffsetCells,
                       onCellTap: vm.fireAt,
                       onCellLongPress: vm.rotateAt,
                     ),
