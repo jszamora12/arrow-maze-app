@@ -11,9 +11,14 @@ Clon funcional del juego casual **Arrow Maze** (SayGames Ltd.). Proyecto semestr
 Desarrollo de Software. Lo desarrolla una sola persona. Fecha de entrega: **3 de julio de 2026**.
 Vale 20 puntos (10% de la práctica).
 
-El juego: tablero en cuadrícula con celdas que contienen flechas. El jugador toca celdas para
-rotar su flecha. Una vez configurado el camino, el personaje se mueve automáticamente
-siguiendo las flechas hasta llegar a la salida.
+El juego (mecánica REAL, corregida el 2026-07-07): tablero de forma posiblemente
+irregular con **flechas multi-celda enredadas** (cuerpo tipo serpiente + punta con
+dirección). El jugador **toca una flecha para dispararla**: se traslada rígidamente en
+la dirección de su punta y se despeja solo si sale entera del tablero sin cruzar otra
+flecha ni una pared. No hay inicio, ni meta, ni personaje. **Cada acción gasta 1
+movimiento del presupuesto del nivel (salga o choque)**; victoria = tablero sin
+flechas, derrota = presupuesto agotado. Acción opcional con penitencia: rotar la
+punta 90° también cuesta 1 movimiento. Estética: fondo oscuro + flechas neón.
 
 **Dos repositorios independientes:**
 - `arrow-maze-app` → app móvil Flutter
@@ -146,11 +151,15 @@ Implementar como decoradores/proxies sobre los Use Cases:
 
 ---
 
-## Decisión clave sobre el tablero
+## Decisión clave sobre el tablero (actualizada con el rediseño 2026-07-07)
 
-El tablero se modela como un **grafo dirigido**. Cada nodo es una celda, cada arista es una
-dirección válida. Esto permite formas arbitrarias y escalabilidad a 3D.
-Los niveles se definen como archivos JSON que describen nodos y conexiones.
+El tablero se modela como **forma + flechas**: una colección de tiles (suelo/pared,
+organizada con Composite, forma posiblemente irregular) sobre la que viven flechas
+multi-celda (entidad `Arrow`: cuerpo contiguo + punta con dirección). La física del
+disparo (traslación rígida) vive en `ArrowFiringService`. Los niveles se definen como
+archivos JSON que describen tiles y flechas (`{id, cells:[...], arrows:[...]}`).
+(El modelo anterior de grafo dirigido con inicio/meta se descartó al descubrir que la
+mecánica real de ArrowMaze es despejar flechas, no recorrer caminos.)
 
 ---
 
@@ -215,6 +224,33 @@ ocurrida y aceptada: Fase 4 se adelantó a Fase 3-App por eficiencia; ver Estado
 **Última actualización**: 2026-07-07 (maratón Fases 5→10)
 **Fase activa**: 3 (App, diagrama) y 6 (diagramas de infraestructura) — todo el CÓDIGO de las fases 5, 7, 8, 9 y 10 está completo
 **Completado**: Fases 0, 1, 2, 4, 5, 7, 8, 9, 10. Fase 3 completa solo para Backend.
+
+### Rediseño de mecánica 2026-07-07 (post-maratón) — resumen
+
+El usuario detectó al probar la app que la mecánica implementada (rotar celdas +
+personaje que camina a una meta) NO era el ArrowMaze real. Se rediseñó completo en la
+misma sesión (ver memoria `project-gameplay-redesign` y commit
+`feat(game)!: redesign mechanic to tap-to-clear tangled arrows`):
+
+- **Dominio**: nueva entidad `Arrow` (multi-celda) + `ArrowId` + `FireResult` +
+  `ArrowFiringService` (traslación rígida); `Board` = tiles irregulares (floor/wall,
+  Composite+Factory conservados) + flechas sin solaparse; `GameSession.fire/rotateArrow`
+  gastan SIEMPRE 1 movimiento; `LevelConfig.moveLimit` = presupuesto (derrota al agotarlo);
+  scoring recalibrado (bono por movimiento restante − tiempo). Eliminados: Player,
+  PathResolutionService, PlayerMovementService, ArrowCell/EmptyCell/ExitCell, traversal.
+  Patrones aprobados INTACTOS: State, Composite, Strategy, Factory, Builder/Director, VOs, ports.
+- **Use cases**: `FireArrowUseCase`+`FireArrowCommand` (cierra victoria/derrota),
+  `RotateArrowUseCase` (penitencia). Eliminados ResolvePath/RotateCell/CheckVictory.
+- **Niveles**: formato nuevo + generador por colocación inversa con corredores
+  prohibidos (garantiza orden de despeje válido); 15 puzzles; test de solvencia por
+  backtracking dentro del presupuesto. Caché Hive versionada (`formatVersion`) para
+  invalidar formatos viejos en dispositivos.
+- **UI**: tema oscuro neón, tablero CustomPainter con flechas serpiente y glow,
+  tap dispara / long-press rota, HUD flechas+movimientos restantes, sin botón Ir.
+  El tiempo ya NO causa derrota (solo presiona el score).
+- **Docs para Lucid**: `docs/dominio_resumen.md` y `docs/casos_de_uso_resumen.md`
+  con tablas Añadido/Eliminado/Cambiado — actualizar los diagramas con eso.
+- Verificado: 180 tests app en verde, analyze limpio, jugado a victoria en macOS.
 
 ### Maratón 2026-07-07 — resumen
 
