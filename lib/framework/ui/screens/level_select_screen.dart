@@ -37,7 +37,7 @@ class _LevelSelectScreenState extends ConsumerState<LevelSelectScreen> {
   double _yFor(int index) => _topPadding + index * _nodeSpacing;
 
   double _xFor(int index, double width) =>
-      width * (0.5 + 0.30 * math.sin(index * 1.05));
+      width * (0.5 + 0.36 * math.sin(index * 1.35));
 
   void _autoScrollToCurrent(LevelSelectViewModel vm) {
     if (_autoScrolled || vm.nodes.isEmpty || !_scroll.hasClients) return;
@@ -95,11 +95,18 @@ class _LevelSelectScreenState extends ConsumerState<LevelSelectScreen> {
                     Positioned(
                       left: points[i].dx - _JourneyNodeWidget.radius,
                       top: points[i].dy - _JourneyNodeWidget.radius,
-                      child: _JourneyNodeWidget(
-                        node: vm.nodes[i],
-                        onTap: vm.nodes[i].unlocked
-                            ? () => _showLevelCard(vm.nodes[i])
-                            : null,
+                      // Perspectiva sutil: al alejarse del eje central del
+                      // camino, el nodo se percibe ligeramente más lejano.
+                      child: Transform.scale(
+                        scale: 1.0 -
+                            0.10 * ((points[i].dx - width / 2).abs() /
+                                (width * 0.36)),
+                        child: _JourneyNodeWidget(
+                          node: vm.nodes[i],
+                          onTap: vm.nodes[i].unlocked
+                              ? () => _showLevelCard(vm.nodes[i])
+                              : null,
+                        ),
                       ),
                     ),
                 ],
@@ -340,6 +347,8 @@ class _JourneyNodeWidget extends StatelessWidget {
     );
   }
 
+  /// Nodo con relieve fake-3D: gradiente luz-arriba/sombra-abajo, sombra
+  /// proyectada bajo el nodo y un brillo especular sutil en el borde superior.
   Widget _circle({
     required Color fill,
     required Color border,
@@ -347,9 +356,30 @@ class _JourneyNodeWidget extends StatelessWidget {
   }) =>
       DecoratedBox(
         decoration: BoxDecoration(
-          color: fill,
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color.lerp(fill, Colors.white, 0.14)!,
+              fill,
+              Color.lerp(fill, Colors.black, 0.30)!,
+            ],
+          ),
           shape: BoxShape.circle,
           border: Border.all(color: border, width: 2),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.45),
+              offset: const Offset(0, 6),
+              blurRadius: 10,
+            ),
+            BoxShadow(
+              color: Colors.white.withValues(alpha: 0.10),
+              offset: const Offset(0, -1),
+              blurRadius: 2,
+              spreadRadius: -1,
+            ),
+          ],
         ),
         child: child,
       );
@@ -425,6 +455,18 @@ class _JourneyPathPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (points.length < 2) return;
+
+    // Sombra proyectada del camino, desplazada: sugiere elevación (fake 3D).
+    final shadow = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 7
+      ..color = Colors.black.withValues(alpha: 0.35)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+    canvas.drawPath(
+      _pathThrough([for (final p in points) p + const Offset(4, 7)]),
+      shadow,
+    );
 
     final base = Paint()
       ..style = PaintingStyle.stroke

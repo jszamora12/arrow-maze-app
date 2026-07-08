@@ -120,6 +120,7 @@ class _BoardWidgetState extends State<BoardWidget>
                   );
 
               return GestureDetector(
+                behavior: HitTestBehavior.opaque,
                 onTapUp: (details) =>
                     widget.onCellTap(positionAt(details.localPosition)),
                 onLongPressStart: (details) =>

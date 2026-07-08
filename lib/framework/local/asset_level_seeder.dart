@@ -13,9 +13,10 @@ import '../../adapters/repositories/data_sources.dart';
 class AssetLevelSeeder {
   static const int levelCount = 15;
 
-  /// Versión del formato de layout empaquetado. Subirla invalida la caché
-  /// local y fuerza la re-siembra (v2 = puzzle de flechas enredadas).
-  static const int formatVersion = 2;
+  /// Versión del catálogo empaquetado. Subirla invalida la caché local y
+  /// fuerza la re-siembra (v2 = puzzle de flechas enredadas; v3 = puntas
+  /// alineadas al segmento final del cuerpo).
+  static const int formatVersion = 3;
 
   final AssetBundle _bundle;
   final ILevelLocalDataSource _local;

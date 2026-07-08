@@ -131,57 +131,57 @@
     "arrows": [
       {
         "id": "a1",
-        "color": 3,
-        "direction": "right",
+        "color": 0,
+        "direction": "down",
         "body": [
           {
-            "row": 0,
-            "col": 4
+            "row": 1,
+            "col": 3
           },
           {
-            "row": 0,
+            "row": 2,
+            "col": 3
+          },
+          {
+            "row": 3,
             "col": 3
           }
         ]
       },
       {
         "id": "a2",
-        "color": 1,
-        "direction": "up",
+        "color": 3,
+        "direction": "right",
         "body": [
           {
-            "row": 2,
+            "row": 0,
+            "col": 3
+          },
+          {
+            "row": 0,
             "col": 4
           }
         ]
       },
       {
         "id": "a3",
-        "color": 2,
+        "color": 1,
         "direction": "right",
         "body": [
           {
-            "row": 1,
-            "col": 0
+            "row": 3,
+            "col": 4
           }
         ]
       },
       {
         "id": "a4",
-        "color": 0,
-        "direction": "up",
+        "color": 2,
+        "direction": "down",
         "body": [
           {
-            "row": 2,
-            "col": 1
-          },
-          {
-            "row": 3,
-            "col": 1
-          },
-          {
-            "row": 3,
-            "col": 2
+            "row": 0,
+            "col": 0
           }
         ]
       }

@@ -137,99 +137,95 @@
     "arrows": [
       {
         "id": "a1",
-        "color": 2,
-        "direction": "right",
+        "color": 5,
+        "direction": "down",
         "body": [
           {
             "row": 2,
-            "col": 2
+            "col": 0
           },
           {
             "row": 3,
-            "col": 2
-          },
-          {
-            "row": 3,
-            "col": 3
+            "col": 0
           }
         ]
       },
       {
         "id": "a2",
-        "color": 3,
+        "color": 1,
         "direction": "left",
         "body": [
           {
-            "row": 4,
-            "col": 1
+            "row": 1,
+            "col": 4
           },
           {
-            "row": 4,
-            "col": 2
+            "row": 1,
+            "col": 3
           }
         ]
       },
       {
         "id": "a3",
-        "color": 4,
+        "color": 3,
         "direction": "right",
         "body": [
           {
-            "row": 1,
+            "row": 3,
             "col": 3
           },
           {
-            "row": 0,
-            "col": 3
+            "row": 3,
+            "col": 4
           }
         ]
       },
       {
         "id": "a4",
-        "color": 5,
-        "direction": "left",
+        "color": 0,
+        "direction": "down",
         "body": [
           {
             "row": 3,
-            "col": 0
+            "col": 1
           },
           {
-            "row": 3,
+            "row": 4,
             "col": 1
           }
         ]
       },
       {
         "id": "a5",
-        "color": 1,
-        "direction": "up",
+        "color": 4,
+        "direction": "left",
         "body": [
           {
             "row": 2,
-            "col": 0
+            "col": 4
           },
           {
-            "row": 1,
-            "col": 0
+            "row": 2,
+            "col": 3
           }
         ]
       },
       {
         "id": "a6",
-        "color": 0,
-        "direction": "left",
+        "color": 2,
+        "direction": "right",
         "body": [
           {
-            "row": 0,
-            "col": 1
-          },
-          {
-            "row": 0,
+            "row": 3,
             "col": 2
           },
           {
-            "row": 1,
+            "row": 4,
             "col": 2
+          },
+          {
+            "row": 4,
+            "col": 3
           }
         ]
       }

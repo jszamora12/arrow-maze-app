@@ -35,14 +35,12 @@ class AudioManager {
 
   static final AudioManager instance = AudioManager._();
 
-  bool _sfxEnabled = true;
+  /// Canal de efectos (go, rotate, blocked, excite, win, lose).
+  bool sfxEnabled = true;
+
   bool _musicEnabled = true;
   final Map<GameSound, AudioPool> _pools = {};
   AudioPlayer? _musicPlayer;
-
-  /// Canal de efectos (go, rotate, blocked, excite, win, lose).
-  set sfxEnabled(bool value) => _sfxEnabled = value;
-  bool get sfxEnabled => _sfxEnabled;
 
   /// Canal de música (theme en bucle). Al activar retoma el tema;
   /// al desactivar lo detiene.
@@ -84,7 +82,7 @@ class AudioManager {
   }
 
   Future<void> play(GameSound sound) async {
-    if (!_sfxEnabled) return;
+    if (!sfxEnabled) return;
     try {
       final pool = _pools[sound] ?? await _createPool(sound);
       await pool?.start();

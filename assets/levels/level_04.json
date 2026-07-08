@@ -161,42 +161,61 @@
     "arrows": [
       {
         "id": "a1",
-        "color": 3,
+        "color": 4,
         "direction": "left",
         "body": [
           {
-            "row": 4,
-            "col": 4
+            "row": 3,
+            "col": 0
           }
         ]
       },
       {
         "id": "a2",
-        "color": 1,
-        "direction": "right",
+        "color": 3,
+        "direction": "left",
         "body": [
           {
-            "row": 0,
+            "row": 3,
+            "col": 4
+          },
+          {
+            "row": 2,
+            "col": 4
+          },
+          {
+            "row": 2,
             "col": 3
-          },
-          {
-            "row": 0,
-            "col": 4
-          },
-          {
-            "row": 1,
-            "col": 4
           }
         ]
       },
       {
         "id": "a3",
-        "color": 0,
+        "color": 1,
         "direction": "up",
         "body": [
           {
             "row": 1,
-            "col": 0
+            "col": 3
+          },
+          {
+            "row": 0,
+            "col": 3
+          }
+        ]
+      },
+      {
+        "id": "a4",
+        "color": 2,
+        "direction": "left",
+        "body": [
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 1
           },
           {
             "row": 0,
@@ -205,36 +224,13 @@
         ]
       },
       {
-        "id": "a4",
-        "color": 4,
-        "direction": "down",
-        "body": [
-          {
-            "row": 3,
-            "col": 0
-          },
-          {
-            "row": 2,
-            "col": 0
-          },
-          {
-            "row": 2,
-            "col": 1
-          }
-        ]
-      },
-      {
         "id": "a5",
-        "color": 2,
-        "direction": "left",
+        "color": 0,
+        "direction": "up",
         "body": [
           {
-            "row": 3,
-            "col": 2
-          },
-          {
-            "row": 3,
-            "col": 3
+            "row": 4,
+            "col": 4
           }
         ]
       }

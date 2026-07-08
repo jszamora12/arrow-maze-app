@@ -55,8 +55,9 @@ void main() {
         onCellLongPress: (_) {},
       )));
 
-      // Act: tap en el centro exacto del lienzo
-      await tester.tapAt(tester.getCenter(find.byType(CustomPaint).last));
+      // Act: tap en el centro exacto del lienzo del tablero (el ClipRect
+      // envuelve únicamente al CustomPaint del board)
+      await tester.tapAt(tester.getCenter(find.byType(ClipRect).last));
 
       // Assert: el hit-test tradujo el punto a la celda central
       expect(taps, [const Position(1, 1)]);
