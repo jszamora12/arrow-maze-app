@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'adapters/repositories/data_sources.dart';
 import 'framework/audio/audio_manager.dart';
 import 'framework/di/injection_container.dart';
+import 'framework/haptics/haptics_manager.dart';
 import 'framework/local/asset_level_seeder.dart';
 import 'framework/routes/app_routes.dart';
 import 'framework/ui/providers.dart';
@@ -33,6 +34,9 @@ class ArrowMazeApp extends ConsumerWidget {
     final soundEnabled =
         ref.watch(settingsViewModelProvider.select((vm) => vm.soundEnabled));
     AudioManager.instance.enabled = soundEnabled;
+    final vibrationEnabled = ref.watch(
+        settingsViewModelProvider.select((vm) => vm.vibrationEnabled));
+    HapticsManager.instance.enabled = vibrationEnabled;
 
     return MaterialApp(
       title: strings.appTitle,

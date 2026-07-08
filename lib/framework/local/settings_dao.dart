@@ -5,6 +5,7 @@ class SettingsDao {
   static const boxName = 'settings';
   static const _localeKey = 'locale';
   static const _soundKey = 'sound';
+  static const _vibrationKey = 'vibration';
 
   final Box<dynamic> _box;
 
@@ -17,4 +18,10 @@ class SettingsDao {
   Future<void> saveLocale(String code) => _box.put(_localeKey, code);
 
   Future<void> saveSoundEnabled(bool enabled) => _box.put(_soundKey, enabled);
+
+  bool get vibrationEnabled =>
+      _box.get(_vibrationKey, defaultValue: true) as bool;
+
+  Future<void> saveVibrationEnabled(bool enabled) =>
+      _box.put(_vibrationKey, enabled);
 }

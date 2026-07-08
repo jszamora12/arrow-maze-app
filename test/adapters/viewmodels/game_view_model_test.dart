@@ -30,6 +30,7 @@ void main() {
   late FakeScoreRepository scores;
   late FakePlayerRepository players;
   late List<String> sounds;
+  late List<String> haptics;
 
   /// Fachada con el dominio real detrás (solo la carga es stub): el VM se
   /// prueba contra la mecánica de juego verdadera.
@@ -37,6 +38,7 @@ void main() {
     scores = FakeScoreRepository();
     players = FakePlayerRepository();
     sounds = [];
+    haptics = [];
     final facade = GameServiceFacade(
       loadLevel: _StubLoadLevel(
         () => GameSession(
@@ -52,6 +54,9 @@ void main() {
     return GameViewModel(
       facade,
       playSound: (name) async => sounds.add(name),
+      playHaptic: (name) async => haptics.add(name),
+      // Replay instantáneo en tests
+      replayArrowDuration: Duration.zero,
     );
   }
 
@@ -96,11 +101,13 @@ void main() {
       // Act: a1 está bloqueada por a2
       await vm.fireAt(const Position(1, 0));
 
-      // Assert: gastó movimiento, nada se despejó, destello activo
+      // Assert: gastó movimiento, nada se despejó, destello + feedback
       expect(vm.remainingArrows, 2);
       expect(vm.movesRemaining, 4);
       expect(vm.blockedArrowId, isNotNull);
+      expect(sounds, contains('blocked'));
       expect(sounds, isNot(contains('go')));
+      expect(haptics, contains('error'));
     });
 
     test('should_ignore_tap_when_cell_has_no_arrow', () async {
@@ -132,6 +139,26 @@ void main() {
       expect(scores.saved, hasLength(1));
       expect(players.marked, hasLength(1));
       expect(sounds, contains('win'));
+      expect(haptics, contains('success'));
+    });
+
+    test('should_record_cleared_arrows_in_order_for_the_victory_replay',
+        () async {
+      // Arrange
+      final vm = buildViewModel();
+      addTearDown(vm.dispose);
+      await vm.loadAndStart(const LevelId('L1'));
+
+      // Act: a2 sale primero, luego a1 (un choque en medio no entra al historial)
+      await vm.fireAt(const Position(1, 0)); // choque: no cuenta
+      await vm.fireAt(const Position(2, 2)); // a2 despeja
+      await vm.fireAt(const Position(1, 0)); // a1 despeja → victoria
+
+      // Assert: historial en orden de ejecución, solo despejes
+      expect(vm.clearHistory.map((a) => a.id.value).toList(), ['a2', 'a1']);
+      // El replay terminó: no queda flecha fantasma y la fase es victoria
+      expect(vm.replayArrow, isNull);
+      expect(vm.phase, GamePhase.victory);
     });
 
     test('should_end_in_defeat_when_budget_runs_out', () async {

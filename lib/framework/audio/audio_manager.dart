@@ -6,6 +6,7 @@ import 'package:audioplayers/audioplayers.dart';
 enum GameSound {
   rotate('rotate.mp3'),
   go('go.mp3'),
+  blocked('blocked.mp3'),
   win('win.mp3'),
   lose('lose.mp3');
 

@@ -7,6 +7,7 @@ import '../../adapters/viewmodels/level_select_view_model.dart';
 import '../../adapters/viewmodels/settings_view_model.dart';
 import '../audio/audio_manager.dart';
 import '../di/injection_container.dart';
+import '../haptics/haptics_manager.dart';
 import '../i18n/app_strings.dart';
 
 /// Puente entre get_it (composition root) y Riverpod (ciclo de vida de los
@@ -40,6 +41,7 @@ final gameViewModelProvider =
     playSound: (name) => AudioManager.instance.play(
       GameSound.values.firstWhere((s) => s.name == name),
     ),
+    playHaptic: HapticsManager.instance.play,
   );
 });
 

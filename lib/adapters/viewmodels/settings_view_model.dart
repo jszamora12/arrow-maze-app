@@ -20,17 +20,20 @@ class SettingsViewModel extends ChangeNotifier {
   }) {
     _locale = _settings.locale;
     _soundEnabled = _settings.soundEnabled;
+    _vibrationEnabled = _settings.vibrationEnabled;
     _refreshSession();
   }
 
   late String _locale;
   late bool _soundEnabled;
+  late bool _vibrationEnabled;
   bool _isAuthenticated = false;
   bool _isBusy = false;
   bool _authFailed = false;
 
   String get locale => _locale;
   bool get soundEnabled => _soundEnabled;
+  bool get vibrationEnabled => _vibrationEnabled;
   bool get isAuthenticated => _isAuthenticated;
   bool get isBusy => _isBusy;
   bool get authFailed => _authFailed;
@@ -44,6 +47,12 @@ class SettingsViewModel extends ChangeNotifier {
   Future<void> setSoundEnabled(bool enabled) async {
     _soundEnabled = enabled;
     await _settings.saveSoundEnabled(enabled);
+    notifyListeners();
+  }
+
+  Future<void> setVibrationEnabled(bool enabled) async {
+    _vibrationEnabled = enabled;
+    await _settings.saveVibrationEnabled(enabled);
     notifyListeners();
   }
 

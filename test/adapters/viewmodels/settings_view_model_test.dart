@@ -50,11 +50,23 @@ void main() {
       );
 
   group('SettingsViewModel', () {
-    test('should_default_to_spanish_and_sound_on_when_fresh', () {
+    test('should_default_to_spanish_sound_and_vibration_on_when_fresh', () {
       final vm = buildViewModel();
 
       expect(vm.locale, 'es');
       expect(vm.soundEnabled, isTrue);
+      expect(vm.vibrationEnabled, isTrue);
+    });
+
+    test('should_persist_vibration_preference_when_changed', () async {
+      // Arrange
+      final vm = buildViewModel();
+
+      // Act
+      await vm.setVibrationEnabled(false);
+
+      // Assert: el cambio sobrevive a un ViewModel nuevo (persistido en Hive)
+      expect(buildViewModel().vibrationEnabled, isFalse);
     });
 
     test('should_persist_locale_when_changed', () async {
