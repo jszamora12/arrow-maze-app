@@ -7,8 +7,8 @@ import 'framework/audio/audio_manager.dart';
 import 'framework/di/injection_container.dart';
 import 'framework/local/asset_level_seeder.dart';
 import 'framework/routes/app_routes.dart';
-import 'framework/ui/neon_palette.dart';
 import 'framework/ui/providers.dart';
+import 'framework/ui/theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -36,14 +36,7 @@ class ArrowMazeApp extends ConsumerWidget {
 
     return MaterialApp(
       title: strings.appTitle,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: NeonPalette.arrows.first,
-          brightness: Brightness.dark,
-        ),
-        scaffoldBackgroundColor: NeonPalette.background,
-        useMaterial3: true,
-      ),
+      theme: AppTheme.dark(),
       initialRoute: AppRoutes.menu,
       onGenerateRoute: AppRoutes.onGenerateRoute,
     );

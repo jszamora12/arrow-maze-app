@@ -5,6 +5,7 @@ import '../../../adapters/viewmodels/game_view_model.dart';
 import '../../i18n/app_strings.dart';
 import '../../routes/app_routes.dart';
 import '../providers.dart';
+import '../theme/app_tokens.dart';
 import '../widgets/board_widget.dart';
 
 /// Pantalla de juego: tablero neón interactivo y HUD de flechas/movimientos.
@@ -65,7 +66,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xl, 0, AppSpacing.xl, AppSpacing.lg),
                 child: Text(
                   strings.rotateHint,
                   textAlign: TextAlign.center,
@@ -118,38 +120,120 @@ class _Hud extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.sm,
+      ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          _stat(context, strings.movesLeft, '${vm.movesRemaining}'),
-          // El contador central: flechas que quedan por despejar.
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 8),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Text(
-              '${vm.remainingArrows}',
-              style: Theme.of(context)
-                  .textTheme
-                  .headlineMedium
-                  ?.copyWith(fontWeight: FontWeight.bold),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: _HudChip(
+                icon: Icons.touch_app_outlined,
+                label: strings.movesLeft,
+                value: '${vm.movesRemaining}',
+              ),
             ),
           ),
-          _stat(context, strings.time, '${vm.elapsed.inSeconds}s'),
+          // El contador central es el foco visual: flechas por despejar.
+          _ArrowCounterPill(label: strings.arrowsLeft, value: vm.remainingArrows),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: _HudChip(
+                icon: Icons.schedule_outlined,
+                label: strings.time,
+                value: '${vm.elapsed.inSeconds}s',
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
+}
 
-  Widget _stat(BuildContext context, String label, String value) => Column(
+/// Chip secundario del HUD: icono + valor arriba, etiqueta caption debajo.
+class _HudChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+
+  const _HudChip({required this.icon, required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs + 2,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadii.pill),
+        border: Border.all(color: AppColors.outline),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label, style: const TextStyle(fontSize: 12)),
-          Text(value,
-              style:
-                  const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: AppTextSizes.body, color: AppColors.textSecondary),
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                value,
+                style: text.titleMedium?.copyWith(height: 1.0),
+              ),
+            ],
+          ),
+          Text(label, style: text.bodySmall?.copyWith(height: 1.2)),
         ],
-      );
+      ),
+    );
+  }
+}
+
+/// El contador protagonista: flechas restantes en display grande con glow.
+class _ArrowCounterPill extends StatelessWidget {
+  final String label;
+  final int value;
+
+  const _ArrowCounterPill({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xl,
+        vertical: AppSpacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceRaised,
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+        border: Border.all(color: AppColors.outline),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.18),
+            blurRadius: 18,
+            spreadRadius: 1,
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '$value',
+            style: text.headlineMedium?.copyWith(height: 1.05),
+          ),
+          Text(label, style: text.bodySmall?.copyWith(height: 1.1)),
+        ],
+      ),
+    );
+  }
 }
