@@ -24,7 +24,8 @@ class AppStrings {
   final String backToLevels;
   final String backToMenu;
   final String language;
-  final String sound;
+  final String soundEffects;
+  final String music;
   final String account;
   final String email;
   final String username;
@@ -68,7 +69,8 @@ class AppStrings {
     required this.backToLevels,
     required this.backToMenu,
     required this.language,
-    required this.sound,
+    required this.soundEffects,
+    required this.music,
     required this.account,
     required this.email,
     required this.username,
@@ -113,7 +115,8 @@ class AppStrings {
     backToLevels: 'Niveles',
     backToMenu: 'Menú',
     language: 'Idioma',
-    sound: 'Sonido',
+    soundEffects: 'Efectos de sonido',
+    music: 'Música',
     account: 'Cuenta',
     email: 'Email',
     username: 'Usuario',
@@ -162,7 +165,8 @@ class AppStrings {
     backToLevels: 'Levels',
     backToMenu: 'Menu',
     language: 'Language',
-    sound: 'Sound',
+    soundEffects: 'Sound effects',
+    music: 'Music',
     account: 'Account',
     email: 'Email',
     username: 'Username',

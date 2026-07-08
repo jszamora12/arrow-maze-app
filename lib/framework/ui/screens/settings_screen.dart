@@ -52,11 +52,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
           SwitchListTile(
-            secondary: const Icon(Icons.volume_up,
+            secondary: const Icon(Icons.graphic_eq,
                 color: AppColors.textSecondary),
-            title: Text(strings.sound),
-            value: vm.soundEnabled,
-            onChanged: vm.setSoundEnabled,
+            title: Text(strings.soundEffects),
+            value: vm.sfxEnabled,
+            onChanged: vm.setSfxEnabled,
+          ),
+          SwitchListTile(
+            secondary: const Icon(Icons.music_note,
+                color: AppColors.textSecondary),
+            title: Text(strings.music),
+            value: vm.musicEnabled,
+            onChanged: vm.setMusicEnabled,
           ),
           SwitchListTile(
             secondary: const Icon(Icons.vibration,

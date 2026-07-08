@@ -19,20 +19,23 @@ class SettingsViewModel extends ChangeNotifier {
     required this._sessionWriter,
   }) {
     _locale = _settings.locale;
-    _soundEnabled = _settings.soundEnabled;
+    _sfxEnabled = _settings.sfxEnabled;
+    _musicEnabled = _settings.musicEnabled;
     _vibrationEnabled = _settings.vibrationEnabled;
     _refreshSession();
   }
 
   late String _locale;
-  late bool _soundEnabled;
+  late bool _sfxEnabled;
+  late bool _musicEnabled;
   late bool _vibrationEnabled;
   bool _isAuthenticated = false;
   bool _isBusy = false;
   bool _authFailed = false;
 
   String get locale => _locale;
-  bool get soundEnabled => _soundEnabled;
+  bool get sfxEnabled => _sfxEnabled;
+  bool get musicEnabled => _musicEnabled;
   bool get vibrationEnabled => _vibrationEnabled;
   bool get isAuthenticated => _isAuthenticated;
   bool get isBusy => _isBusy;
@@ -44,9 +47,15 @@ class SettingsViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> setSoundEnabled(bool enabled) async {
-    _soundEnabled = enabled;
-    await _settings.saveSoundEnabled(enabled);
+  Future<void> setSfxEnabled(bool enabled) async {
+    _sfxEnabled = enabled;
+    await _settings.saveSfxEnabled(enabled);
+    notifyListeners();
+  }
+
+  Future<void> setMusicEnabled(bool enabled) async {
+    _musicEnabled = enabled;
+    await _settings.saveMusicEnabled(enabled);
     notifyListeners();
   }
 

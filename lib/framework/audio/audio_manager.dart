@@ -35,14 +35,19 @@ class AudioManager {
 
   static final AudioManager instance = AudioManager._();
 
-  bool _enabled = true;
+  bool _sfxEnabled = true;
+  bool _musicEnabled = true;
   final Map<GameSound, AudioPool> _pools = {};
   AudioPlayer? _musicPlayer;
 
-  /// Activa o desactiva todo el audio. Al activar retoma el tema principal;
+  /// Canal de efectos (go, rotate, blocked, excite, win, lose).
+  set sfxEnabled(bool value) => _sfxEnabled = value;
+  bool get sfxEnabled => _sfxEnabled;
+
+  /// Canal de música (theme en bucle). Al activar retoma el tema;
   /// al desactivar lo detiene.
-  set enabled(bool value) {
-    _enabled = value;
+  set musicEnabled(bool value) {
+    _musicEnabled = value;
     if (value) {
       unawaited(playTheme());
     } else {
@@ -50,7 +55,7 @@ class AudioManager {
     }
   }
 
-  bool get enabled => _enabled;
+  bool get musicEnabled => _musicEnabled;
 
   /// Precarga un pool por efecto (llamar una vez al arrancar la app).
   /// Cada sonido faltante se reporta en debug y simplemente no sonará.
@@ -79,7 +84,7 @@ class AudioManager {
   }
 
   Future<void> play(GameSound sound) async {
-    if (!_enabled) return;
+    if (!_sfxEnabled) return;
     try {
       final pool = _pools[sound] ?? await _createPool(sound);
       await pool?.start();
@@ -93,7 +98,7 @@ class AudioManager {
   /// Reproduce el tema principal en bucle. No hace nada si ya está sonando
   /// o si el audio está desactivado; seguro de llamar repetidas veces.
   Future<void> playTheme() async {
-    if (!_enabled) return;
+    if (!_musicEnabled) return;
     try {
       _musicPlayer ??= AudioPlayer();
       if (_musicPlayer!.state == PlayerState.playing) return;

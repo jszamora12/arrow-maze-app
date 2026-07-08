@@ -50,12 +50,26 @@ void main() {
       );
 
   group('SettingsViewModel', () {
-    test('should_default_to_spanish_sound_and_vibration_on_when_fresh', () {
+    test('should_default_to_spanish_with_all_channels_on_when_fresh', () {
       final vm = buildViewModel();
 
       expect(vm.locale, 'es');
-      expect(vm.soundEnabled, isTrue);
+      expect(vm.sfxEnabled, isTrue);
+      expect(vm.musicEnabled, isTrue);
       expect(vm.vibrationEnabled, isTrue);
+    });
+
+    test('should_persist_sfx_and_music_channels_independently', () async {
+      // Arrange
+      final vm = buildViewModel();
+
+      // Act: apagar solo la música
+      await vm.setMusicEnabled(false);
+
+      // Assert: sobrevive a un ViewModel nuevo y no arrastra a los efectos
+      final reloaded = buildViewModel();
+      expect(reloaded.musicEnabled, isFalse);
+      expect(reloaded.sfxEnabled, isTrue);
     });
 
     test('should_persist_vibration_preference_when_changed', () async {

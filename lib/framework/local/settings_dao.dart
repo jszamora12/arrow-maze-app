@@ -4,7 +4,9 @@ import 'package:hive/hive.dart';
 class SettingsDao {
   static const boxName = 'settings';
   static const _localeKey = 'locale';
-  static const _soundKey = 'sound';
+  static const _legacySoundKey = 'sound';
+  static const _sfxKey = 'sfx';
+  static const _musicKey = 'music';
   static const _vibrationKey = 'vibration';
 
   final Box<dynamic> _box;
@@ -13,11 +15,21 @@ class SettingsDao {
 
   String get locale => _box.get(_localeKey, defaultValue: 'es') as String;
 
-  bool get soundEnabled => _box.get(_soundKey, defaultValue: true) as bool;
+  /// El toggle único de sonido anterior sirve de default al separar canales
+  /// (quien tenía el sonido apagado no quiere que la migración se lo encienda).
+  bool get _legacySound =>
+      _box.get(_legacySoundKey, defaultValue: true) as bool;
+
+  bool get sfxEnabled => _box.get(_sfxKey, defaultValue: _legacySound) as bool;
+
+  bool get musicEnabled =>
+      _box.get(_musicKey, defaultValue: _legacySound) as bool;
 
   Future<void> saveLocale(String code) => _box.put(_localeKey, code);
 
-  Future<void> saveSoundEnabled(bool enabled) => _box.put(_soundKey, enabled);
+  Future<void> saveSfxEnabled(bool enabled) => _box.put(_sfxKey, enabled);
+
+  Future<void> saveMusicEnabled(bool enabled) => _box.put(_musicKey, enabled);
 
   bool get vibrationEnabled =>
       _box.get(_vibrationKey, defaultValue: true) as bool;

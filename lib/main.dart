@@ -32,12 +32,15 @@ class ArrowMazeApp extends ConsumerWidget {
     final strings = ref.watch(stringsProvider);
 
     // Único punto reactivo del audio: al construirse por primera vez arranca
-    // el tema (o no, según el ajuste guardado) y, gracias a select, este
-    // build solo se repite cuando soundEnabled cambia — sin importar en qué
+    // el tema (o no, según los ajustes guardados) y, gracias a select, este
+    // build solo se repite cuando algún canal cambia — sin importar en qué
     // pantalla esté el jugador.
-    final soundEnabled =
-        ref.watch(settingsViewModelProvider.select((vm) => vm.soundEnabled));
-    AudioManager.instance.enabled = soundEnabled;
+    final sfxEnabled =
+        ref.watch(settingsViewModelProvider.select((vm) => vm.sfxEnabled));
+    AudioManager.instance.sfxEnabled = sfxEnabled;
+    final musicEnabled =
+        ref.watch(settingsViewModelProvider.select((vm) => vm.musicEnabled));
+    AudioManager.instance.musicEnabled = musicEnabled;
     final vibrationEnabled = ref.watch(
         settingsViewModelProvider.select((vm) => vm.vibrationEnabled));
     HapticsManager.instance.enabled = vibrationEnabled;
