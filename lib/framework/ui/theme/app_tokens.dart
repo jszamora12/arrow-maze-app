@@ -112,7 +112,11 @@ abstract final class BoardTokens {
   static const double wallInset = 5;
   static const double wallRadiusFactor = 0.22;
 
-  /// Límites de zoom del tablero.
-  static const double minScale = 1.0;
+  /// Límites de zoom del tablero (permite alejar y acercar).
+  static const double minScale = 0.7;
   static const double maxScale = 3.5;
+
+  /// Margen de desborde del viewer para que el tablero no se recorte
+  /// al hacer zoom out ni al panear.
+  static const double viewerMargin = 96;
 }

@@ -6,6 +6,7 @@ import '../../i18n/app_strings.dart';
 import '../../routes/app_routes.dart';
 import '../providers.dart';
 import '../theme/app_tokens.dart';
+import '../widgets/app_buttons.dart';
 import '../widgets/board_widget.dart';
 
 /// Pantalla de juego: tablero neón interactivo y HUD de flechas/movimientos.
@@ -57,10 +58,10 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                   child: Center(
                     child: BoardWidget(
                       tiles: vm.tiles,
-                      arrows: vm.arrows,
+                      arrows: vm.displayArrows,
                       blockedArrowId: vm.blockedArrowId,
-                      ghostArrow: vm.replayArrow,
-                      ghostOffsetCells: vm.replayOffsetCells,
+                      flyingArrow: vm.flyingArrow,
+                      flightProgress: vm.flightProgress,
                       onCellTap: vm.fireAt,
                       onCellLongPress: vm.rotateAt,
                     ),
@@ -70,11 +71,17 @@ class _GameScreenState extends ConsumerState<GameScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.xl, 0, AppSpacing.xl, AppSpacing.lg),
-                child: Text(
-                  strings.rotateHint,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
+                child: vm.phase == GamePhase.replaying
+                    ? TertiaryButton(
+                        icon: Icons.fast_forward,
+                        label: strings.skipReplay,
+                        onPressed: vm.skipReplay,
+                      )
+                    : Text(
+                        strings.rotateHint,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
               ),
             ],
           ),
@@ -127,29 +134,22 @@ class _Hud extends StatelessWidget {
         vertical: AppSpacing.sm,
       ),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: _HudChip(
-                icon: Icons.touch_app_outlined,
-                label: strings.movesLeft,
-                value: '${vm.movesRemaining}',
-              ),
-            ),
+          _HudChip(
+            icon: Icons.touch_app_outlined,
+            label: strings.movesLeft,
+            value: '${vm.movesRemaining}',
           ),
+          const SizedBox(width: AppSpacing.lg),
           // El contador central es el foco visual: flechas por despejar.
           _ArrowCounterPill(label: strings.arrowsLeft, value: vm.remainingArrows),
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: _HudChip(
-                icon: Icons.schedule_outlined,
-                label: strings.time,
-                value: '${vm.elapsed.inSeconds}s',
-              ),
-            ),
+          const SizedBox(width: AppSpacing.lg),
+          _HudChip(
+            icon: Icons.schedule_outlined,
+            label: strings.time,
+            value: '${vm.elapsed.inSeconds}s',
           ),
         ],
       ),

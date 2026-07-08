@@ -156,8 +156,9 @@ void main() {
 
       // Assert: historial en orden de ejecución, solo despejes
       expect(vm.clearHistory.map((a) => a.id.value).toList(), ['a2', 'a1']);
-      // El replay terminó: no queda flecha fantasma y la fase es victoria
-      expect(vm.replayArrow, isNull);
+      // El replay terminó: no queda flecha en vuelo y la fase es victoria
+      expect(vm.flyingArrow, isNull);
+      expect(vm.displayArrows, isEmpty);
       expect(vm.phase, GamePhase.victory);
     });
 

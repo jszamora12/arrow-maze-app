@@ -54,9 +54,14 @@ class GameViewModel extends ChangeNotifier {
   /// (alimenta el replay coreografiado de la victoria).
   final List<Arrow> _clearHistory = [];
 
-  /// Flecha fantasma del replay y su desplazamiento (en celdas).
-  Arrow? _replayArrow;
-  double _replayOffsetCells = 0;
+  /// Flecha actualmente en vuelo (salida en vivo o replay) y su progreso
+  /// 0..1 a lo largo de su propio cuerpo (animación oruga).
+  Arrow? _flyingArrow;
+  double _flightProgress = 0;
+
+  /// Cola del replay de victoria: flechas re-pobladas que aún no vuelan.
+  List<Arrow> _replayQueue = const [];
+  bool _skipReplay = false;
 
   GameSession? get session => _session;
   GamePhase get phase => _phase;
@@ -69,11 +74,19 @@ class GameViewModel extends ChangeNotifier {
   /// Despejes en orden de ejecución (solo lectura, para replay/depuración).
   List<Arrow> get clearHistory => List.unmodifiable(_clearHistory);
 
-  Arrow? get replayArrow => _replayArrow;
-  double get replayOffsetCells => _replayOffsetCells;
+  Arrow? get flyingArrow => _flyingArrow;
+  double get flightProgress => _flightProgress;
+
+  /// Flechas a renderizar como estáticas: durante el replay, el tablero
+  /// re-poblado con las que aún no han volado; en juego normal, las del board.
+  List<Arrow> get displayArrows => _phase == GamePhase.replaying
+      ? List.unmodifiable(_replayQueue)
+      : arrows;
   int get movesUsed => _session?.movesUsed ?? 0;
   int get movesRemaining => _session?.movesRemaining ?? 0;
-  int get remainingArrows => _session?.board.remainingArrows ?? 0;
+  int get remainingArrows => _phase == GamePhase.replaying
+      ? _replayQueue.length + (_flyingArrow != null ? 1 : 0)
+      : _session?.board.remainingArrows ?? 0;
   Duration get elapsed => _session?.elapsed ?? Duration.zero;
 
   /// Tiles del tablero para renderizar (vacío mientras carga).
@@ -113,6 +126,8 @@ class GameViewModel extends ChangeNotifier {
       // Recompensa: la flecha salió y sumó puntos.
       unawaited(_playSound?.call('excite'));
       unawaited(_playHaptic?.call('light'));
+      // La salida se ve: la flecha se desliza por su propio cuerpo (oruga).
+      await _animateFlight(arrow, replayArrowDuration);
     } else {
       _flashBlocked(arrow.id);
       unawaited(_playSound?.call('blocked'));
@@ -158,36 +173,50 @@ class GameViewModel extends ChangeNotifier {
     _notify();
   }
 
-  /// Replay coreografiado: cada flecha despejada vuelve a aparecer y vuela
-  /// fuera del tablero en el orden en que se jugó, de forma escalonada.
+  /// Replay coreografiado de la victoria: el tablero se RE-PUEBLA con todas
+  /// las flechas jugadas y luego cada una vuela secuencialmente, en el orden
+  /// en que el jugador las despejó, acelerando progresivamente el ritmo.
+  /// [skipReplay] lo salta en cualquier momento.
   Future<void> _playVictoryReplay() async {
-    final session = _session;
-    if (session == null || _clearHistory.isEmpty) return;
+    if (_clearHistory.isEmpty) return;
 
     _phase = GamePhase.replaying;
+    _skipReplay = false;
+    _replayQueue = List.of(_clearHistory);
     _notify();
 
-    // Celdas que debe recorrer una flecha para salir con holgura del tablero.
-    final tiles = session.board.cells;
-    final rows = tiles.map((t) => t.position.row).toSet();
-    final cols = tiles.map((t) => t.position.col).toSet();
-    final extent = (rows.length > cols.length ? rows.length : cols.length);
-
-    const framesPerArrow = 18;
-    for (final arrow in _clearHistory) {
-      final distance = (extent + arrow.length + 1).toDouble();
-      _replayArrow = arrow;
+    // Arranca pausado y acelera: con muchos movimientos no se hace eterno.
+    var stepMs = (replayArrowDuration.inMilliseconds * 1.15).round();
+    while (_replayQueue.isNotEmpty && !_skipReplay && !_disposed) {
+      final arrow = _replayQueue.removeAt(0);
       unawaited(_playSound?.call('go'));
-      for (var frame = 1; frame <= framesPerArrow; frame++) {
-        final t = Curves.easeInQuad.transform(frame / framesPerArrow);
-        _replayOffsetCells = distance * t;
-        _notify();
-        if (_disposed) return;
-        await Future<void>.delayed(replayArrowDuration ~/ framesPerArrow);
-      }
+      await _animateFlight(arrow, Duration(milliseconds: stepMs));
+      stepMs = (stepMs * 0.88).round().clamp(140, 10000);
     }
-    _replayArrow = null;
-    _replayOffsetCells = 0;
+
+    _replayQueue = const [];
+    _flyingArrow = null;
+    _flightProgress = 0;
+  }
+
+  /// Salta el replay de victoria y pasa directo a la pantalla de Victoria.
+  void skipReplay() => _skipReplay = true;
+
+  /// Anima la flecha deslizándose por su propio cuerpo (progreso 0..1 con
+  /// easing suave); el painter la sigue con path-following.
+  Future<void> _animateFlight(Arrow arrow, Duration duration) async {
+    const frames = 20;
+    _flyingArrow = arrow;
+    for (var frame = 1; frame <= frames; frame++) {
+      if (_disposed) return;
+      if (_skipReplay && _phase == GamePhase.replaying) break;
+      _flightProgress = Curves.easeInOut.transform(frame / frames);
+      _notify();
+      await Future<void>.delayed(duration ~/ frames);
+    }
+    _flyingArrow = null;
+    _flightProgress = 0;
+    _notify();
   }
 
   void _flashBlocked(ArrowId id) {

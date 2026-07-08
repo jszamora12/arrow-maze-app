@@ -15,6 +15,7 @@ class AppStrings {
   final String movesLeft;
   final String time;
   final String rotateHint;
+  final String skipReplay;
   final String victory;
   final String defeat;
   final String defeatHint;
@@ -60,6 +61,7 @@ class AppStrings {
     required this.movesLeft,
     required this.time,
     required this.rotateHint,
+    required this.skipReplay,
     required this.victory,
     required this.defeat,
     required this.defeatHint,
@@ -106,6 +108,7 @@ class AppStrings {
     movesLeft: 'Movimientos',
     time: 'Tiempo',
     rotateHint: 'Toca una flecha para dispararla · mantenla pulsada para rotarla (gasta 1 movimiento)',
+    skipReplay: 'Saltar animación',
     victory: '¡Victoria!',
     defeat: 'Derrota',
     defeatHint: 'Te quedaste sin movimientos y aún hay flechas en el tablero. ¡Inténtalo de nuevo!',
@@ -156,6 +159,7 @@ class AppStrings {
     movesLeft: 'Moves',
     time: 'Time',
     rotateHint: 'Tap an arrow to fire it · long-press to rotate it (costs 1 move)',
+    skipReplay: 'Skip animation',
     victory: 'Victory!',
     defeat: 'Defeat',
     defeatHint: 'You ran out of moves with arrows still on the board. Try again!',
