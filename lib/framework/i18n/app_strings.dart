@@ -35,6 +35,17 @@ class AppStrings {
   final String sessionActive;
   final String authError;
   final String loadError;
+  final String best;
+  final String noRecordYet;
+  final String scoreInfoTitle;
+  final String scoreInfoBody;
+  final String leaderboardTitle;
+  final String leaderboardEmpty;
+  final String vibration;
+  final String preferences;
+  final String difficultyEasy;
+  final String difficultyMedium;
+  final String difficultyHard;
 
   const AppStrings({
     required this.appTitle,
@@ -68,6 +79,17 @@ class AppStrings {
     required this.sessionActive,
     required this.authError,
     required this.loadError,
+    required this.best,
+    required this.noRecordYet,
+    required this.scoreInfoTitle,
+    required this.scoreInfoBody,
+    required this.leaderboardTitle,
+    required this.leaderboardEmpty,
+    required this.vibration,
+    required this.preferences,
+    required this.difficultyEasy,
+    required this.difficultyMedium,
+    required this.difficultyHard,
   });
 
   static const es = AppStrings(
@@ -102,6 +124,21 @@ class AppStrings {
     sessionActive: 'Sesión activa',
     authError: 'No se pudo iniciar sesión',
     loadError: 'No se pudieron cargar los niveles',
+    best: 'Récord',
+    noRecordYet: 'Todavía sin récord — ¡complétalo!',
+    scoreInfoTitle: '¿Cómo se calcula la puntuación?',
+    scoreInfoBody: 'Puntos base del nivel\n'
+        '+ bono por cada movimiento que te sobre del presupuesto\n'
+        '− una pequeña penalización por cada segundo\n'
+        '× el multiplicador de dificultad (fácil ×1.0 · medio ×1.5 · difícil ×2.0).\n\n'
+        'Despeja el tablero con pocos movimientos y rápido para el máximo puntaje.',
+    leaderboardTitle: 'Clasificación',
+    leaderboardEmpty: 'Aún no hay puntuaciones.\n¡Sé quien estrene este tablero!',
+    vibration: 'Vibración',
+    preferences: 'Preferencias',
+    difficultyEasy: 'Fácil',
+    difficultyMedium: 'Medio',
+    difficultyHard: 'Difícil',
   );
 
   static const en = AppStrings(
@@ -136,6 +173,21 @@ class AppStrings {
     sessionActive: 'Signed in',
     authError: 'Could not sign in',
     loadError: 'Could not load levels',
+    best: 'Best',
+    noRecordYet: 'No record yet — clear it!',
+    scoreInfoTitle: 'How is the score calculated?',
+    scoreInfoBody: 'Level base points\n'
+        '+ a bonus for every move left in your budget\n'
+        '− a small penalty per second\n'
+        '× the difficulty multiplier (easy ×1.0 · medium ×1.5 · hard ×2.0).\n\n'
+        'Clear the board fast and in few moves for the top score.',
+    leaderboardTitle: 'Leaderboard',
+    leaderboardEmpty: 'No scores yet.\nBe the first to clear this board!',
+    vibration: 'Vibration',
+    preferences: 'Preferences',
+    difficultyEasy: 'Easy',
+    difficultyMedium: 'Medium',
+    difficultyHard: 'Hard',
   );
 
   /// Devuelve los textos para un código de idioma ('es' o 'en').

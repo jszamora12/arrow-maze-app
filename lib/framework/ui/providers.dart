@@ -28,7 +28,7 @@ final stringsProvider = Provider<AppStrings>(
 
 final levelSelectViewModelProvider =
     ChangeNotifierProvider.autoDispose<LevelSelectViewModel>(
-  (ref) => LevelSelectViewModel(getIt())..load(),
+  (ref) => LevelSelectViewModel(getIt(), getIt(), getIt())..load(),
 );
 
 final gameViewModelProvider =
