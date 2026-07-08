@@ -110,7 +110,8 @@ class GameViewModel extends ChangeNotifier {
 
     if (result.isCleared) {
       _clearHistory.add(arrow);
-      unawaited(_playSound?.call('go'));
+      // Recompensa: la flecha salió y sumó puntos.
+      unawaited(_playSound?.call('excite'));
       unawaited(_playHaptic?.call('light'));
     } else {
       _flashBlocked(arrow.id);
@@ -176,6 +177,7 @@ class GameViewModel extends ChangeNotifier {
     for (final arrow in _clearHistory) {
       final distance = (extent + arrow.length + 1).toDouble();
       _replayArrow = arrow;
+      unawaited(_playSound?.call('go'));
       for (var frame = 1; frame <= framesPerArrow; frame++) {
         final t = Curves.easeInQuad.transform(frame / framesPerArrow);
         _replayOffsetCells = distance * t;

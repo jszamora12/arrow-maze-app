@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +19,8 @@ Future<void> main() async {
   // Siembra los 15 niveles empaquetados para poder jugar sin backend.
   await AssetLevelSeeder(rootBundle, getIt<ILevelLocalDataSource>())
       .seedIfNeeded();
+  // Precarga los pools de SFX para que el primer disparo no pague latencia.
+  unawaited(AudioManager.instance.preload());
   runApp(const ProviderScope(child: ArrowMazeApp()));
 }
 

@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 
 /// Efectos de sonido del juego y su archivo esperado en `assets/audio/`.
 enum GameSound {
   rotate('rotate.mp3'),
   go('go.mp3'),
   blocked('blocked.mp3'),
+  excite('excite.mp3'),
   win('win.mp3'),
   lose('lose.mp3');
 
@@ -19,25 +21,26 @@ const String _themeFile = 'theme.mp3';
 
 /// **Singleton** (GoF): punto único de reproducción de audio del juego.
 ///
-/// Los archivos esperados están documentados en `assets/audio/README.md`;
-/// si faltan (placeholders de desarrollo) o el plugin no está disponible
-/// (tests/web sin gesto del usuario), toda operación falla en silencio: el
-/// audio nunca rompe la partida.
+/// Cada efecto corto vive en su propio [AudioPool] precargado (varios players
+/// por sonido): los SFX pueden solaparse entre sí y con la música sin
+/// cortarse, y el primer disparo no paga la latencia de carga del asset.
+/// La música usa un player dedicado en bucle.
 ///
-/// Usa dos reproductores separados (efectos y música) para que un efecto
-/// puntual (rotar, victoria) no corte ni reinicie el tema de fondo en bucle.
+/// Los archivos esperados están documentados en `assets/audio/README.md`;
+/// si falta un asset o el plugin no está disponible (tests), la operación
+/// falla en silencio (con aviso en consola solo en debug): el audio nunca
+/// rompe la partida.
 class AudioManager {
   AudioManager._();
 
   static final AudioManager instance = AudioManager._();
 
   bool _enabled = true;
-  AudioPlayer? _effectsPlayer;
+  final Map<GameSound, AudioPool> _pools = {};
   AudioPlayer? _musicPlayer;
 
   /// Activa o desactiva todo el audio. Al activar retoma el tema principal;
-  /// al desactivar lo detiene. Ligado al ajuste único de sonido (no hay
-  /// toggle separado de música vs. efectos).
+  /// al desactivar lo detiene.
   set enabled(bool value) {
     _enabled = value;
     if (value) {
@@ -49,13 +52,41 @@ class AudioManager {
 
   bool get enabled => _enabled;
 
+  /// Precarga un pool por efecto (llamar una vez al arrancar la app).
+  /// Cada sonido faltante se reporta en debug y simplemente no sonará.
+  Future<void> preload() async {
+    for (final sound in GameSound.values) {
+      await _createPool(sound);
+    }
+  }
+
+  Future<AudioPool?> _createPool(GameSound sound) async {
+    if (_pools.containsKey(sound)) return _pools[sound];
+    try {
+      final pool = await AudioPool.create(
+        source: AssetSource('audio/${sound.file}'),
+        minPlayers: 1,
+        maxPlayers: 3,
+      );
+      _pools[sound] = pool;
+      return pool;
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint('[Audio] no se pudo precargar ${sound.file}: $error');
+      }
+      return null;
+    }
+  }
+
   Future<void> play(GameSound sound) async {
     if (!_enabled) return;
     try {
-      _effectsPlayer ??= AudioPlayer();
-      await _effectsPlayer!.play(AssetSource('audio/${sound.file}'));
-    } catch (_) {
-      // Asset ausente o plugin no disponible: silencio deliberado.
+      final pool = _pools[sound] ?? await _createPool(sound);
+      await pool?.start();
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint('[Audio] no se pudo reproducir ${sound.file}: $error');
+      }
     }
   }
 
@@ -68,8 +99,10 @@ class AudioManager {
       if (_musicPlayer!.state == PlayerState.playing) return;
       await _musicPlayer!.setReleaseMode(ReleaseMode.loop);
       await _musicPlayer!.play(AssetSource('audio/$_themeFile'));
-    } catch (_) {
-      // Asset ausente o plugin no disponible: silencio deliberado.
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint('[Audio] no se pudo reproducir el tema: $error');
+      }
     }
   }
 }
