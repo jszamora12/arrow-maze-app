@@ -71,7 +71,7 @@ void main() {
     // Arrange: catálogo con solo el nivel 1 desbloqueado
     final loadLevels = container<UseCase<NoParams, List<UnlockableLevel>>>();
     final initial = await loadLevels.execute(const NoParams());
-    expect(initial, hasLength(15));
+    expect(initial, hasLength(AssetLevelSeeder.levelCount));
     expect(initial.first.unlocked, isTrue);
     expect(initial.skip(1).any((l) => l.unlocked), isFalse);
 
@@ -117,6 +117,6 @@ void main() {
     final levels = await container<UseCase<NoParams, List<UnlockableLevel>>>()
         .execute(const NoParams());
 
-    expect(levels, hasLength(15));
+    expect(levels, hasLength(AssetLevelSeeder.levelCount));
   });
 }

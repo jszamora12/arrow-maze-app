@@ -21,7 +21,7 @@ class LevelSelectScreen extends ConsumerStatefulWidget {
 }
 
 class _LevelSelectScreenState extends ConsumerState<LevelSelectScreen> {
-  static const double _nodeSpacing = 116;
+  static const double _nodeSpacing = 132;
   static const double _topPadding = 48;
   static const double _bottomPadding = 64;
 
@@ -34,7 +34,10 @@ class _LevelSelectScreenState extends ConsumerState<LevelSelectScreen> {
     super.dispose();
   }
 
-  double _yFor(int index) => _topPadding + index * _nodeSpacing;
+  double _yFor(int index, int totalNodes) {
+    final mapHeight = _topPadding + totalNodes * _nodeSpacing + _bottomPadding;
+    return mapHeight - _bottomPadding - (index * _nodeSpacing);
+  }
 
   double _xFor(int index, double width) =>
       width * (0.5 + 0.36 * math.sin(index * 1.35));
@@ -42,7 +45,7 @@ class _LevelSelectScreenState extends ConsumerState<LevelSelectScreen> {
   void _autoScrollToCurrent(LevelSelectViewModel vm) {
     if (_autoScrolled || vm.nodes.isEmpty || !_scroll.hasClients) return;
     _autoScrolled = true;
-    final target = (_yFor(vm.currentIndex) - 220)
+    final target = (_yFor(vm.currentIndex, vm.nodes.length) - 300)
         .clamp(0.0, _scroll.position.maxScrollExtent);
     _scroll.jumpTo(target);
   }
@@ -56,7 +59,18 @@ class _LevelSelectScreenState extends ConsumerState<LevelSelectScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text(strings.selectLevel)),
-      body: Builder(builder: (context) {
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment(0, -0.6),
+            radius: 1.5,
+            colors: [
+              AppColors.surfaceRaised,
+              AppColors.background,
+            ],
+          ),
+        ),
+        child: Builder(builder: (context) {
         if (vm.isLoading) {
           return const Center(child: CircularProgressIndicator());
         }
@@ -71,7 +85,7 @@ class _LevelSelectScreenState extends ConsumerState<LevelSelectScreen> {
           final width = constraints.maxWidth;
           final points = [
             for (var i = 0; i < vm.nodes.length; i++)
-              Offset(_xFor(i, width), _yFor(i)),
+              Offset(_xFor(i, width), _yFor(i, vm.nodes.length)),
           ];
           final lastCompleted =
               vm.nodes.lastIndexWhere((node) => node.completed);
@@ -115,6 +129,7 @@ class _LevelSelectScreenState extends ConsumerState<LevelSelectScreen> {
           );
         });
       }),
+      ),
     );
   }
 
@@ -275,12 +290,18 @@ class _StatRow extends StatelessWidget {
 
 /// Nodo del mapa con sus tres estados (completado / actual / bloqueado).
 class _JourneyNodeWidget extends StatelessWidget {
-  static const double radius = 34;
+  static const double radius = 42;
 
   final JourneyNode node;
   final VoidCallback? onTap;
 
   const _JourneyNodeWidget({required this.node, this.onTap});
+
+  int _calculateStars(int points) {
+    if (points >= 1500) return 3;
+    if (points >= 1000) return 2;
+    return 1;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -288,30 +309,44 @@ class _JourneyNodeWidget extends StatelessWidget {
 
     final Widget circle;
     if (node.completed) {
+      final starsCount = node.best != null ? _calculateStars(node.best!.points) : 1;
       circle = _circle(
-        fill: AppColors.primary.withValues(alpha: 0.16),
-        border: AppColors.primary,
+        fill: AppColors.primary,
+        border: Colors.white.withValues(alpha: 0.7),
+        glowColor: AppColors.primary.withValues(alpha: 0.6),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.star_rounded,
-                color: AppColors.accent, size: 20),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: List.generate(
+                3,
+                (i) => Icon(
+                  Icons.star_rounded,
+                  color: i < starsCount ? Colors.amber : Colors.black26,
+                  size: 16,
+                ),
+              ),
+            ),
+            const SizedBox(height: 2),
             Text('${node.level.number}',
-                style: text.titleMedium?.copyWith(height: 1.0)),
+                style: text.titleMedium?.copyWith(height: 1.0, color: Colors.white, fontWeight: FontWeight.bold)),
           ],
         ),
       );
     } else if (node.isCurrent) {
       circle = _PulsingHalo(
         child: _circle(
-          fill: AppColors.primary,
-          border: AppColors.primary,
+          fill: AppColors.accent,
+          border: Colors.white,
+          glowColor: AppColors.accent,
           child: Center(
             child: Text(
               '${node.level.number}',
               style: text.headlineMedium?.copyWith(
                 color: AppColors.background,
                 height: 1.0,
+                fontWeight: FontWeight.bold,
               ),
             ),
           ),
@@ -319,11 +354,12 @@ class _JourneyNodeWidget extends StatelessWidget {
       );
     } else {
       circle = _circle(
-        fill: AppColors.surface,
-        border: AppColors.outline,
+        fill: Colors.grey.shade800,
+        border: Colors.grey.shade600,
+        glowColor: Colors.transparent,
         child: const Center(
           child: Icon(Icons.lock_outline,
-              color: AppColors.textSecondary, size: 22),
+              color: Colors.white38, size: 22),
         ),
       );
     }
@@ -331,15 +367,36 @@ class _JourneyNodeWidget extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: SizedBox(
-        width: radius * 2,
-        height: radius * 2 + 18,
+        width: radius * 2 + 20, // Ancho extra para las 3 estrellas
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(width: radius * 2, height: radius * 2, child: circle),
             if (node.best != null)
-              Text(
-                '${node.best!.points}',
-                style: text.bodySmall?.copyWith(color: AppColors.accent),
+              Padding(
+                padding: const EdgeInsets.only(top: 8.0),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
+                    border: Border.all(color: AppColors.outline),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.3),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Text(
+                    '${node.best!.points} pts',
+                    style: text.labelMedium?.copyWith(
+                      color: AppColors.accent,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
               ),
           ],
         ),
@@ -352,32 +409,38 @@ class _JourneyNodeWidget extends StatelessWidget {
   Widget _circle({
     required Color fill,
     required Color border,
+    required Color glowColor,
     required Widget child,
   }) =>
       DecoratedBox(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
+          gradient: RadialGradient(
             colors: [
-              Color.lerp(fill, Colors.white, 0.14)!,
+              Color.lerp(fill, Colors.white, 0.35)!,
               fill,
-              Color.lerp(fill, Colors.black, 0.30)!,
+              Color.lerp(fill, Colors.black, 0.45)!,
             ],
+            stops: const [0.0, 0.6, 1.0],
+            center: const Alignment(-0.2, -0.3),
           ),
           shape: BoxShape.circle,
-          border: Border.all(color: border, width: 2),
+          border: Border.all(color: border, width: 2.5),
           boxShadow: [
+            if (glowColor != Colors.transparent)
+              BoxShadow(
+                color: glowColor,
+                blurRadius: 12,
+                spreadRadius: 2,
+              ),
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.45),
-              offset: const Offset(0, 6),
+              color: Colors.black.withValues(alpha: 0.6),
+              offset: const Offset(2, 6),
               blurRadius: 10,
             ),
             BoxShadow(
-              color: Colors.white.withValues(alpha: 0.10),
-              offset: const Offset(0, -1),
+              color: Colors.white.withValues(alpha: 0.25),
+              offset: const Offset(-1, -1),
               blurRadius: 2,
-              spreadRadius: -1,
             ),
           ],
         ),
@@ -456,35 +519,46 @@ class _JourneyPathPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (points.length < 2) return;
 
-    // Sombra proyectada del camino, desplazada: sugiere elevación (fake 3D).
+    // Sombra proyectada del camino general
     final shadow = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeWidth = 7
-      ..color = Colors.black.withValues(alpha: 0.35)
+      ..color = Colors.black.withValues(alpha: 0.5)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
     canvas.drawPath(
-      _pathThrough([for (final p in points) p + const Offset(4, 7)]),
+      _pathThrough([for (final p in points) p + const Offset(3, 6)]),
       shadow,
     );
 
+    // Camino base inactivo
     final base = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
-      ..strokeWidth = 5
-      ..color = AppColors.outline.withValues(alpha: 0.55);
+      ..strokeWidth = 6
+      ..color = AppColors.outline.withValues(alpha: 0.4);
     canvas.drawPath(_pathThrough(points), base);
 
+    // Camino completado (Efecto Neón)
     if (completedUpTo >= 1) {
-      final done = Paint()
+      final completedPath = _pathThrough(points.sublist(0, completedUpTo + 1));
+      
+      // Resplandor exterior (Glow)
+      final doneGlow = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 14
+        ..color = AppColors.primary.withValues(alpha: 0.45)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+      canvas.drawPath(completedPath, doneGlow);
+
+      // Línea central sólida
+      final doneCore = Paint()
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
         ..strokeWidth = 5
-        ..color = AppColors.primary.withValues(alpha: 0.45);
-      canvas.drawPath(
-        _pathThrough(points.sublist(0, completedUpTo + 1)),
-        done,
-      );
+        ..color = AppColors.primary;
+      canvas.drawPath(completedPath, doneCore);
     }
   }
 

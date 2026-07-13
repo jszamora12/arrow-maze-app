@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 
 import '../../adapters/repositories/data_sources.dart';
 import '../../application/ports/i_session_provider.dart';
+import '../../application/use_cases/base_use_case.dart';
+import '../../application/use_cases/use_case.dart';
 import '../../framework/local/settings_dao.dart';
 import '../../framework/remote/auth_remote_gateway.dart';
 
@@ -11,13 +13,19 @@ class SettingsViewModel extends ChangeNotifier {
   final AuthRemoteGateway _auth;
   final ISessionProvider _sessionReader;
   final ISessionStorage _sessionWriter;
+  final UseCase<NoParams, void> _syncProgress;
 
   SettingsViewModel({
-    required this._settings,
-    required this._auth,
-    required this._sessionReader,
-    required this._sessionWriter,
-  }) {
+    required SettingsDao settings,
+    required AuthRemoteGateway auth,
+    required ISessionProvider sessionReader,
+    required ISessionStorage sessionWriter,
+    required UseCase<NoParams, void> syncProgress,
+  })  : _settings = settings,
+        _auth = auth,
+        _sessionReader = sessionReader,
+        _sessionWriter = sessionWriter,
+        _syncProgress = syncProgress {
     _locale = _settings.locale;
     _sfxEnabled = _settings.sfxEnabled;
     _musicEnabled = _settings.musicEnabled;
@@ -92,6 +100,9 @@ class SettingsViewModel extends ChangeNotifier {
     try {
       final token = await request();
       await _sessionWriter.saveToken(token);
+      // Sincronizar el progreso local guardado en Hive con el backend 
+      // tan pronto como hayamos iniciado sesión con éxito.
+      await _syncProgress.execute(const NoParams());
     } catch (_) {
       _authFailed = true;
     }

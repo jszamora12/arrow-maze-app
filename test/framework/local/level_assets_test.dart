@@ -19,7 +19,7 @@ void main() {
     (i) => File('assets/levels/level_${(i + 1).toString().padLeft(2, '0')}.json'),
   );
 
-  test('should_have_15_level_asset_files_when_packaged', () {
+  test('should_have_all_level_asset_files_when_packaged', () {
     for (final file in files) {
       expect(file.existsSync(), isTrue, reason: '${file.path} no existe');
     }
@@ -39,7 +39,7 @@ void main() {
       ).construct(data.layoutJson);
 
       // Assert: metadata coherente
-      expect(level.number, inInclusiveRange(1, 15));
+      expect(level.number, inInclusiveRange(1, 20));
       expect(board.remainingArrows, greaterThan(0));
 
       // Assert: existe un orden de despeje y cabe en el presupuesto

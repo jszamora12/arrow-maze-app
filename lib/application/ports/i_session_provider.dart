@@ -9,4 +9,7 @@ abstract interface class ISessionProvider {
 
   /// El token de la sesión actual, o `null` si no hay sesión.
   Future<String?> authToken();
+
+  /// Extrae el nombre de usuario de la sesión actual, si la hay.
+  Future<String?> get currentUsername;
 }

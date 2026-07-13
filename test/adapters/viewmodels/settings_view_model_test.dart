@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:arrow_maze_app/adapters/viewmodels/settings_view_model.dart';
+import 'package:arrow_maze_app/application/use_cases/base_use_case.dart';
+import 'package:arrow_maze_app/application/use_cases/use_case.dart';
 import 'package:arrow_maze_app/framework/local/session_dao.dart';
 import 'package:arrow_maze_app/framework/local/settings_dao.dart';
 import 'package:arrow_maze_app/framework/remote/api_client.dart';
@@ -24,6 +26,11 @@ class _FakeApiClient implements ApiClient {
   }
 }
 
+class _FakeSyncProgressUseCase implements UseCase<NoParams, void> {
+  @override
+  Future<void> execute(NoParams input) async {}
+}
+
 void main() {
   late Directory tempDir;
   late SessionDao session;
@@ -41,12 +48,16 @@ void main() {
     await tempDir.delete(recursive: true);
   });
 
-  SettingsViewModel buildViewModel({bool authFailing = false}) =>
+  SettingsViewModel buildViewModel({
+    bool authFailing = false,
+    UseCase<NoParams, void>? syncProgress,
+  }) =>
       SettingsViewModel(
         settings: settings,
         auth: AuthRemoteGateway(_FakeApiClient(failing: authFailing)),
         sessionReader: session,
         sessionWriter: session,
+        syncProgress: syncProgress ?? _FakeSyncProgressUseCase(),
       );
 
   group('SettingsViewModel', () {

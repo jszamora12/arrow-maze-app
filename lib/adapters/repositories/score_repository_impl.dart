@@ -17,7 +17,14 @@ class ScoreRepositoryImpl implements IScoreRepository {
 
   @override
   Future<void> save(LevelId levelId, Score score) async {
-    final data = ScoreMapper.toData(score);
+    final username = await _session.currentUsername;
+    final scoreWithUsername = Score(
+      points: score.points,
+      moves: score.moves,
+      time: score.time,
+      username: username,
+    );
+    final data = ScoreMapper.toData(scoreWithUsername);
     await _local.saveScore(levelId.value, data);
 
     if (await _session.isAuthenticated()) {
@@ -44,19 +51,34 @@ class ScoreRepositoryImpl implements IScoreRepository {
 
   @override
   Future<List<Score>> leaderboard(LevelId levelId, {int limit = 10}) async {
-    try {
-      final remote =
-          await _remote.fetchLevelLeaderboard(levelId.value, limit: limit);
-      if (remote.isNotEmpty) {
-        return remote.map(ScoreMapper.toDomain).toList();
-      }
-    } catch (_) {
-      // Sin conexión: cae al historial local.
-    }
     final local = (await _local.readScores(levelId.value))
         .map(ScoreMapper.toDomain)
-        .toList()
-      ..sort();
-    return local.take(limit).toList();
+        .toList();
+
+    List<Score> remote = [];
+    try {
+      final rawRemote =
+          await _remote.fetchLevelLeaderboard(levelId.value, limit: limit);
+      remote = rawRemote.map(ScoreMapper.toDomain).toList();
+    } catch (_) {
+      // Sin conexión: solo tendremos los locales.
+    }
+
+    final merged = [...local, ...remote]..sort();
+
+    // Filtramos posibles duplicados exactos (si la puntuación local ya 
+    // se había subido y descargado como remota).
+    final unique = <Score>[];
+    for (final s in merged) {
+      if (!unique.any((u) =>
+          u.points == s.points &&
+          u.moves == s.moves &&
+          u.time == s.time &&
+          u.username == s.username)) {
+        unique.add(s);
+      }
+    }
+
+    return unique.take(limit).toList();
   }
 }

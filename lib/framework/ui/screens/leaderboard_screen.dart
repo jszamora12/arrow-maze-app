@@ -71,26 +71,45 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
           itemBuilder: (context, index) {
             final score = vm.entries[index];
             final isTop = index == 0;
-            return ListTile(
-              leading: CircleAvatar(
-                backgroundColor:
-                    isTop ? AppColors.accent : AppColors.surfaceRaised,
-                foregroundColor:
-                    isTop ? AppColors.background : AppColors.textPrimary,
-                child: Text('${index + 1}'),
-              ),
-              title: Text(
-                score.username != null && score.username!.isNotEmpty
-                    ? '${score.username}: ${score.points} pts'
-                    : '${score.points} pts',
-                style: text.titleMedium?.copyWith(
-                  color: isTop ? AppColors.accent : AppColors.textPrimary,
+            final isMe = score.username != null && 
+                         vm.currentUsername != null && 
+                         score.username == vm.currentUsername;
+                         
+            return Container(
+              decoration: isMe
+                  ? const BoxDecoration(
+                      border: Border(
+                        left: BorderSide(color: Colors.yellow, width: 4),
+                      ),
+                      color: Color(0x1AFFFF00), // Sutil fondo amarillo
+                    )
+                  : null,
+              child: ListTile(
+                leading: CircleAvatar(
+                  backgroundColor:
+                      isTop ? AppColors.accent : AppColors.surfaceRaised,
+                  foregroundColor:
+                      isTop ? AppColors.background : AppColors.textPrimary,
+                  child: Text('${index + 1}'),
                 ),
-              ),
-              subtitle: Text(
-                '${strings.moves}: ${score.moves} · '
-                '${strings.time}: ${score.time.inSeconds}s',
-                style: text.bodySmall,
+                title: Text(
+                  score.username != null && score.username!.isNotEmpty
+                      ? '${score.username}: ${score.points} pts'
+                      : '${score.points} pts',
+                  style: text.titleMedium?.copyWith(
+                    color: isMe 
+                        ? Colors.yellow 
+                        : (isTop ? AppColors.accent : AppColors.textPrimary),
+                    fontWeight: isMe ? FontWeight.bold : null,
+                  ),
+                ),
+                subtitle: Text(
+                  '${strings.moves}: ${score.moves} · '
+                  '${strings.time}: ${score.time.inSeconds}s',
+                  style: text.bodySmall?.copyWith(
+                    color: isMe ? Colors.yellow.withOpacity(0.8) : null,
+                  ),
+                ),
               ),
             );
           },

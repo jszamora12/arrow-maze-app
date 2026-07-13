@@ -19,6 +19,7 @@ import '../../application/use_cases/load_level_use_case.dart';
 import '../../application/use_cases/load_levels_use_case.dart';
 import '../../application/use_cases/rotate_arrow_use_case.dart';
 import '../../application/use_cases/submit_score_use_case.dart';
+import '../../application/use_cases/sync_progress_use_case.dart';
 import '../../application/use_cases/use_case.dart';
 import '../../domain/builders/board_from_json_director.dart';
 import '../../domain/builders/json_board_builder.dart';
@@ -41,6 +42,7 @@ import '../logging/print_logger.dart';
 import '../remote/api_client.dart';
 import '../remote/auth_remote_gateway.dart';
 import '../remote/level_remote_gateway.dart';
+import '../remote/player_remote_gateway.dart';
 import '../remote/score_remote_gateway.dart';
 
 /// Localizador de servicios de la app (get_it).
@@ -107,6 +109,9 @@ void registerDependencies(
     )
     ..registerLazySingleton<AuthRemoteGateway>(
       () => AuthRemoteGateway(container<ApiClient>()),
+    )
+    ..registerLazySingleton<PlayerRemoteGateway>(
+      () => PlayerRemoteGateway(container<ApiClient>()),
     )
     ..registerLazySingleton<ILevelLocalDataSource>(() => LevelDao(levelBox))
     ..registerLazySingleton<IProgressLocalDataSource>(
@@ -185,6 +190,18 @@ void registerDependencies(
           container<IPlayerRepository>(),
         ),
         'SubmitScore',
+      ),
+    )
+    ..registerLazySingleton<UseCase<NoParams, void>>(
+      () => aop(
+        SyncProgressUseCase(
+          container<IPlayerRepository>(),
+          container<IScoreRepository>(),
+          container<IProgressLocalDataSource>(),
+          container<IScoreLocalDataSource>(),
+          container<PlayerRemoteGateway>(),
+        ),
+        'SyncProgress',
       ),
     );
 

@@ -48,6 +48,8 @@ class AppStrings {
   final String difficultyEasy;
   final String difficultyMedium;
   final String difficultyHard;
+  final String noAccountPrompt;
+  final String alreadyHaveAccountPrompt;
 
   const AppStrings({
     required this.appTitle,
@@ -94,6 +96,8 @@ class AppStrings {
     required this.difficultyEasy,
     required this.difficultyMedium,
     required this.difficultyHard,
+    required this.noAccountPrompt,
+    required this.alreadyHaveAccountPrompt,
   });
 
   static const es = AppStrings(
@@ -145,6 +149,8 @@ class AppStrings {
     difficultyEasy: 'Fácil',
     difficultyMedium: 'Medio',
     difficultyHard: 'Difícil',
+    noAccountPrompt: '¿No tienes cuenta? Regístrate',
+    alreadyHaveAccountPrompt: '¿Ya tienes cuenta? Inicia sesión',
   );
 
   static const en = AppStrings(
@@ -196,6 +202,8 @@ class AppStrings {
     difficultyEasy: 'Easy',
     difficultyMedium: 'Medium',
     difficultyHard: 'Hard',
+    noAccountPrompt: 'No account? Sign up',
+    alreadyHaveAccountPrompt: 'Already have an account? Log in',
   );
 
   /// Devuelve los textos para un código de idioma ('es' o 'en').

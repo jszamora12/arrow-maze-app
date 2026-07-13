@@ -119,4 +119,7 @@ class FakeSession implements ISessionProvider {
 
   @override
   Future<String?> authToken() async => authenticated ? 'token' : null;
+
+  @override
+  Future<String?> get currentUsername async => authenticated ? 'player' : null;
 }

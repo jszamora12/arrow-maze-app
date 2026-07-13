@@ -1,5 +1,6 @@
-import 'package:hive/hive.dart';
+import 'dart:convert';
 
+import 'package:hive/hive.dart';
 import '../../adapters/repositories/data_sources.dart';
 import '../../application/ports/i_session_provider.dart';
 
@@ -20,6 +21,22 @@ class SessionDao implements ISessionProvider, ISessionStorage {
 
   @override
   Future<String?> authToken() async => _box.get(_tokenKey) as String?;
+
+  Future<String?> get currentUsername async {
+    final token = await authToken();
+    if (token == null) return null;
+    try {
+      final parts = token.split('.');
+      if (parts.length != 3) return null;
+      final payload = parts[1];
+      final normalized = base64Url.normalize(payload);
+      final decoded = utf8.decode(base64Url.decode(normalized));
+      final map = jsonDecode(decoded) as Map<String, dynamic>;
+      return map['username'] as String?;
+    } catch (_) {
+      return null;
+    }
+  }
 
   @override
   Future<void> saveToken(String token) => _box.put(_tokenKey, token);

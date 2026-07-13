@@ -19,6 +19,7 @@ final settingsViewModelProvider = ChangeNotifierProvider<SettingsViewModel>(
     auth: getIt(),
     sessionReader: getIt(),
     sessionWriter: getIt(),
+    syncProgress: getIt(),
   ),
 );
 
@@ -47,5 +48,5 @@ final gameViewModelProvider =
 
 final leaderboardViewModelProvider =
     ChangeNotifierProvider.autoDispose<LeaderboardViewModel>(
-  (ref) => LeaderboardViewModel(getIt()),
+  (ref) => LeaderboardViewModel(getIt(), getIt()),
 );

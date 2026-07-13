@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../adapters/viewmodels/settings_view_model.dart';
 import '../providers.dart';
 import '../theme/app_tokens.dart';
 import '../widgets/app_buttons.dart';
@@ -15,9 +16,12 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _username = TextEditingController();
   final _password = TextEditingController();
+  
+  bool _isLoginMode = true;
 
   @override
   void dispose() {
@@ -25,6 +29,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     _username.dispose();
     _password.dispose();
     super.dispose();
+  }
+
+  void _submit(SettingsViewModel vm) {
+    if (!_formKey.currentState!.validate()) return;
+    
+    if (_isLoginMode) {
+      vm.login(_email.text.trim(), _password.text);
+    } else {
+      vm.register(
+        _email.text.trim(),
+        _username.text.trim(),
+        _password.text,
+      );
+    }
   }
 
   @override
@@ -88,68 +106,93 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onPressed: vm.logout,
             ),
           ] else ...[
-            TextField(
-              controller: _email,
-              decoration: InputDecoration(
-                labelText: strings.email,
-                prefixIcon: const Icon(Icons.alternate_email,
-                    color: AppColors.textSecondary),
-              ),
-              keyboardType: TextInputType.emailAddress,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextField(
-              controller: _username,
-              decoration: InputDecoration(
-                labelText:
-                    '${strings.username} (${strings.register.toLowerCase()})',
-                prefixIcon: const Icon(Icons.person_outline,
-                    color: AppColors.textSecondary),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextField(
-              controller: _password,
-              decoration: InputDecoration(
-                labelText: strings.password,
-                prefixIcon: const Icon(Icons.lock_outline,
-                    color: AppColors.textSecondary),
-              ),
-              obscureText: true,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            if (vm.authFailed)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: Text(
-                  strings.authError,
-                  style: const TextStyle(color: AppColors.danger),
-                ),
-              ),
-            Row(
-              children: [
-                Expanded(
-                  child: PrimaryButton(
-                    label: strings.login,
+            Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TextFormField(
+                    controller: _email,
+                    decoration: InputDecoration(
+                      labelText: strings.email,
+                      prefixIcon: const Icon(Icons.alternate_email,
+                          color: AppColors.textSecondary),
+                    ),
+                    keyboardType: TextInputType.emailAddress,
+                    validator: (val) {
+                      if (val == null || val.isEmpty) return 'Requerido';
+                      final regex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
+                      if (!regex.hasMatch(val)) return 'Email inválido';
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  if (!_isLoginMode) ...[
+                    TextFormField(
+                      controller: _username,
+                      decoration: InputDecoration(
+                        labelText: strings.username,
+                        prefixIcon: const Icon(Icons.person_outline,
+                            color: AppColors.textSecondary),
+                      ),
+                      validator: (val) {
+                        if (val == null || val.isEmpty) return 'Requerido';
+                        final regex = RegExp(r'^[a-zA-Z0-9_]{3,20}$');
+                        if (!regex.hasMatch(val)) {
+                          return 'Entre 3 y 20 caracteres (sin espacios)';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
+                  TextFormField(
+                    controller: _password,
+                    decoration: InputDecoration(
+                      labelText: strings.password,
+                      prefixIcon: const Icon(Icons.lock_outline,
+                          color: AppColors.textSecondary),
+                    ),
+                    obscureText: true,
+                    validator: (val) {
+                      if (val == null || val.isEmpty) return 'Requerido';
+                      if (val.length < 6) return 'Mínimo 6 caracteres';
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  if (vm.authFailed)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      child: Text(
+                        strings.authError,
+                        style: const TextStyle(color: AppColors.danger),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  PrimaryButton(
+                    label: _isLoginMode ? strings.login : strings.register,
+                    onPressed: vm.isBusy ? null : () => _submit(vm),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  TextButton(
                     onPressed: vm.isBusy
                         ? null
-                        : () => vm.login(_email.text.trim(), _password.text),
+                        : () {
+                            setState(() {
+                              _isLoginMode = !_isLoginMode;
+                              _formKey.currentState?.reset();
+                            });
+                          },
+                    child: Text(
+                      _isLoginMode
+                          ? strings.noAccountPrompt
+                          : strings.alreadyHaveAccountPrompt,
+                      style: const TextStyle(color: AppColors.textSecondary),
+                    ),
                   ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: SecondaryButton(
-                    label: strings.register,
-                    onPressed: vm.isBusy
-                        ? null
-                        : () => vm.register(
-                              _email.text.trim(),
-                              _username.text.trim(),
-                              _password.text,
-                            ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ],
