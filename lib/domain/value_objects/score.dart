@@ -9,11 +9,13 @@ class Score implements Comparable<Score> {
   final int points;
   final int moves;
   final Duration time;
+  final String? username;
 
   const Score({
     required this.points,
     required this.moves,
     required this.time,
+    this.username,
   });
 
   /// Más puntos primero; empates resueltos por menos movimientos, luego menos tiempo.
@@ -30,12 +32,13 @@ class Score implements Comparable<Score> {
       other is Score &&
           other.points == points &&
           other.moves == moves &&
-          other.time == time;
+          other.time == time &&
+          other.username == username;
 
   @override
-  int get hashCode => Object.hash(points, moves, time);
+  int get hashCode => Object.hash(points, moves, time, username);
 
   @override
   String toString() =>
-      'Score(puntos: $points, movimientos: $moves, tiempo: ${time.inSeconds}s)';
+      'Score(puntos: $points, movimientos: $moves, tiempo: ${time.inSeconds}s, username: $username)';
 }

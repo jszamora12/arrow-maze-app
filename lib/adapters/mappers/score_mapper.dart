@@ -7,11 +7,13 @@ class ScoreMapper {
         points: data.points,
         moves: data.moves,
         time: Duration(seconds: data.timeSeconds),
+        username: data.username,
       );
 
   static ScoreData toData(Score score) => ScoreData(
         points: score.points,
         moves: score.moves,
         timeSeconds: score.time.inSeconds,
+        username: score.username,
       );
 }

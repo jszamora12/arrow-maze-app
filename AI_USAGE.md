@@ -26,6 +26,9 @@ AI-assisted and what was hand-modified. Highlights:
 | Data layer | "Offline-first repos implementing domain ports; Dio/Hive gateways, get_it" | Repos, DAOs, mappers, composition root + tests | Confirmed offline fallback with a dead-port test |
 | **Mechanic redesign** | "The real game is tap-to-clear tangled arrows, not rotate-and-walk" | New `Arrow`/`ArrowFiringService`, budget, 15 levels regenerated | Team caught that the original mechanic was wrong while playtesting on device |
 | UI/UX polish | "Design tokens, journey map, neon board, replay, audio channels, caterpillar animation" | Tokens, screens, animations, audio pools | Verified sound/haptics on device; tuned via tokens |
+| iOS Network Config | "Update Info.plist to allow local HTTP connections" | Added NSAppTransportSecurity configuration in Info.plist | Verified connection success to the local NestJS server |
+| macOS/iOS Network & Leaderboard | "Fix macOS network client connection, map and show usernames in Leaderboard UI" | Added network entitlements in macOS; updated Score and mapping to include username, moves, and time | Verified connection success and username display in Leaderboard |
+
 
 ## Critical evaluation
 

@@ -32,14 +32,14 @@ class ScoreRemoteGateway implements IScoreRemoteDataSource {
       '/scores/leaderboard/level',
       query: {'levelId': levelId, 'limit': limit},
     ) as List;
-    // El leaderboard remoto solo publica puntos (moves/time no viajan en el
-    // contrato del backend); se rellenan en cero para el VO.
+    // El leaderboard remoto incluye puntos, movimientos, tiempo y nombre de usuario.
     return data
         .map((e) => Map<String, dynamic>.from(e as Map))
         .map((e) => ScoreData(
               points: e['points'] as int,
-              moves: 0,
-              timeSeconds: 0,
+              moves: e['moves'] as int? ?? 0,
+              timeSeconds: (e['time'] as num?)?.toInt() ?? 0,
+              username: e['username'] as String?,
             ))
         .toList();
   }

@@ -80,7 +80,9 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                 child: Text('${index + 1}'),
               ),
               title: Text(
-                '${score.points} pts',
+                score.username != null && score.username!.isNotEmpty
+                    ? '${score.username}: ${score.points} pts'
+                    : '${score.points} pts',
                 style: text.titleMedium?.copyWith(
                   color: isTop ? AppColors.accent : AppColors.textPrimary,
                 ),
