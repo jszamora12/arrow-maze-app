@@ -79,6 +79,115 @@ flowchart TB
 - **Framework** (`lib/framework/`): Flutter UI, `get_it` DI, Hive DAOs, Dio
   gateways, audio/haptics, i18n.
 
+## Class Diagram
+
+Business-logic classes (domain + use cases) for the current **tap-to-clear**
+mechanic; stereotypes mark the layer and the GoF pattern each class plays.
+Source: [`docs/diagrams/class-diagram.mmd`](docs/diagrams/class-diagram.mmd).
+
+```mermaid
+classDiagram
+    UseCase <|.. BaseUseCase
+    UseCase <|.. LoggingUseCaseDecorator
+    UseCase <|.. ExceptionHandlingUseCaseDecorator
+    UseCase <|.. AuthorizedUseCaseDecorator
+    BaseUseCase <|-- FireArrowUseCase
+    BaseUseCase <|-- RotateArrowUseCase
+    BaseUseCase <|-- LoadLevelUseCase
+    BaseUseCase <|-- LoadLevelsUseCase
+    BaseUseCase <|-- SubmitScoreUseCase
+    LoggingUseCaseDecorator o-- UseCase : wraps
+    Command <|.. FireArrowCommand
+    Command <|.. RotateArrowCommand
+    FireArrowUseCase ..> FireArrowCommand
+    FireArrowUseCase o-- ScoringService
+    LoadLevelUseCase ..> ILevelRepository
+    LoadLevelUseCase ..> BoardFromJsonDirector
+    LoadLevelsUseCase ..> IPlayerRepository
+    SubmitScoreUseCase ..> IScoreRepository
+
+    Cell <|-- FloorCell
+    Cell <|-- WallCell
+    BoardComponent <|.. Cell
+    BoardComponent <|.. BoardGroup
+    BoardComponent <|.. Board
+    CellFactory ..> Cell : creates
+    BoardFromJsonDirector ..> JsonBoardBuilder
+    JsonBoardBuilder ..> CellFactory
+    JsonBoardBuilder ..> Board : builds
+
+    GameState <|-- MenuState
+    GameState <|-- PlayingState
+    GameState <|-- VictoryState
+    GameState <|-- GameOverState
+
+    ScoringStrategy <|.. MovesAndTimeScoringStrategy
+    ScoringService o-- ScoringStrategy
+
+    GameSession o-- Board
+    GameSession o-- GameState
+    GameSession ..> ArrowFiringService
+    ArrowFiringService ..> Board
+    Board o-- Arrow
+    Board o-- BoardComponent
+
+    UseCase : «interface»
+    UseCase : +execute(I) O
+    BaseUseCase : «Template Method»
+    BaseUseCase : +execute(I) O
+    BaseUseCase : #validate(I)
+    BaseUseCase : #run(I) O
+    FireArrowUseCase : «use case»
+    RotateArrowUseCase : «use case»
+    LoadLevelUseCase : «use case»
+    LoadLevelsUseCase : «use case»
+    SubmitScoreUseCase : «use case»
+    LoggingUseCaseDecorator : «Decorator · AOP»
+    ExceptionHandlingUseCaseDecorator : «Decorator · AOP»
+    AuthorizedUseCaseDecorator : «Decorator · AOP»
+    Command : «interface»
+    Command : +execute()
+    FireArrowCommand : «Command»
+    RotateArrowCommand : «Command»
+
+    GameSession : «aggregate root»
+    GameSession : +fire(ArrowId) FireResult
+    GameSession : +rotateArrow(ArrowId)
+    GameSession : +movesRemaining int
+    Board : «aggregate · Composite»
+    Board : +arrowAt(Position) Arrow
+    Board : +removeArrow(ArrowId)
+    Arrow : «entity»
+    Arrow : +body List
+    Arrow : +direction Direction
+    Cell : «abstract»
+    Cell : +isTraversable bool
+    FloorCell : «leaf»
+    WallCell : «leaf»
+    BoardComponent : «interface · Composite»
+    BoardGroup : «composite»
+    CellFactory : «Factory Method»
+    JsonBoardBuilder : «Builder»
+    BoardFromJsonDirector : «Director»
+
+    ArrowFiringService : «domain service»
+    ArrowFiringService : +fire(Board, ArrowId) FireResult
+    ScoringService : «domain service»
+    ScoringService : +calculate(...) Score
+    ScoringStrategy : «Strategy»
+    MovesAndTimeScoringStrategy : «Strategy»
+
+    GameState : «State · abstract»
+    MenuState : «State»
+    PlayingState : «State»
+    VictoryState : «State»
+    GameOverState : «State»
+
+    ILevelRepository : «port»
+    IPlayerRepository : «port»
+    IScoreRepository : «port»
+```
+
 ## Design Patterns (GoF)
 
 | Pattern | Category | Where | Purpose |
