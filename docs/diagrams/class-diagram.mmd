@@ -1,0 +1,108 @@
+%% Arrow Maze — App · Class diagram (domain + use cases, current mechanic)
+%% Renders on GitHub. Focus on business logic, not low-level UI widgets.
+classDiagram
+    direction LR
+
+    class UseCase~I,O~ {
+        <<interface>>
+        +execute(I) O
+    }
+    class BaseUseCase~I,O~ {
+        +execute(I) O
+        #validate(I)
+        #run(I) O*
+    }
+    UseCase <|.. BaseUseCase
+    BaseUseCase <|-- FireArrowUseCase
+    BaseUseCase <|-- RotateArrowUseCase
+    BaseUseCase <|-- LoadLevelUseCase
+    BaseUseCase <|-- LoadLevelsUseCase
+    BaseUseCase <|-- SubmitScoreUseCase
+
+    class LoggingUseCaseDecorator
+    class ExceptionHandlingUseCaseDecorator
+    class AuthorizedUseCaseDecorator
+    UseCase <|.. LoggingUseCaseDecorator
+    UseCase <|.. ExceptionHandlingUseCaseDecorator
+    UseCase <|.. AuthorizedUseCaseDecorator
+    LoggingUseCaseDecorator o-- UseCase : wraps
+
+    class Command {
+        <<interface>>
+        +execute()
+    }
+    Command <|.. FireArrowCommand
+    Command <|.. RotateArrowCommand
+    FireArrowUseCase ..> FireArrowCommand
+
+    class GameSession {
+        +fire(ArrowId, ArrowFiringService) FireResult
+        +rotateArrow(ArrowId)
+        +movesRemaining int
+        +isBoardCleared bool
+        +win(Score)
+        +lose()
+    }
+    class Board {
+        +arrowAt(Position) Arrow
+        +removeArrow(ArrowId)
+        +isCleared bool
+    }
+    class Arrow {
+        +body List~Position~
+        +direction Direction
+        +rotate()
+    }
+    class Cell {
+        <<abstract>>
+        +isTraversable bool
+    }
+    class FloorCell
+    class WallCell
+    Cell <|-- FloorCell
+    Cell <|-- WallCell
+    class BoardComponent {
+        <<interface>>
+    }
+    BoardComponent <|.. Cell
+    BoardComponent <|.. BoardGroup
+
+    class ArrowFiringService {
+        +fire(Board, ArrowId) FireResult
+    }
+    class ScoringService {
+        +calculate(...) Score
+    }
+    class ScoringStrategy {
+        <<interface>>
+    }
+    ScoringStrategy <|.. MovesAndTimeScoringStrategy
+    ScoringService o-- ScoringStrategy
+
+    class GameState {
+        <<abstract>>
+    }
+    GameState <|-- MenuState
+    GameState <|-- PlayingState
+    GameState <|-- VictoryState
+    GameState <|-- GameOverState
+
+    GameSession o-- Board
+    GameSession o-- GameState
+    GameSession ..> ArrowFiringService
+    Board o-- Arrow
+    Board o-- BoardComponent
+    FireArrowUseCase o-- ScoringService
+
+    class ILevelRepository {
+        <<interface>>
+    }
+    class IPlayerRepository {
+        <<interface>>
+    }
+    class IScoreRepository {
+        <<interface>>
+    }
+    LoadLevelUseCase ..> ILevelRepository
+    LoadLevelsUseCase ..> IPlayerRepository
+    SubmitScoreUseCase ..> IScoreRepository

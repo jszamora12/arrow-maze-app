@@ -1,0 +1,58 @@
+%% Arrow Maze — App (Flutter) · Clean Mobile Architecture (Efthymiou)
+%% Regla de dependencia: las flechas apuntan SIEMPRE hacia el Dominio (centro).
+%% Fuente editable de este diagrama; la versión renderizada se embebe en el README.
+flowchart TB
+    subgraph FW["④ Framework & Drivers (volátil)"]
+        UI["UI Widgets / Screens<br/>BoardWidget · GameScreen · JourneyMap"]
+        RIV["ViewModels (MVVM)<br/>Game/LevelSelect/Leaderboard/Settings"]
+        DI["get_it (Composition Root)"]
+        LOCAL["Hive DAOs (local)"]
+        REMOTE["Dio Gateways (remoto)"]
+        AUDIO["AudioManager · HapticsManager (Singleton)"]
+        I18N["AppStrings (ES/EN)"]
+    end
+
+    subgraph AD["③ Interface Adapters"]
+        REPOIMPL["Repository Impl<br/>Level/Player/Score"]
+        MAP["Mappers (LevelData ↔ Level)"]
+        FACADE["GameServiceFacade (Facade)"]
+        DS["Data Source contracts"]
+    end
+
+    subgraph APP["② Application (Use Cases)"]
+        UC["UseCase&lt;I,O&gt; · BaseUseCase (Template Method)"]
+        DEC["AOP Decorators<br/>Logging · ExceptionHandling · Authorized"]
+        CMD["Commands<br/>FireArrowCommand · RotateArrowCommand"]
+    end
+
+    subgraph DOM["① Domain (Entities) — núcleo puro"]
+        ENT["Entities: Arrow · Board · Cell · GameSession · Level"]
+        VO["Value Objects: Direction · Position · Score · FireResult"]
+        SVC["Services: ArrowFiringService · ScoringService (Strategy)"]
+        PORT["Ports: ILevelRepository · IPlayerRepository · IScoreRepository"]
+        PAT["Factory Method · Composite · State"]
+    end
+
+    UI --> RIV --> FACADE --> UC
+    UC --> DEC
+    UC --> PORT
+    DEC --> PORT
+    CMD --> ENT
+    FACADE --> CMD
+    REPOIMPL -.implements.-> PORT
+    REPOIMPL --> DS
+    LOCAL -.implements.-> DS
+    REMOTE -.implements.-> DS
+    MAP --> ENT
+    UC --> SVC
+    SVC --> ENT
+    ENT --> VO
+
+    classDef domain fill:#0B3D2E,stroke:#39FF6A,color:#EAF0FF;
+    classDef app fill:#123047,stroke:#39D8FF,color:#EAF0FF;
+    classDef adapters fill:#3A2C12,stroke:#FFC53D,color:#EAF0FF;
+    classDef framework fill:#2A1633,stroke:#B44FFF,color:#EAF0FF;
+    class DOM,ENT,VO,SVC,PORT,PAT domain;
+    class APP,UC,DEC,CMD app;
+    class AD,REPOIMPL,MAP,FACADE,DS adapters;
+    class FW,UI,RIV,DI,LOCAL,REMOTE,AUDIO,I18N framework;
