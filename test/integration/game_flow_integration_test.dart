@@ -6,6 +6,7 @@ import 'package:arrow_maze_app/application/use_cases/base_use_case.dart';
 import 'package:arrow_maze_app/application/use_cases/load_levels_use_case.dart';
 import 'package:arrow_maze_app/application/use_cases/submit_score_use_case.dart';
 import 'package:arrow_maze_app/application/use_cases/use_case.dart';
+import 'package:arrow_maze_app/domain/entities/board.dart';
 import 'package:arrow_maze_app/domain/entities/game_session.dart';
 import 'package:arrow_maze_app/domain/ports/i_score_repository.dart';
 import 'package:arrow_maze_app/domain/states/game_state.dart';
@@ -82,7 +83,7 @@ void main() {
 
     // Act 2: resolver el puzzle (orden de despeje por backtracking) y
     // disparar cada flecha en ese orden por el caso de uso real (con AOP)
-    final order = solveClearingOrder(session.board);
+    final order = solveClearingOrder(session.board as Board);
     expect(order, isNotNull, reason: 'el nivel 1 debe ser resoluble');
     final fireArrow = container<UseCase<FireArrowCommand, FireResult>>();
     for (final arrowId in order!) {

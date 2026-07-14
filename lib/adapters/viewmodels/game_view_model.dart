@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/animation.dart' show Curves;
 
 import '../../domain/entities/arrow.dart';
+import '../../domain/entities/board.dart';
 import '../../domain/entities/cell.dart';
 import '../../domain/entities/game_session.dart';
 import '../../domain/states/game_state.dart';
@@ -89,11 +90,16 @@ class GameViewModel extends ChangeNotifier {
       : _session?.board.remainingArrows ?? 0;
   Duration get elapsed => _session?.elapsed ?? Duration.zero;
 
+  /// El tablero concreto 2D. Este ViewModel es de niveles planos; el board de
+  /// una [GameSession] es un [PlayableBoard], y para el juego plano siempre es
+  /// un [Board] (el cubo tendrá su propio ViewModel).
+  Board? get _board => _session?.board as Board?;
+
   /// Tiles del tablero para renderizar (vacío mientras carga).
-  List<Cell> get tiles => _session?.board.cells ?? const [];
+  List<Cell> get tiles => _board?.cells ?? const [];
 
   /// Flechas aún en el tablero.
-  List<Arrow> get arrows => _session?.board.arrows ?? const [];
+  List<Arrow> get arrows => _board?.arrows ?? const [];
 
   /// Carga el nivel, arranca la partida y el reloj.
   Future<void> loadAndStart(LevelId levelId) async {
@@ -116,7 +122,7 @@ class GameViewModel extends ChangeNotifier {
   Future<void> fireAt(Position position) async {
     final session = _session;
     if (session == null || _phase != GamePhase.playing) return;
-    final arrow = session.board.arrowAt(position);
+    final arrow = (session.board as Board).arrowAt(position);
     if (arrow == null) return;
 
     final result = await _game.fire(session, arrow.id);
@@ -141,7 +147,7 @@ class GameViewModel extends ChangeNotifier {
   Future<void> rotateAt(Position position) async {
     final session = _session;
     if (session == null || _phase != GamePhase.playing) return;
-    final arrow = session.board.arrowAt(position);
+    final arrow = (session.board as Board).arrowAt(position);
     if (arrow == null) return;
 
     await _game.rotate(session, arrow.id);

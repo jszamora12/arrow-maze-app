@@ -184,14 +184,14 @@ void main() {
       addTearDown(vm.dispose);
       await vm.loadAndStart(const LevelId('L1'));
       final before =
-          vm.session!.board.arrowAt(const Position(1, 0))!.direction;
+          (vm.session!.board as Board).arrowAt(const Position(1, 0))!.direction;
 
       // Act
       await vm.rotateAt(const Position(1, 0));
 
       // Assert: rotó y gastó un movimiento (la penitencia)
       expect(
-        vm.session!.board.arrowAt(const Position(1, 0))!.direction,
+        (vm.session!.board as Board).arrowAt(const Position(1, 0))!.direction,
         before.clockwise,
       );
       expect(vm.movesRemaining, 4);

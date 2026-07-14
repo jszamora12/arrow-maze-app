@@ -2,6 +2,7 @@ import '../entities/board.dart';
 import '../value_objects/arrow_id.dart';
 import '../value_objects/firing.dart';
 import '../value_objects/position.dart';
+import 'firing_service.dart';
 
 /// Servicio de dominio: simula el disparo de una flecha.
 ///
@@ -14,10 +15,11 @@ import '../value_objects/position.dart';
 /// estado de *todo* el tablero — una flecha sola no puede saber si su camino
 /// está libre (invariante de colección, mismo criterio DDD que el ranking del
 /// backend).
-class ArrowFiringService {
+class ArrowFiringService implements FiringService {
   const ArrowFiringService();
 
-  FireResult fire(Board board, ArrowId arrowId) {
+  @override
+  FireResult fire(covariant Board board, ArrowId arrowId) {
     final arrow = board.arrowById(arrowId);
 
     // Celdas ocupadas por las demás flechas (posición → dueña).

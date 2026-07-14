@@ -1,3 +1,4 @@
+import 'package:arrow_maze_app/domain/entities/arrow.dart';
 import 'package:arrow_maze_app/domain/entities/game_session.dart';
 import 'package:arrow_maze_app/domain/services/arrow_firing_service.dart';
 import 'package:arrow_maze_app/domain/states/game_state.dart';
@@ -46,7 +47,7 @@ void main() {
       // Assert
       expect(session.movesUsed, 1);
       expect(
-        session.board.arrowById(const ArrowId('a1')).direction,
+        (session.board.arrowById(const ArrowId('a1')) as Arrow).direction,
         Direction.down, // right → down (horario)
       );
     });

@@ -1,5 +1,6 @@
 import 'package:arrow_maze_app/application/commands/rotate_arrow_command.dart';
 import 'package:arrow_maze_app/application/use_cases/rotate_arrow_use_case.dart';
+import 'package:arrow_maze_app/domain/entities/arrow.dart';
 import 'package:arrow_maze_app/domain/states/game_state.dart';
 import 'package:arrow_maze_app/domain/value_objects/arrow_id.dart';
 import 'package:arrow_maze_app/domain/value_objects/direction.dart';
@@ -23,7 +24,7 @@ void main() {
       expect(state, isA<PlayingState>());
       expect(session.movesUsed, 1);
       expect(
-        session.board.arrowById(const ArrowId('a1')).direction,
+        (session.board.arrowById(const ArrowId('a1')) as Arrow).direction,
         Direction.down,
       );
     });

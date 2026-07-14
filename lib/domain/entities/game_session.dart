@@ -1,10 +1,10 @@
-import '../services/arrow_firing_service.dart';
+import '../services/firing_service.dart';
 import '../states/game_state.dart';
 import '../value_objects/arrow_id.dart';
 import '../value_objects/firing.dart';
 import '../value_objects/score.dart';
-import 'board.dart';
 import 'level.dart';
+import 'playable_board.dart';
 
 /// Una partida de un [Level] y la **raíz del agregado** para el juego en curso.
 ///
@@ -15,11 +15,15 @@ import 'level.dart';
 /// se pierde al agotar el presupuesto con flechas aún en el tablero.
 ///
 /// La sesión posee *coordinación e invariantes*, no algoritmos: la física del
-/// disparo vive en [ArrowFiringService] (se recibe por parámetro, doble
-/// despacho DDD) y la puntuación en ScoringService.
+/// disparo vive en un [FiringService] (se recibe por parámetro, doble despacho
+/// DDD) y la puntuación en ScoringService.
+///
+/// El tablero es un [PlayableBoard], así que la misma sesión coordina tanto un
+/// tablero plano como la superficie de un cubo — la física concreta la aporta el
+/// [FiringService] que le pasa el caso de uso (OCP).
 class GameSession {
   final Level level;
-  final Board board;
+  final PlayableBoard board;
 
   GameState _state;
   int _movesUsed;
@@ -61,7 +65,7 @@ class GameSession {
 
   /// Dispara la flecha [id]: **gasta 1 movimiento siempre**, salga o choque.
   /// Si sale, la retira del tablero. La física la decide [firing].
-  FireResult fire(ArrowId id, ArrowFiringService firing) {
+  FireResult fire(ArrowId id, FiringService firing) {
     _requirePlayableTurn('disparar');
     _movesUsed++;
     final result = firing.fire(board, id);

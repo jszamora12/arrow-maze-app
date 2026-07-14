@@ -1,5 +1,6 @@
 import '../../domain/entities/game_session.dart';
 import '../../domain/services/arrow_firing_service.dart';
+import '../../domain/services/firing_service.dart';
 import '../../domain/value_objects/arrow_id.dart';
 import '../../domain/value_objects/firing.dart';
 import 'command.dart';
@@ -13,7 +14,7 @@ import 'command.dart';
 class FireArrowCommand implements Command {
   final GameSession session;
   final ArrowId arrowId;
-  final ArrowFiringService firing;
+  final FiringService firing;
 
   /// Desenlace del disparo, disponible después de [execute].
   FireResult? result;

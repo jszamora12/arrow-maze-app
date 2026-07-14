@@ -1,5 +1,6 @@
 import 'package:arrow_maze_app/application/use_cases/load_level_use_case.dart';
 import 'package:arrow_maze_app/domain/builders/board_from_json_director.dart';
+import 'package:arrow_maze_app/domain/entities/board.dart';
 import 'package:arrow_maze_app/domain/builders/json_board_builder.dart';
 import 'package:arrow_maze_app/domain/factories/cell_factory.dart';
 import 'package:arrow_maze_app/domain/states/game_state.dart';
@@ -35,9 +36,9 @@ void main() {
 
       // Assert: tablero construido con tiles, pared y flecha; sesión en Menú
       expect(session.level, level);
-      expect(session.board.cellCount, 3);
+      expect((session.board as Board).cellCount, 3);
       expect(session.board.remainingArrows, 1);
-      expect(session.board.wallPositions, hasLength(1));
+      expect((session.board as Board).wallPositions, hasLength(1));
       expect(session.state, isA<MenuState>());
     });
 

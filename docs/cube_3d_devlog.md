@@ -108,15 +108,38 @@ clave `should_accept_a_body_that_crosses_a_seam` que prueba que un cuerpo
 multi-cara valida como contiguo). Suite total: **221 tests en verde**, `analyze`
 limpio en archivos nuevos.
 
+## Fase 2 — Física de disparo + costura de integración ✅ (2026-07-14)
+
+**Regla de disparo (Opción 1, definida con el usuario):** la cabeza avanza en su
+dirección **dentro de su cara** hasta el borde; si el camino está libre despega
+al horizonte y se despeja; si topa pared u otra flecha en ese camino, choca
+(gasta el movimiento igual). Solo bloquea lo que está en la dirección de la
+cabeza dentro de su cara; el cuerpo la sigue por su rastro, y lo que haya más
+allá del borde (en otra cara) no cuenta.
+
+**Entregado:**
+- `domain/cube/cube_firing_service.dart` — `CubeFiringService` (Opción 1).
+- `domain/services/firing_service.dart` — interfaz `FiringService` (costura de
+  la física); `ArrowFiringService` y `CubeFiringService` la implementan (con
+  parámetro `covariant` para su tipo de tablero).
+- **Costura de integración** (único toque a código viejo, aditivo y sin cambiar
+  comportamiento): `Board implements PlayableBoard`; `GameSession` y
+  `FireArrowCommand` pasan a depender de `PlayableBoard`/`FiringService`; el
+  `GameViewModel` 2D castea a `Board` donde usa API concreta.
+
+**Verificación:** 6 tests nuevos de `CubeFiringService` (despeje, bloqueo por
+pared y por flecha, ignora obstáculos tras el borde y detrás de la cabeza). El
+widening obligó a castear en 5 tests 2D existentes; todos verdes. **Suite total:
+227 en verde**, `analyze` limpio en archivos nuevos/tocados.
+
+**Pendiente de F2:** el *dispatch* del Director por `layout.dimension` se hará
+junto al builder del cubo (Fase 4), que aún no existe.
+
 ## Pendiente
 
-- **Fase 2** — física de disparo (`CubeFiringService`, serpiente que cruza
-  costuras) + costura final: `Board implements PlayableBoard`, `GameSession`
-  widening, Director dispatch por `layout.dimension`. **Antes de codear hay que
-  cerrar la regla exacta de "despejar"** sobre superficie cerrada (ver duda
-  abierta abajo).
-- **Fase 2b/3** — render del cubo jugable (cada cara pinta su porción; cuerpos
-  partidos por costura; enrutado de tap) + botón de zoom.
-- **Fase 3** — animación de disparo serpiente + salida al horizonte + HUD.
-- **Fase 4** — nivel `cube_01.json` con flechas multi-cara + builder + solvencia.
+- **Fase 3** — render del cubo jugable (cada cara pinta su porción con el painter
+  2D; cuerpos partidos por costura; enrutado de tap) + animación de disparo
+  serpiente + salida al horizonte + botón de zoom + HUD.
+- **Fase 4** — nivel `cube_01.json` con flechas multi-cara + `json_cube_builder`
+  + Director dispatch por `dimension` + test de solvencia.
 - **Fase 5** — integración + tests + jugarlo en macOS.

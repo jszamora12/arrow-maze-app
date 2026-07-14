@@ -4,6 +4,7 @@ import '../value_objects/position.dart';
 import 'arrow.dart';
 import 'board_component.dart';
 import 'cell.dart';
+import 'playable_board.dart';
 
 /// El campo de juego y la **raíz del agregado** de todo lo que contiene.
 ///
@@ -15,7 +16,12 @@ import 'cell.dart';
 /// Como raíz del agregado, el tablero protege sus invariantes: cada flecha
 /// reposa íntegramente sobre tiles de suelo, ningún par de flechas se solapa,
 /// y no hay dos tiles en la misma posición.
-class Board {
+///
+/// Implementa [PlayableBoard] (la costura hacia [GameSession]) — ya cumplía todo
+/// su contrato, así que la conformidad es puramente aditiva y no cambia nada de
+/// su comportamiento; solo declara que un tablero plano es un tablero jugable
+/// como lo es la superficie de un cubo.
+class Board implements PlayableBoard {
   /// Identidad estable del tablero.
   final BoardId id;
 
@@ -94,11 +100,14 @@ class Board {
 
   List<Arrow> get arrows => List.unmodifiable(_arrows.values);
 
+  @override
   int get remainingArrows => _arrows.length;
 
   /// `true` cuando no queda ninguna flecha — condición de victoria.
+  @override
   bool get isCleared => _arrows.isEmpty;
 
+  @override
   Arrow arrowById(ArrowId id) {
     final arrow = _arrows[id];
     if (arrow == null) throw ArgumentError('no hay flecha con id $id');
@@ -114,6 +123,7 @@ class Board {
   }
 
   /// Quita una flecha despejada. Solo el ciclo de disparo debe llamarlo.
+  @override
   void removeArrow(ArrowId id) {
     if (_arrows.remove(id) == null) {
       throw ArgumentError('no hay flecha con id $id');
