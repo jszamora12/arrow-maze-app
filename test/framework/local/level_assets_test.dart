@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:arrow_maze_app/adapters/mappers/level_mapper.dart';
 import 'package:arrow_maze_app/domain/builders/board_from_json_director.dart';
 import 'package:arrow_maze_app/domain/builders/json_board_builder.dart';
+import 'package:arrow_maze_app/domain/entities/board.dart';
 import 'package:arrow_maze_app/domain/factories/cell_factory.dart';
 import 'package:arrow_maze_app/framework/local/asset_level_seeder.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,9 +35,10 @@ void main() {
 
       // Act: mapear a dominio y construir el tablero real
       final level = LevelMapper.toDomain(data);
+      // Los niveles empaquetados son 2D; `construct` devuelve un Board plano.
       final board = BoardFromJsonDirector(
         JsonBoardBuilder(const CellFactoryProvider()),
-      ).construct(data.layoutJson);
+      ).construct(data.layoutJson) as Board;
 
       // Assert: metadata coherente
       expect(level.number, inInclusiveRange(1, 20));

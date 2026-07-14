@@ -190,9 +190,35 @@ taps durante el vuelo.
 **Verificación:** 1 test del arranque de la animación. Suite total: **234 en
 verde**, `analyze` limpio. Falta confirmación visual del usuario en macOS.
 
+## Fase 4 — Nivel en JSON + builder + dispatch ✅ (2026-07-14)
+
+**Entregado:**
+- `domain/cube/json_cube_board_builder.dart` — Concrete Builder que arma una
+  `SurfaceBoard` desde JSON (gemelo del builder 2D; no lo toca).
+- `BoardFromJsonDirector` ahora **despacha por `dimension`**: layout con
+  `"dimension":"cube"` → `SurfaceBoard`; si no → `Board` plano. `construct`
+  devuelve `PlayableBoard`. **Cierra el pendiente de la Fase 2.** El 2D queda
+  intacto (constructor con `cubeBuilder` opcional).
+- `assets/levels/cube_01.json` — nivel de superficie con 6 flechas en 5 caras,
+  incluida una multi-cara (FRONT→RIGHT). No choca con el cargador 2D (que busca
+  `level_XX.json` por nombre).
+- `solveCubeClearingOrder` (solver_support) — solver por backtracking que reusa
+  `CubeFiringService`.
+
+**Verificación:** 4 tests nuevos (builder + dispatch: cubo→SurfaceBoard, parseo,
+2D→Board; solvencia de `cube_01`). Suite total: **238 en verde**, `analyze`
+limpio. El flujo 2D sigue igual.
+
 ## Pendiente
 
-- **Fase 4** — nivel `cube_01.json` con flechas multi-cara + `json_cube_builder`
-  + Director dispatch por `dimension` + test de solvencia.
-- **Fase 5** — integración con el flujo real (DI/facade/scoring, en vez del demo)
-  + tests + jugarlo en macOS.
+- **Fase 5 — Integración con el flujo real.** Hoy el cubo vive en una pantalla
+  de debug con un tablero construido en código. Para que sea un nivel de verdad:
+  cargar `cube_01.json` por el catálogo de niveles (metadata + async por
+  `rootBundle`); que la navegación/`GameScreen` detecte el `dimension` y muestre
+  el `CubeGameView` con un ViewModel que dispare con `CubeFiringService`; cerrar
+  victoria/derrota/scoring del cubo; sacar el cubo del botón de debug a la lista
+  de niveles real.
+- **Extras/pulido:** más niveles de cubo; oclusión de flechas en caras traseras;
+  (rotate-penitencia quedó fuera de alcance a propósito).
+- **Documentación:** reflejar el feature 3D en el README + diagrama de la costura
+  OCP (Lucid).

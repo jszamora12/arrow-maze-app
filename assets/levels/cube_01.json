@@ -1,0 +1,66 @@
+{
+  "id": "cube-01",
+  "dimension": "cube",
+  "n": 5,
+  "walls": [
+    { "face": "front", "row": 4, "col": 4 }
+  ],
+  "arrows": [
+    {
+      "id": "a1",
+      "color": 3,
+      "direction": "right",
+      "body": [
+        { "face": "front", "row": 2, "col": 2 },
+        { "face": "front", "row": 2, "col": 3 }
+      ]
+    },
+    {
+      "id": "a2",
+      "color": 0,
+      "direction": "up",
+      "body": [
+        { "face": "front", "row": 3, "col": 1 },
+        { "face": "front", "row": 2, "col": 1 }
+      ]
+    },
+    {
+      "id": "a3",
+      "color": 5,
+      "direction": "right",
+      "body": [
+        { "face": "front", "row": 1, "col": 3 },
+        { "face": "front", "row": 1, "col": 4 },
+        { "face": "right", "row": 1, "col": 0 },
+        { "face": "right", "row": 1, "col": 1 }
+      ]
+    },
+    {
+      "id": "a4",
+      "color": 2,
+      "direction": "right",
+      "body": [
+        { "face": "top", "row": 2, "col": 1 },
+        { "face": "top", "row": 2, "col": 2 }
+      ]
+    },
+    {
+      "id": "a5",
+      "color": 8,
+      "direction": "right",
+      "body": [
+        { "face": "left", "row": 3, "col": 2 },
+        { "face": "left", "row": 3, "col": 3 }
+      ]
+    },
+    {
+      "id": "a6",
+      "color": 6,
+      "direction": "down",
+      "body": [
+        { "face": "back", "row": 1, "col": 1 },
+        { "face": "back", "row": 2, "col": 1 }
+      ]
+    }
+  ]
+}
