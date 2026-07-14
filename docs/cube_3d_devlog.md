@@ -135,11 +135,37 @@ widening obligó a castear en 5 tests 2D existentes; todos verdes. **Suite total
 **Pendiente de F2:** el *dispatch* del Director por `layout.dimension` se hará
 junto al builder del cubo (Fase 4), que aún no existe.
 
+## Fase 3a — Cubo jugable: render + interacción ✅ (2026-07-14)
+
+**Meta:** ver y jugar el cubo con una `SurfaceBoard` real, rotable, con
+tap-para-disparar y zoom.
+
+**Entregado:**
+- `framework/ui/widgets/cube/cube_face_painter.dart` — pinta la porción de la
+  `SurfaceBoard` en una cara (dot-grid, paredes, tramos de flecha con glow neón,
+  punta); reutiliza `BoardTokens`. Los cuerpos multi-cara se dibujan partidos y
+  se tocan en la arista compartida, dando continuidad.
+- `framework/ui/widgets/cube/cube_game_view.dart` — compone las caras con el
+  painter, enruta el tap a `(cara, celda)` (hit-testing nativo a través de la
+  matriz 3D de cada cara) y rota con el arrastre.
+- `adapters/viewmodels/cube_game_view_model.dart` — `CubeGameViewModel`: envuelve
+  una `GameSession` real (con `SurfaceBoard`) y dispara con `CubeFiringService`,
+  ejercitando la costura de la Fase 2 de punta a punta; expone rotación, zoom y
+  el destello de bloqueo.
+- `framework/ui/screens/cube_game_screen.dart` — pantalla demo (nivel construido
+  en código, con una flecha multi-cara FRONT→RIGHT), HUD, botones de lupa y reset.
+- Ruta `AppRoutes.cubeGame` + botón debug "3D game (F3)" en el menú.
+
+**Verificación:** 6 tests nuevos (5 del ViewModel: despeje, bloqueo + destello,
+ignora celda vacía, clamp de zoom, rotación; 1 smoke del screen). Suite total:
+**233 en verde**, `analyze` limpio en archivos nuevos. Falta confirmación visual
+del usuario en macOS.
+
 ## Pendiente
 
-- **Fase 3** — render del cubo jugable (cada cara pinta su porción con el painter
-  2D; cuerpos partidos por costura; enrutado de tap) + animación de disparo
-  serpiente + salida al horizonte + botón de zoom + HUD.
+- **Fase 3b** — animación de disparo serpiente: la flecha se desliza por su
+  cuerpo y despega al horizonte cruzando costuras (pulido visual).
 - **Fase 4** — nivel `cube_01.json` con flechas multi-cara + `json_cube_builder`
   + Director dispatch por `dimension` + test de solvencia.
-- **Fase 5** — integración + tests + jugarlo en macOS.
+- **Fase 5** — integración con el flujo real (DI/facade/scoring, en vez del demo)
+  + tests + jugarlo en macOS.

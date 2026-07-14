@@ -44,12 +44,19 @@ class MenuScreen extends ConsumerWidget {
                   onPressed: () =>
                       Navigator.pushNamed(context, AppRoutes.settings),
                 ),
-                // Acceso temporal al spike 3D (Fase 0). Solo en debug.
+                // Accesos temporales al desarrollo del cubo 3D. Solo en debug.
                 if (kDebugMode) ...[
                   const SizedBox(height: AppSpacing.md),
                   SecondaryButton(
+                    icon: Icons.view_in_ar,
+                    label: '3D game (F3)',
+                    onPressed: () =>
+                        Navigator.pushNamed(context, AppRoutes.cubeGame),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  SecondaryButton(
                     icon: Icons.view_in_ar_outlined,
-                    label: '3D cube (F0)',
+                    label: '3D spike (F0)',
                     onPressed: () =>
                         Navigator.pushNamed(context, AppRoutes.cubeSpike),
                   ),
