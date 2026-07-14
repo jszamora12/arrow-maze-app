@@ -8,6 +8,7 @@ import '../../../../domain/cube/face_coord.dart';
 import '../../../../domain/cube/surface_board.dart';
 import '../../../../domain/value_objects/arrow_id.dart';
 import 'cube_face_painter.dart';
+import 'cube_flight_painter.dart';
 import 'cube_view.dart';
 
 /// El cubo **jugable**: renderiza cada cara de la [SurfaceBoard] con su painter,
@@ -17,6 +18,9 @@ import 'cube_view.dart';
 /// transforma las coordenadas del toque a través de la matriz 3D de la cara, así
 /// que `localPosition` ya llega en el espacio de esa cara. Un tap firme dispara;
 /// un arrastre rota (el árbitro de gestos los distingue solo).
+///
+/// La flecha en vuelo ([flyingArrow]) se dibuja en un overlay 3D encima de las
+/// caras ([CubeFlightPainter]) para que pueda salir del cubo hacia el horizonte.
 class CubeGameView extends StatelessWidget {
   final SurfaceBoard board;
   final double rotX;
@@ -50,8 +54,10 @@ class CubeGameView extends StatelessWidget {
         builder: (context, constraints) {
           final base =
               math.min(constraints.maxWidth, constraints.maxHeight) * 0.4;
+          final size = base * zoom;
+          final flying = flyingArrow;
           return CubeView(
-            size: base * zoom,
+            size: size,
             rotX: rotX,
             rotY: rotY,
             includeBottom: true, // las 6 caras son jugables
@@ -59,10 +65,23 @@ class CubeGameView extends StatelessWidget {
               face: face,
               board: board,
               blockedArrowId: blockedArrowId,
-              flyingArrow: flyingArrow,
-              flightProgress: flightProgress,
               onTapCell: onTapCell,
             ),
+            foreground: flying == null
+                ? null
+                : IgnorePointer(
+                    child: CustomPaint(
+                      size: Size(size * 2, size * 2),
+                      painter: CubeFlightPainter(
+                        size: size,
+                        rotX: rotX,
+                        rotY: rotY,
+                        n: board.n,
+                        arrow: flying,
+                        progress: flightProgress,
+                      ),
+                    ),
+                  ),
           );
         },
       ),
@@ -74,16 +93,12 @@ class _CubeGameFace extends StatelessWidget {
   final CubeFace face;
   final SurfaceBoard board;
   final ArrowId? blockedArrowId;
-  final CubeArrow? flyingArrow;
-  final double flightProgress;
   final void Function(FaceCoord cell) onTapCell;
 
   const _CubeGameFace({
     required this.face,
     required this.board,
     required this.blockedArrowId,
-    required this.flyingArrow,
-    required this.flightProgress,
     required this.onTapCell,
   });
 
@@ -104,18 +119,12 @@ class _CubeGameFace extends StatelessWidget {
                 .clamp(0, n - 1);
             onTapCell(FaceCoord(face, row, col));
           },
-          // Recorta el dibujo a la cara: la flecha en vuelo desaparece al llegar
-          // a la arista, leyéndose como que despega hacia el horizonte.
-          child: ClipRect(
-            child: CustomPaint(
-              size: size,
-              painter: CubeFacePainter(
-                face: face,
-                board: board,
-                blockedArrowId: blockedArrowId,
-                flyingArrow: flyingArrow,
-                flightProgress: flightProgress,
-              ),
+          child: CustomPaint(
+            size: size,
+            painter: CubeFacePainter(
+              face: face,
+              board: board,
+              blockedArrowId: blockedArrowId,
             ),
           ),
         );

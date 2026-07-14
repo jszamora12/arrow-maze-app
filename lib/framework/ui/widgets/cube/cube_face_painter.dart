@@ -16,22 +16,19 @@ import '../../theme/app_tokens.dart';
 /// costura se dibuja partido entre las caras que toca, pero cada mitad se
 /// extiende hasta la arista compartida para que se vea continuo al doblar.
 ///
-/// [flyingArrow] es la flecha que acaba de despejarse: se anima despegando en la
-/// dirección de su cabeza y desvaneciéndose ([flightProgress] 0→1). Ya no está
-/// en el tablero, así que se dibuja aparte, encima.
+/// La flecha que se está despejando NO la pinta este painter: vuela como una
+/// serpiente proyectada en 3D por encima del cubo (ver `CubeFlightPainter`), así
+/// que puede salir de la cara hacia el horizonte y su cuerpo serpentea cruzando
+/// costuras sin que el recorte por cara lo trunque.
 class CubeFacePainter extends CustomPainter {
   final CubeFace face;
   final SurfaceBoard board;
   final ArrowId? blockedArrowId;
-  final CubeArrow? flyingArrow;
-  final double flightProgress;
 
   const CubeFacePainter({
     required this.face,
     required this.board,
     this.blockedArrowId,
-    this.flyingArrow,
-    this.flightProgress = 0,
   });
 
   @override
@@ -40,16 +37,6 @@ class CubeFacePainter extends CustomPainter {
     _paintFace(canvas, size, cell);
     for (final arrow in board.arrows) {
       _paintArrow(canvas, cell, arrow);
-    }
-    final flying = flyingArrow;
-    if (flying != null) {
-      // Despega en la dirección de la cabeza (sobre su cara) y se desvanece; la
-      // arista de la cara lo recorta, así que "sale hacia el horizonte".
-      final opacity = (1 - flightProgress).clamp(0.0, 1.0);
-      final slide = flying.head.face == face
-          ? _delta(flying.direction) * (flightProgress * cell * board.n)
-          : Offset.zero;
-      _paintArrow(canvas, cell, flying, opacity: opacity, slide: slide);
     }
   }
 

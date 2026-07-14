@@ -170,15 +170,24 @@ la arista compartida (ya no se ven cortados); se corrigió un bug de repintado (
 board se muta en el sitio, así que la identidad no bastaba en `shouldRepaint`); y
 se bajó el tinte de la rejilla.
 
-## Fase 3b — Animación de despegue ✅ (2026-07-14)
+## Fase 3b — Animación de despegue (serpiente 3D) ✅ (2026-07-14)
 
-**Entregado:** al despejar una flecha, se anima su despegue en la dirección de la
-cabeza sobre su cara, desvaneciéndose; el `ClipRect` de la cara la recorta en la
-arista, dando el efecto de "salir hacia el horizonte". `CubeFacePainter` acepta
-`flyingArrow`/`flightProgress` (desplazamiento + opacidad); `CubeGameViewModel`
-captura la flecha, la anima (~320 ms) y bloquea taps durante el vuelo.
+**v1 (descartada):** deslizaba solo la porción de la cabeza sobre su cara y
+desvanecía el resto. Feedback del usuario: (1) debía **salir del cubo hacia el
+horizonte** en vez de desvanecerse en el sitio, y (2) el **cuerpo debía seguir a
+la cabeza cruzando las caras** (serpentear), no desvanecerse aparte.
 
-**Verificación:** 1 test nuevo (arranque de la animación). Suite total: **234 en
+**v2 (entregada) — overlay 3D:** la flecha en vuelo se dibuja como una serpiente
+proyectada en 3D **por encima del cubo** (`CubeFlightPainter`), no recortada por
+cara, así que puede salirse del cubo y su cuerpo cruza costuras con continuidad.
+El "riel" es el cuerpo + una extensión recta desde la cabeza que se prolonga
+fuera de la cara; la ventana visible se desliza por el riel (oruga, como el
+disparo 2D). Proyecta cada celda con la MISMA matriz que `CubeView`
+(`MatrixUtils.transformPoint` replicado a mano) para encajar con las caras.
+`CubeView` ganó un slot `foreground`; `CubeGameViewModel` anima ~320 ms y bloquea
+taps durante el vuelo.
+
+**Verificación:** 1 test del arranque de la animación. Suite total: **234 en
 verde**, `analyze` limpio. Falta confirmación visual del usuario en macOS.
 
 ## Pendiente

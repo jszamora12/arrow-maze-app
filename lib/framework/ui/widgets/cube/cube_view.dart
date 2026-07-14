@@ -28,14 +28,20 @@ class CubeView extends StatelessWidget {
   /// Construye el contenido de cada cara visible.
   final Widget Function(CubeFace face) faceBuilder;
 
+  /// Capa opcional dibujada ENCIMA de las caras, llenando la caja del cubo
+  /// (`size × 2`). Sirve para elementos que cruzan caras o salen del cubo, como
+  /// la flecha en vuelo, que no deben recortarse por cara.
+  final Widget? foreground;
+
   const CubeView({
     super.key,
     required this.size,
     required this.rotX,
     required this.rotY,
     required this.faceBuilder,
-    this.perspective = -0.0018,
+    this.perspective = CubeGeometry.defaultPerspective,
     this.includeBottom = false,
+    this.foreground,
   });
 
   @override
@@ -63,6 +69,8 @@ class CubeView extends StatelessWidget {
                   child: faceBuilder(face),
                 ),
               ),
+            if (foreground != null)
+              SizedBox(width: size * 2, height: size * 2, child: foreground),
           ],
         ),
       ),

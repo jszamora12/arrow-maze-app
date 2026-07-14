@@ -19,6 +19,10 @@ export '../../../../domain/cube/cube_face.dart';
 /// `faceBuilder` del [CubeView] cambiará las caras de demostración por el
 /// tablero real de cada cara, pero esta geometría queda intacta.
 abstract final class CubeGeometry {
+  /// Perspectiva por defecto (entrada [3,2] de la matriz). Compartida por el
+  /// render de las caras y el overlay de la flecha en vuelo para que coincidan.
+  static const double defaultPerspective = -0.0018;
+
   /// Normal saliente de cada cara en el marco local del cubo (sin rotar).
   static (double, double, double) localNormal(CubeFace f) => switch (f) {
         CubeFace.front => (0, 0, 1),
