@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../domain/value_objects/level_id.dart';
 import '../ui/theme/app_tokens.dart';
 import '../../domain/value_objects/score.dart';
+import '../ui/screens/cube_spike_screen.dart';
 import '../ui/screens/game_over_screen.dart';
 import '../ui/screens/game_screen.dart';
 import '../ui/screens/leaderboard_screen.dart';
@@ -39,6 +40,7 @@ class AppRoutes {
   static const defeat = '/defeat';
   static const settings = '/settings';
   static const leaderboard = '/leaderboard';
+  static const cubeSpike = '/cube-spike';
 
   static Route<dynamic>? onGenerateRoute(RouteSettings route) {
     switch (route.name) {
@@ -60,6 +62,8 @@ class AppRoutes {
       case leaderboard:
         final levelId = route.arguments as LevelId;
         return _fadeThrough(route, LeaderboardScreen(levelId: levelId));
+      case cubeSpike:
+        return _fadeThrough(route, const CubeSpikeScreen());
     }
     return null;
   }

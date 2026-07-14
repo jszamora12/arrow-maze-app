@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -43,6 +44,16 @@ class MenuScreen extends ConsumerWidget {
                   onPressed: () =>
                       Navigator.pushNamed(context, AppRoutes.settings),
                 ),
+                // Acceso temporal al spike 3D (Fase 0). Solo en debug.
+                if (kDebugMode) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  SecondaryButton(
+                    icon: Icons.view_in_ar_outlined,
+                    label: '3D cube (F0)',
+                    onPressed: () =>
+                        Navigator.pushNamed(context, AppRoutes.cubeSpike),
+                  ),
+                ],
               ],
             ),
           ),
