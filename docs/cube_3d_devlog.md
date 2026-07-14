@@ -161,10 +161,28 @@ ignora celda vacía, clamp de zoom, rotación; 1 smoke del screen). Suite total:
 **233 en verde**, `analyze` limpio en archivos nuevos. Falta confirmación visual
 del usuario en macOS.
 
+## Fase 3a — ajustes por feedback visual ✅ (2026-07-14)
+
+Tras probarlo en macOS (confirmado por el usuario): las caras se dibujan como
+paneles sólidos (tinte + rejilla + borde neón por cara) para que el cubo se lea
+como cubo en vez de flechas flotando; los cuerpos multi-cara se extienden hasta
+la arista compartida (ya no se ven cortados); se corrigió un bug de repintado (el
+board se muta en el sitio, así que la identidad no bastaba en `shouldRepaint`); y
+se bajó el tinte de la rejilla.
+
+## Fase 3b — Animación de despegue ✅ (2026-07-14)
+
+**Entregado:** al despejar una flecha, se anima su despegue en la dirección de la
+cabeza sobre su cara, desvaneciéndose; el `ClipRect` de la cara la recorta en la
+arista, dando el efecto de "salir hacia el horizonte". `CubeFacePainter` acepta
+`flyingArrow`/`flightProgress` (desplazamiento + opacidad); `CubeGameViewModel`
+captura la flecha, la anima (~320 ms) y bloquea taps durante el vuelo.
+
+**Verificación:** 1 test nuevo (arranque de la animación). Suite total: **234 en
+verde**, `analyze` limpio. Falta confirmación visual del usuario en macOS.
+
 ## Pendiente
 
-- **Fase 3b** — animación de disparo serpiente: la flecha se desliza por su
-  cuerpo y despega al horizonte cruzando costuras (pulido visual).
 - **Fase 4** — nivel `cube_01.json` con flechas multi-cara + `json_cube_builder`
   + Director dispatch por `dimension` + test de solvencia.
 - **Fase 5** — integración con el flujo real (DI/facade/scoring, en vez del demo)

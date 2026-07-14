@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:flutter/animation.dart' show Curves;
 import 'package:flutter/foundation.dart';
 
+import '../../domain/cube/cube_arrow.dart';
 import '../../domain/cube/cube_firing_service.dart';
 import '../../domain/cube/face_coord.dart';
 import '../../domain/cube/surface_board.dart';
@@ -24,6 +26,9 @@ class CubeGameViewModel extends ChangeNotifier {
   /// Cuánto dura el destello de "flecha bloqueada".
   final Duration blockedFlashDuration;
 
+  /// Cuánto dura la animación de despegue de una flecha despejada.
+  final Duration flightDuration;
+
   final double _initialRotX;
   final double _initialRotY;
 
@@ -31,6 +36,8 @@ class CubeGameViewModel extends ChangeNotifier {
   double _rotY;
   double _zoom = 1.0;
   ArrowId? _blockedArrowId;
+  CubeArrow? _flyingArrow;
+  double _flightProgress = 0;
   Timer? _flashTimer;
   bool _disposed = false;
 
@@ -40,6 +47,7 @@ class CubeGameViewModel extends ChangeNotifier {
     double initialRotX = -0.5,
     double initialRotY = 0.6,
     this.blockedFlashDuration = const Duration(milliseconds: 350),
+    this.flightDuration = const Duration(milliseconds: 320),
   })  : _rotX = initialRotX,
         _rotY = initialRotY,
         _initialRotX = initialRotX,
@@ -60,17 +68,42 @@ class CubeGameViewModel extends ChangeNotifier {
   double get zoom => _zoom;
   ArrowId? get blockedArrowId => _blockedArrowId;
 
+  /// La flecha que se está despejando (en vuelo), o `null`.
+  CubeArrow? get flyingArrow => _flyingArrow;
+
+  /// Progreso 0→1 del despegue de [flyingArrow].
+  double get flightProgress => _flightProgress;
+
+  bool get _isBusy => _flyingArrow != null;
+
   /// Dispara la flecha que ocupa [cell] (tap del jugador). Ignora celdas vacías;
   /// gasta un movimiento salga o choque (invariante de la sesión).
-  void fireAt(FaceCoord cell) {
-    if (isCleared || isOutOfMoves) return;
+  Future<void> fireAt(FaceCoord cell) async {
+    if (_isBusy || isCleared || isOutOfMoves) return;
     final arrow = board.arrowAt(cell);
     if (arrow == null) return;
 
     final result = _session.fire(arrow.id, _firing);
-    if (!result.isCleared) {
+    if (result.isCleared) {
+      // La flecha ya se retiró del tablero; se anima su despegue por separado.
+      await _animateFlight(arrow);
+    } else {
       _flashBlocked(arrow.id);
     }
+    _notify();
+  }
+
+  Future<void> _animateFlight(CubeArrow arrow) async {
+    _flyingArrow = arrow;
+    const frames = 16;
+    for (var frame = 1; frame <= frames; frame++) {
+      if (_disposed) return;
+      _flightProgress = Curves.easeIn.transform(frame / frames);
+      _notify();
+      await Future<void>.delayed(flightDuration ~/ frames);
+    }
+    _flyingArrow = null;
+    _flightProgress = 0;
     _notify();
   }
 

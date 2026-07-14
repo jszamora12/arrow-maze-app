@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../../domain/cube/cube_arrow.dart';
 import '../../../../domain/cube/cube_face.dart';
 import '../../../../domain/cube/face_coord.dart';
 import '../../../../domain/cube/surface_board.dart';
@@ -22,6 +23,8 @@ class CubeGameView extends StatelessWidget {
   final double rotY;
   final double zoom;
   final ArrowId? blockedArrowId;
+  final CubeArrow? flyingArrow;
+  final double flightProgress;
   final void Function(FaceCoord cell) onTapCell;
   final void Function(Offset delta) onPanRotate;
 
@@ -34,6 +37,8 @@ class CubeGameView extends StatelessWidget {
     required this.onPanRotate,
     this.zoom = 1.0,
     this.blockedArrowId,
+    this.flyingArrow,
+    this.flightProgress = 0,
   });
 
   @override
@@ -54,6 +59,8 @@ class CubeGameView extends StatelessWidget {
               face: face,
               board: board,
               blockedArrowId: blockedArrowId,
+              flyingArrow: flyingArrow,
+              flightProgress: flightProgress,
               onTapCell: onTapCell,
             ),
           );
@@ -67,12 +74,16 @@ class _CubeGameFace extends StatelessWidget {
   final CubeFace face;
   final SurfaceBoard board;
   final ArrowId? blockedArrowId;
+  final CubeArrow? flyingArrow;
+  final double flightProgress;
   final void Function(FaceCoord cell) onTapCell;
 
   const _CubeGameFace({
     required this.face,
     required this.board,
     required this.blockedArrowId,
+    required this.flyingArrow,
+    required this.flightProgress,
     required this.onTapCell,
   });
 
@@ -93,12 +104,18 @@ class _CubeGameFace extends StatelessWidget {
                 .clamp(0, n - 1);
             onTapCell(FaceCoord(face, row, col));
           },
-          child: CustomPaint(
-            size: size,
-            painter: CubeFacePainter(
-              face: face,
-              board: board,
-              blockedArrowId: blockedArrowId,
+          // Recorta el dibujo a la cara: la flecha en vuelo desaparece al llegar
+          // a la arista, leyéndose como que despega hacia el horizonte.
+          child: ClipRect(
+            child: CustomPaint(
+              size: size,
+              painter: CubeFacePainter(
+                face: face,
+                board: board,
+                blockedArrowId: blockedArrowId,
+                flyingArrow: flyingArrow,
+                flightProgress: flightProgress,
+              ),
             ),
           ),
         );

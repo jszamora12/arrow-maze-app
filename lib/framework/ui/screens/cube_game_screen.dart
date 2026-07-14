@@ -71,6 +71,8 @@ class _CubeGameScreenState extends State<CubeGameScreen> {
                   rotY: _vm.rotY,
                   zoom: _vm.zoom,
                   blockedArrowId: _vm.blockedArrowId,
+                  flyingArrow: _vm.flyingArrow,
+                  flightProgress: _vm.flightProgress,
                   onTapCell: _vm.fireAt,
                   onPanRotate: (delta) => _vm.rotateBy(delta.dx, delta.dy),
                 ),

@@ -8,81 +8,130 @@ import '../../../../domain/value_objects/arrow_id.dart';
 import '../../../../domain/value_objects/direction.dart';
 import '../../theme/app_tokens.dart';
 
-/// Pinta la porción de una [SurfaceBoard] que vive en UNA cara del cubo: el
-/// dot-grid de sus celdas, las paredes, y los tramos de las flechas que caen en
-/// esta cara (con su glow neón), más la punta si la cabeza está aquí.
+/// Pinta la porción de una [SurfaceBoard] que vive en UNA cara del cubo.
 ///
-/// Reutiliza el mismo lenguaje visual del tablero 2D ([BoardTokens]). Como cada
-/// cara se dibuja en su propio widget de tamaño `size × size`, un cuerpo que
-/// cruza una costura aparece partido entre dos caras que se tocan en la arista,
-/// dando continuidad visual sin lógica extra.
+/// La cara se dibuja como un panel sólido (tinte + rejilla + borde neón por cara,
+/// como en el spike de la Fase 0) para que la forma del cubo se lea con claridad,
+/// y encima van las flechas del juego con su glow. Un cuerpo que cruza una
+/// costura se dibuja partido entre las caras que toca, pero cada mitad se
+/// extiende hasta la arista compartida para que se vea continuo al doblar.
+///
+/// [flyingArrow] es la flecha que acaba de despejarse: se anima despegando en la
+/// dirección de su cabeza y desvaneciéndose ([flightProgress] 0→1). Ya no está
+/// en el tablero, así que se dibuja aparte, encima.
 class CubeFacePainter extends CustomPainter {
   final CubeFace face;
   final SurfaceBoard board;
   final ArrowId? blockedArrowId;
+  final CubeArrow? flyingArrow;
+  final double flightProgress;
 
   const CubeFacePainter({
     required this.face,
     required this.board,
     this.blockedArrowId,
+    this.flyingArrow,
+    this.flightProgress = 0,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     final cell = size.width / board.n;
-    _paintGrid(canvas, cell);
+    _paintFace(canvas, size, cell);
     for (final arrow in board.arrows) {
       _paintArrow(canvas, cell, arrow);
     }
+    final flying = flyingArrow;
+    if (flying != null) {
+      // Despega en la dirección de la cabeza (sobre su cara) y se desvanece; la
+      // arista de la cara lo recorta, así que "sale hacia el horizonte".
+      final opacity = (1 - flightProgress).clamp(0.0, 1.0);
+      final slide = flying.head.face == face
+          ? _delta(flying.direction) * (flightProgress * cell * board.n)
+          : Offset.zero;
+      _paintArrow(canvas, cell, flying, opacity: opacity, slide: slide);
+    }
   }
 
-  Offset _center(int row, int col, double cell) =>
-      Offset((col + 0.5) * cell, (row + 0.5) * cell);
+  Offset _center(FaceCoord c, double cell) =>
+      Offset((c.col + 0.5) * cell, (c.row + 0.5) * cell);
 
-  void _paintGrid(Canvas canvas, double cell) {
-    final dot = Paint()..color = AppColors.dotGrid;
+  // --- Estructura de la cara (forma del cubo) ---
+
+  void _paintFace(Canvas canvas, Size size, double cell) {
+    final accent = _faceColor(face);
+    final rect = Offset.zero & size;
+
+    // Tinte de la cara: la distingue del fondo negro → el cubo se lee sólido.
+    canvas.drawRect(rect, Paint()..color = accent.withValues(alpha: 0.12));
+
+    // Rejilla.
+    final grid = Paint()
+      ..color = accent.withValues(alpha: 0.16)
+      ..strokeWidth = 1;
+    for (var i = 1; i < board.n; i++) {
+      final x = i * cell;
+      final y = i * cell;
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), grid);
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
+    }
+
+    // Paredes.
     final wallFill = Paint()..color = AppColors.wall;
     final wallBorder = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
       ..color = AppColors.wallBorder;
-
     for (var row = 0; row < board.n; row++) {
       for (var col = 0; col < board.n; col++) {
-        final center = _center(row, col, cell);
-        if (board.isWallAt(FaceCoord(face, row, col))) {
-          final rect = Rect.fromCenter(
-            center: center,
-            width: cell - BoardTokens.wallInset * 2,
-            height: cell - BoardTokens.wallInset * 2,
-          );
-          final rrect = RRect.fromRectAndRadius(
-            rect,
-            Radius.circular(cell * BoardTokens.wallRadiusFactor),
-          );
-          canvas.drawRRect(rrect, wallFill);
-          canvas.drawRRect(rrect, wallBorder);
-        } else {
-          canvas.drawCircle(
-              center, cell * BoardTokens.dotRadiusFactor, dot);
-        }
+        if (!board.isWallAt(FaceCoord(face, row, col))) continue;
+        final wallRect = Rect.fromCenter(
+          center: _center(FaceCoord(face, row, col), cell),
+          width: cell - BoardTokens.wallInset * 2,
+          height: cell - BoardTokens.wallInset * 2,
+        );
+        final rrect = RRect.fromRectAndRadius(
+          wallRect,
+          Radius.circular(cell * BoardTokens.wallRadiusFactor),
+        );
+        canvas.drawRRect(rrect, wallFill);
+        canvas.drawRRect(rrect, wallBorder);
       }
     }
+
+    // Borde/arista neón de la cara.
+    final border = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5
+      ..color = accent.withValues(alpha: 0.85);
+    canvas.drawRect(
+      Rect.fromLTWH(1.25, 1.25, size.width - 2.5, size.height - 2.5),
+      border,
+    );
   }
 
-  void _paintArrow(Canvas canvas, double cell, CubeArrow arrow) {
+  // --- Flechas ---
+
+  void _paintArrow(
+    Canvas canvas,
+    double cell,
+    CubeArrow arrow, {
+    double opacity = 1,
+    Offset slide = Offset.zero,
+  }) {
     final isBlocked = arrow.id == blockedArrowId;
-    final color =
-        isBlocked ? Colors.white : AppColors.arrowColor(arrow.colorIndex);
+    final base = isBlocked ? Colors.white : AppColors.arrowColor(arrow.colorIndex);
     final stroke = cell * BoardTokens.arrowStrokeFactor;
     final body = arrow.body;
+
+    Offset ctr(FaceCoord c) => _center(c, cell) + slide;
 
     final glow = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
       ..strokeWidth = stroke * BoardTokens.glowWidthFactor
-      ..color = color.withValues(alpha: BoardTokens.glowAlpha)
+      ..color = base.withValues(alpha: BoardTokens.glowAlpha * opacity)
       ..maskFilter =
           const MaskFilter.blur(BlurStyle.normal, BoardTokens.glowBlurSigma);
     final line = Paint()
@@ -90,35 +139,49 @@ class CubeFacePainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
       ..strokeWidth = stroke
-      ..color = color;
-    final dotPaint = Paint()..color = color;
+      ..color = base.withValues(alpha: opacity);
 
-    // Un punto por cada celda del cuerpo que cae en esta cara (hace visibles las
-    // celdas aisladas, p. ej. cuando el cuerpo acaba de cruzar una costura).
-    for (final cellCoord in body) {
-      if (cellCoord.face != face) continue;
-      canvas.drawCircle(
-          _center(cellCoord.row, cellCoord.col, cell), stroke * 0.5, dotPaint);
-    }
-
-    // Un trazo entre celdas consecutivas del cuerpo que estén AMBAS en la cara.
-    for (var i = 0; i < body.length - 1; i++) {
-      final a = body[i];
-      final b = body[i + 1];
-      if (a.face != face || b.face != face) continue;
-      final from = _center(a.row, a.col, cell);
-      final to = _center(b.row, b.col, cell);
+    void segment(Offset from, Offset to) {
       canvas.drawLine(from, to, glow);
       canvas.drawLine(from, to, line);
     }
 
+    for (var i = 0; i < body.length - 1; i++) {
+      final a = body[i];
+      final b = body[i + 1];
+      final aOn = a.face == face;
+      final bOn = b.face == face;
+
+      if (aOn && bOn) {
+        segment(ctr(a), ctr(b));
+      } else if (aOn) {
+        // Sale de esta cara hacia [b]: extiende hasta la arista compartida.
+        final dir = _directionTo(a, b);
+        if (dir != null) segment(ctr(a), ctr(a) + _delta(dir) * (cell / 2));
+      } else if (bOn) {
+        // Entra a esta cara en [b] desde [a]: arranca en la arista compartida.
+        final dir = _directionTo(b, a);
+        if (dir != null) segment(ctr(b) + _delta(dir) * (cell / 2), ctr(b));
+      }
+    }
+
     if (arrow.head.face == face) {
-      _paintHead(canvas, cell, arrow, color);
+      _paintHead(canvas, cell, arrow, base.withValues(alpha: opacity), slide);
     }
   }
 
-  void _paintHead(Canvas canvas, double cell, CubeArrow arrow, Color color) {
-    final center = _center(arrow.head.row, arrow.head.col, cell);
+  /// Dirección local sobre la cara de [from] que lleva a la celda vecina [to]
+  /// (cruzando la costura si hace falta), o `null` si no son vecinas.
+  Direction? _directionTo(FaceCoord from, FaceCoord to) {
+    for (final dir in Direction.values) {
+      if (board.surface.step(from, dir).coord == to) return dir;
+    }
+    return null;
+  }
+
+  void _paintHead(
+      Canvas canvas, double cell, CubeArrow arrow, Color color, Offset slide) {
+    final center = _center(arrow.head, cell) + slide;
     final dir = _delta(arrow.direction);
     final normal = Offset(-dir.dy, dir.dx);
 
@@ -144,9 +207,19 @@ class CubeFacePainter extends CustomPainter {
         Direction.right => const Offset(1, 0),
       };
 
+  /// Color de acento de cada cara (mismo criterio que el spike de la Fase 0).
+  Color _faceColor(CubeFace face) => switch (face) {
+        CubeFace.front => AppColors.arrowPalette[3], // cian
+        CubeFace.back => AppColors.arrowPalette[2], // rosa
+        CubeFace.right => AppColors.arrowPalette[5], // naranja
+        CubeFace.left => AppColors.arrowPalette[0], // verde
+        CubeFace.top => AppColors.arrowPalette[4], // púrpura
+        CubeFace.bottom => AppColors.arrowPalette[6], // rojo
+      };
+
+  // El tablero se muta en el sitio (al despejar una flecha), así que la
+  // identidad no basta para detectar cambios: se repinta en cada rebuild (el
+  // cubo es pequeño y solo se reconstruye ante una acción o un fotograma).
   @override
-  bool shouldRepaint(CubeFacePainter old) =>
-      old.board != board ||
-      old.blockedArrowId != blockedArrowId ||
-      old.face != face;
+  bool shouldRepaint(CubeFacePainter old) => true;
 }

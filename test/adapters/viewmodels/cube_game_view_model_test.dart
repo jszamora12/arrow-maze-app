@@ -52,6 +52,17 @@ void main() {
     expect(vm.isCleared, isTrue);
   });
 
+  test('should_start_flight_animation_when_arrow_cleared', () {
+    final a1 = arrow('a1', const [FaceCoord(CubeFace.front, 2, 3)], Direction.right);
+    final vm = CubeGameViewModel(sessionWith([a1]));
+    addTearDown(vm.dispose);
+
+    // La flecha se retira del tablero y arranca su animación de despegue.
+    vm.fireAt(const FaceCoord(CubeFace.front, 2, 3));
+    expect(vm.remainingArrows, 0);
+    expect(vm.flyingArrow?.id, const ArrowId('a1'));
+  });
+
   test('should_flash_and_keep_arrow_when_blocked', () {
     final a = arrow('a', const [FaceCoord(CubeFace.front, 2, 1)], Direction.right);
     final vm = CubeGameViewModel(
