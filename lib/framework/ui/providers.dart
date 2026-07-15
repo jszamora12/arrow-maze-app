@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
 import '../../adapters/viewmodels/cube_game_view_model.dart';
+import '../../adapters/viewmodels/cube_level_select_view_model.dart';
 import '../../adapters/viewmodels/game_view_model.dart';
 import '../../adapters/viewmodels/leaderboard_view_model.dart';
 import '../../adapters/viewmodels/level_select_view_model.dart';
@@ -47,6 +48,11 @@ final gameViewModelProvider =
     playHaptic: HapticsManager.instance.play,
   );
 });
+
+final cubeLevelSelectViewModelProvider =
+    ChangeNotifierProvider.autoDispose<CubeLevelSelectViewModel>(
+  (ref) => CubeLevelSelectViewModel(getIt(), getIt(), getIt()),
+);
 
 final cubeGameViewModelProvider =
     ChangeNotifierProvider.autoDispose<CubeGameViewModel>((ref) {

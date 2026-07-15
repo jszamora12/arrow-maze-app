@@ -62,7 +62,9 @@ class LevelSelectViewModel extends ChangeNotifier {
       final completed = await _players.completedLevels();
 
       _nodes = [
-        for (final entry in unlockables)
+        // Los niveles 3D (cubo) son un modo aparte, no van en el mapa de
+        // progresión plano.
+        for (final entry in unlockables.where((e) => !e.level.is3d))
           JourneyNode(
             level: entry.level,
             unlocked: entry.unlocked,

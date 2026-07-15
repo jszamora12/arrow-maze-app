@@ -1,8 +1,6 @@
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../domain/value_objects/level_id.dart';
 import '../../routes/app_routes.dart';
 import '../providers.dart';
 import '../theme/app_tokens.dart';
@@ -57,6 +55,13 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 SecondaryButton(
+                  icon: Icons.view_in_ar,
+                  label: strings.cubeMode,
+                  onPressed: () =>
+                      Navigator.pushNamed(context, AppRoutes.cubeLevels),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                SecondaryButton(
                   icon: Icons.settings_outlined,
                   label: strings.settings,
                   onPressed: () =>
@@ -69,19 +74,6 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                   onPressed: () =>
                       Navigator.pushNamed(context, AppRoutes.tutorial),
                 ),
-                // Accesos temporales al desarrollo del cubo 3D. Solo en debug.
-                if (kDebugMode) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  SecondaryButton(
-                    icon: Icons.view_in_ar,
-                    label: '3D level (debug)',
-                    onPressed: () => Navigator.pushNamed(
-                      context,
-                      AppRoutes.cubeGame,
-                      arguments: const GameArgs(LevelId('cube-01')),
-                    ),
-                  ),
-                ],
               ],
             ),
           ),

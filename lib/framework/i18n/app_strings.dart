@@ -60,6 +60,7 @@ class AppStrings {
   final String tutorialNext;
   final String tutorialPlay;
   final String howToPlay;
+  final String cubeMode;
   final String tutorialMechanic1Title;
   final String tutorialMechanic1Body;
   final String tutorialMechanic2Title;
@@ -124,6 +125,7 @@ class AppStrings {
     required this.tutorialNext,
     required this.tutorialPlay,
     required this.howToPlay,
+    required this.cubeMode,
     required this.tutorialMechanic1Title,
     required this.tutorialMechanic1Body,
     required this.tutorialMechanic2Title,
@@ -193,6 +195,7 @@ class AppStrings {
     tutorialNext: 'Siguiente',
     tutorialPlay: '¡A jugar!',
     howToPlay: 'Cómo jugar',
+    cubeMode: 'Cubo 3D',
     tutorialMechanic1Title: 'Dispara',
     tutorialMechanic1Body: 'Toca una flecha para lanzarla en la dirección que apunta.',
     tutorialMechanic2Title: 'Colisiones',
@@ -262,6 +265,7 @@ class AppStrings {
     tutorialNext: 'Next',
     tutorialPlay: 'Play!',
     howToPlay: 'How to play',
+    cubeMode: '3D Cube',
     tutorialMechanic1Title: 'Fire',
     tutorialMechanic1Body: 'Tap an arrow to launch it in the direction it points.',
     tutorialMechanic2Title: 'Collisions',

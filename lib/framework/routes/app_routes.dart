@@ -5,6 +5,7 @@ import '../../domain/value_objects/level_id.dart';
 import '../ui/theme/app_tokens.dart';
 import '../../domain/value_objects/score.dart';
 import '../ui/screens/cube_game_screen.dart';
+import '../ui/screens/cube_level_select_screen.dart';
 import '../ui/screens/cube_spike_screen.dart';
 import '../ui/screens/game_over_screen.dart';
 import '../ui/screens/game_screen.dart';
@@ -43,6 +44,7 @@ class AppRoutes {
   static const settings = '/settings';
   static const leaderboard = '/leaderboard';
   static const cubeSpike = '/cube-spike';
+  static const cubeLevels = '/cube-levels';
   static const cubeGame = '/cube-game';
   static const tutorial = '/tutorial';
 
@@ -70,6 +72,8 @@ class AppRoutes {
         return _fadeThrough(route, LeaderboardScreen(levelId: levelId));
       case cubeSpike:
         return _fadeThrough(route, const CubeSpikeScreen());
+      case cubeLevels:
+        return _fadeThrough(route, const CubeLevelSelectScreen());
       case cubeGame:
         final args = route.arguments as GameArgs;
         return _sharedAxis(route, CubeGameScreen(args: args));

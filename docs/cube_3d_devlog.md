@@ -238,11 +238,22 @@ ahora es dimension-aware y valida la solvencia de los 3 niveles de cubo dentro
 del presupuesto. Suite total: **239 en verde**, `analyze` limpio en archivos del
 cubo.
 
-**Acceso:** los niveles de cubo son 21-23 en la progresión (se desbloquean al
-completar el 20). En debug hay un botón "3D level" que salta directo a `cube-01`.
+## Fase 5b — Refinamientos por feedback ✅ (2026-07-14)
+
+- **Modo Cubo 3D aparte** (no en la progresión 1-20): el mapa de niveles filtra
+  los `is3d`; un botón "Cubo 3D" en el menú abre `CubeLevelSelectScreen` (nuevo
+  `CubeLevelSelectViewModel`) con los 3 niveles **todos desbloqueados**. Los
+  niveles siguen numerados 21-23 internamente (sin colisión con la progresión),
+  mostrados como "Cubo 1/2/3".
+- **Variedad de formas** en los niveles de cubo: el generador ahora mezcla
+  flechas rectas con formas en **L y en U** (plantillas independientes con salida
+  libre → solvencia garantizada). level_21/22/23 = 19/24/30 flechas.
+- El botón de debug del cubo se retiró (el modo ya es un acceso real).
 
 ## Pendiente
 
 - **Documentación del nivel 3D:** README + diagrama Lucid de la costura OCP.
 - **Detalles finales del proyecto** (fuera del alcance 3D).
+- **Decisión sobre `arrow.dart` (2D):** el cambio rígido→serpiente sigue sin
+  commitear, a la espera de confirmación.
 - Mergear `feat/3d-cube-level` → `main` (tras pulir + documentar).
