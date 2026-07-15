@@ -147,9 +147,10 @@ class _LevelSelectScreenState extends ConsumerState<LevelSelectScreen> {
     );
 
     if (played == true && mounted) {
+      // Los niveles 3D (cubo) usan su propia pantalla; el resto, la plana.
       await Navigator.pushNamed(
         context,
-        AppRoutes.game,
+        node.level.is3d ? AppRoutes.cubeGame : AppRoutes.game,
         arguments: GameArgs(node.level.id),
       );
       // Al volver de jugar, refresca desbloqueos y récords.

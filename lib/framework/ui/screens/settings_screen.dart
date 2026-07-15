@@ -31,10 +31,32 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     super.dispose();
   }
 
-  void _submit(SettingsViewModel vm) {
+  void _submit(SettingsViewModel vm) async {
     if (!_formKey.currentState!.validate()) return;
     
     if (_isLoginMode) {
+      if (await vm.hasLocalProgress()) {
+        if (!mounted) return;
+        final strings = ref.read(stringsProvider);
+        final proceed = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(strings.localProgressWarningTitle),
+            content: Text(strings.localProgressWarningBody),
+            actions: [
+              TertiaryButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                label: strings.cancel,
+              ),
+              PrimaryButton(
+                onPressed: () => Navigator.of(ctx).pop(true),
+                label: strings.merge,
+              ),
+            ],
+          ),
+        );
+        if (proceed != true) return;
+      }
       vm.login(_email.text.trim(), _password.text);
     } else {
       vm.register(

@@ -4,16 +4,18 @@ import 'dart:io';
 import 'package:arrow_maze_app/adapters/mappers/level_mapper.dart';
 import 'package:arrow_maze_app/domain/builders/board_from_json_director.dart';
 import 'package:arrow_maze_app/domain/builders/json_board_builder.dart';
+import 'package:arrow_maze_app/domain/cube/surface_board.dart';
 import 'package:arrow_maze_app/domain/entities/board.dart';
 import 'package:arrow_maze_app/domain/factories/cell_factory.dart';
+import 'package:arrow_maze_app/domain/value_objects/arrow_id.dart';
 import 'package:arrow_maze_app/framework/local/asset_level_seeder.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../solver_support.dart';
 
-/// Valida los 15 niveles empaquetados: que parsean, que construyen un tablero
-/// válido (invariantes del agregado) y que existe un orden de disparo que los
-/// despeja dentro del presupuesto de movimientos.
+/// Valida todos los niveles empaquetados (2D y 3D): que parsean, que construyen
+/// un tablero válido (invariantes del agregado) y que existe un orden de disparo
+/// que los despeja dentro del presupuesto de movimientos.
 void main() {
   final files = List.generate(
     AssetLevelSeeder.levelCount,
@@ -33,19 +35,21 @@ void main() {
       final raw = file.readAsStringSync();
       final data = AssetLevelSeeder.parseAssetLevel(raw);
 
-      // Act: mapear a dominio y construir el tablero real
+      // Act: mapear a dominio y construir el tablero real (plano o cubo).
       final level = LevelMapper.toDomain(data);
-      // Los niveles empaquetados son 2D; `construct` devuelve un Board plano.
       final board = BoardFromJsonDirector(
         JsonBoardBuilder(const CellFactoryProvider()),
-      ).construct(data.layoutJson) as Board;
+      ).construct(data.layoutJson);
 
       // Assert: metadata coherente
-      expect(level.number, inInclusiveRange(1, 20));
+      expect(level.number, inInclusiveRange(1, AssetLevelSeeder.levelCount));
       expect(board.remainingArrows, greaterThan(0));
 
-      // Assert: existe un orden de despeje y cabe en el presupuesto
-      final order = solveClearingOrder(board);
+      // Assert: existe un orden de despeje y cabe en el presupuesto. La física
+      // de resolución depende de la geometría del tablero.
+      final List<ArrowId>? order = board is SurfaceBoard
+          ? solveCubeClearingOrder(board)
+          : solveClearingOrder(board as Board);
       expect(order, isNotNull, reason: '${file.path} no es resoluble');
       expect(
         order!.length,
@@ -56,12 +60,11 @@ void main() {
   }
 
   test('should_parse_layout_as_valid_json_string_when_seeding', () {
-    // El contrato interno transporta el layout como cadena JSON
+    // El contrato interno transporta el layout como cadena JSON.
     final data =
         AssetLevelSeeder.parseAssetLevel(files.first.readAsStringSync());
 
     final decoded = jsonDecode(data.layoutJson) as Map<String, dynamic>;
-    expect(decoded['cells'], isA<List<dynamic>>());
     expect(decoded['arrows'], isA<List<dynamic>>());
   });
 }

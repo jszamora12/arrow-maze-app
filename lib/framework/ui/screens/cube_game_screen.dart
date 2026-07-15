@@ -1,80 +1,76 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../adapters/viewmodels/cube_game_view_model.dart';
-import '../../../domain/cube/cube_arrow.dart';
-import '../../../domain/cube/cube_face.dart';
-import '../../../domain/cube/cube_surface.dart';
-import '../../../domain/cube/face_coord.dart';
-import '../../../domain/cube/surface_board.dart';
-import '../../../domain/entities/game_session.dart';
-import '../../../domain/entities/level.dart';
-import '../../../domain/value_objects/arrow_id.dart';
-import '../../../domain/value_objects/board_id.dart';
-import '../../../domain/value_objects/difficulty.dart';
-import '../../../domain/value_objects/direction.dart';
-import '../../../domain/value_objects/level_config.dart';
-import '../../../domain/value_objects/level_id.dart';
+import '../../i18n/app_strings.dart';
+import '../../routes/app_routes.dart';
+import '../providers.dart';
 import '../theme/app_tokens.dart';
 import '../widgets/cube/cube_game_view.dart';
 
-/// **Fase 3 — cubo jugable (demo).** Renderiza una [SurfaceBoard] de ejemplo
-/// sobre el cubo rotable: tocar una flecha la dispara (física de superficie),
-/// arrastrar rota, y los botones de lupa hacen zoom. Usa un nivel construido en
-/// código porque el builder desde JSON llega en la Fase 4.
-class CubeGameScreen extends StatefulWidget {
-  const CubeGameScreen({super.key});
+/// Pantalla de juego 3D: el nivel sobre la superficie de un cubo rotable.
+/// Tocar una flecha la dispara (física de superficie), arrastrar rota y los
+/// botones de lupa hacen zoom. Carga y puntúa por el mismo flujo que el 2D.
+class CubeGameScreen extends ConsumerStatefulWidget {
+  final GameArgs args;
+
+  const CubeGameScreen({super.key, required this.args});
 
   @override
-  State<CubeGameScreen> createState() => _CubeGameScreenState();
+  ConsumerState<CubeGameScreen> createState() => _CubeGameScreenState();
 }
 
-class _CubeGameScreenState extends State<CubeGameScreen> {
-  late final CubeGameViewModel _vm;
+class _CubeGameScreenState extends ConsumerState<CubeGameScreen> {
+  bool _navigated = false;
 
   @override
   void initState() {
     super.initState();
-    _vm = CubeGameViewModel(GameSession(level: _demoLevel(), board: _demoBoard()));
-  }
-
-  @override
-  void dispose() {
-    _vm.dispose();
-    super.dispose();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(cubeGameViewModelProvider).loadAndStart(widget.args.levelId);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _vm,
-      builder: (context, _) {
-        return Scaffold(
-          backgroundColor: AppColors.background,
-          appBar: AppBar(
-            title: const Text('Cube game (F3)'),
-            backgroundColor: AppColors.surface,
-            foregroundColor: AppColors.textPrimary,
-            actions: [
-              IconButton(
-                tooltip: 'Reset vista',
-                icon: const Icon(Icons.center_focus_strong),
-                onPressed: _vm.resetView,
-              ),
-            ],
+    final strings = ref.watch(stringsProvider);
+    final vm = ref.watch(cubeGameViewModelProvider);
+
+    _maybeNavigate(vm);
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: Text(
+          vm.session != null
+              ? '${strings.level} ${vm.session!.level.number}'
+              : strings.appTitle,
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'Reset',
+            icon: const Icon(Icons.center_focus_strong),
+            onPressed: vm.resetView,
           ),
-          body: Stack(
+        ],
+      ),
+      body: switch (vm.phase) {
+        CubeGamePhase.loading =>
+          const Center(child: CircularProgressIndicator()),
+        CubeGamePhase.error => Center(child: Text(strings.loadError)),
+        _ => Stack(
             children: [
               Positioned.fill(
                 child: CubeGameView(
-                  board: _vm.board,
-                  rotX: _vm.rotX,
-                  rotY: _vm.rotY,
-                  zoom: _vm.zoom,
-                  blockedArrowId: _vm.blockedArrowId,
-                  flyingArrow: _vm.flyingArrow,
-                  flightProgress: _vm.flightProgress,
-                  onTapCell: _vm.fireAt,
-                  onPanRotate: (delta) => _vm.rotateBy(delta.dx, delta.dy),
+                  board: vm.board!,
+                  rotX: vm.rotX,
+                  rotY: vm.rotY,
+                  zoom: vm.zoom,
+                  blockedArrowId: vm.blockedArrowId,
+                  flyingArrow: vm.flyingArrow,
+                  flightProgress: vm.flightProgress,
+                  onTapCell: vm.fireAt,
+                  onPanRotate: (delta) => vm.rotateBy(delta.dx, delta.dy),
                 ),
               ),
               Positioned(
@@ -82,46 +78,56 @@ class _CubeGameScreenState extends State<CubeGameScreen> {
                 left: 0,
                 right: 0,
                 child: _Hud(
-                  remainingArrows: _vm.remainingArrows,
-                  movesRemaining: _vm.movesRemaining,
+                  strings: strings,
+                  remainingArrows: vm.remainingArrows,
+                  movesRemaining: vm.movesRemaining,
                 ),
               ),
-              if (_vm.isCleared)
-                const Positioned(
-                  bottom: AppSpacing.xxl,
-                  left: 0,
-                  right: 0,
-                  child: _Banner(
-                    text: '¡Cubo despejado! 🎉',
-                    color: AppColors.primary,
-                  ),
-                )
-              else if (_vm.isOutOfMoves)
-                const Positioned(
-                  bottom: AppSpacing.xxl,
-                  left: 0,
-                  right: 0,
-                  child: _Banner(
-                    text: 'Sin movimientos',
-                    color: AppColors.danger,
-                  ),
-                ),
               Positioned(
                 right: AppSpacing.lg,
                 bottom: AppSpacing.lg,
                 child: Column(
                   children: [
-                    _ZoomButton(icon: Icons.zoom_in, onPressed: _vm.zoomIn),
+                    _ZoomButton(icon: Icons.zoom_in, onPressed: vm.zoomIn),
                     const SizedBox(height: AppSpacing.sm),
-                    _ZoomButton(icon: Icons.zoom_out, onPressed: _vm.zoomOut),
+                    _ZoomButton(icon: Icons.zoom_out, onPressed: vm.zoomOut),
                   ],
                 ),
               ),
             ],
           ),
-        );
       },
     );
+  }
+
+  void _maybeNavigate(CubeGameViewModel vm) {
+    if (_navigated) return;
+    final session = vm.session;
+    if (session == null) return;
+
+    if (vm.phase == CubeGamePhase.victory && vm.finalScore != null) {
+      _navigated = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Navigator.pushReplacementNamed(
+          context,
+          AppRoutes.victory,
+          arguments: VictoryArgs(
+            session.level.id,
+            session.level.number,
+            vm.finalScore!,
+          ),
+        );
+      });
+    } else if (vm.phase == CubeGamePhase.defeat) {
+      _navigated = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Navigator.pushReplacementNamed(
+          context,
+          AppRoutes.defeat,
+          arguments: DefeatArgs(session.level.id),
+        );
+      });
+    }
   }
 }
 
@@ -145,19 +151,30 @@ class _ZoomButton extends StatelessWidget {
 }
 
 class _Hud extends StatelessWidget {
+  final AppStrings strings;
   final int remainingArrows;
   final int movesRemaining;
 
-  const _Hud({required this.remainingArrows, required this.movesRemaining});
+  const _Hud({
+    required this.strings,
+    required this.remainingArrows,
+    required this.movesRemaining,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        _Chip(icon: Icons.explore_outlined, value: '$remainingArrows flechas'),
+        _Chip(
+          icon: Icons.explore_outlined,
+          value: '$remainingArrows ${strings.arrowsLeft}',
+        ),
         const SizedBox(width: AppSpacing.md),
-        _Chip(icon: Icons.touch_app_outlined, value: '$movesRemaining mov.'),
+        _Chip(
+          icon: Icons.touch_app_outlined,
+          value: '$movesRemaining ${strings.movesLeft}',
+        ),
       ],
     );
   }
@@ -192,92 +209,3 @@ class _Chip extends StatelessWidget {
     );
   }
 }
-
-class _Banner extends StatelessWidget {
-  final String text;
-  final Color color;
-
-  const _Banner({required this.text, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.xl,
-          vertical: AppSpacing.md,
-        ),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceRaised,
-          borderRadius: BorderRadius.circular(AppRadii.lg),
-          border: Border.all(color: color),
-        ),
-        child: Text(
-          text,
-          style: TextStyle(
-            color: color,
-            fontSize: AppTextSizes.title,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// --- Nivel de demostración (construido en código; el JSON llega en la Fase 4) ---
-
-Level _demoLevel() => Level(
-      id: const LevelId('cube-demo'),
-      number: 0,
-      difficulty: Difficulty.medium,
-      boardId: const BoardId('cube-demo'),
-      config: const LevelConfig(moveLimit: 30, basePoints: 1000),
-    );
-
-SurfaceBoard _demoBoard() => SurfaceBoard(
-      id: const BoardId('cube-demo'),
-      surface: const CubeSurface(5),
-      walls: {const FaceCoord(CubeFace.front, 4, 4)},
-      arrows: [
-        CubeArrow(
-          id: const ArrowId('a1'),
-          body: const [
-            FaceCoord(CubeFace.front, 2, 2),
-            FaceCoord(CubeFace.front, 2, 3),
-          ],
-          direction: Direction.right,
-          colorIndex: 3,
-        ),
-        CubeArrow(
-          id: const ArrowId('a2'),
-          body: const [
-            FaceCoord(CubeFace.front, 3, 1),
-            FaceCoord(CubeFace.front, 2, 1),
-          ],
-          direction: Direction.up,
-          colorIndex: 0,
-        ),
-        // Flecha multi-cara: el cuerpo cruza de FRONT a RIGHT por la costura.
-        CubeArrow(
-          id: const ArrowId('a3'),
-          body: const [
-            FaceCoord(CubeFace.front, 1, 3),
-            FaceCoord(CubeFace.front, 1, 4),
-            FaceCoord(CubeFace.right, 1, 0),
-            FaceCoord(CubeFace.right, 1, 1),
-          ],
-          direction: Direction.right,
-          colorIndex: 5,
-        ),
-        CubeArrow(
-          id: const ArrowId('a4'),
-          body: const [
-            FaceCoord(CubeFace.top, 2, 1),
-            FaceCoord(CubeFace.top, 2, 2),
-          ],
-          direction: Direction.right,
-          colorIndex: 2,
-        ),
-      ],
-    );

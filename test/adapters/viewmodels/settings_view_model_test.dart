@@ -10,6 +10,8 @@ import 'package:arrow_maze_app/framework/remote/auth_remote_gateway.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 
+import '../../application/support.dart' show FakePlayerRepository;
+
 /// ApiClient falso solo para el flujo de auth.
 class _FakeApiClient implements ApiClient {
   final bool failing;
@@ -58,6 +60,7 @@ void main() {
         sessionReader: session,
         sessionWriter: session,
         syncProgress: syncProgress ?? _FakeSyncProgressUseCase(),
+        playerRepo: FakePlayerRepository(),
       );
 
   group('SettingsViewModel', () {

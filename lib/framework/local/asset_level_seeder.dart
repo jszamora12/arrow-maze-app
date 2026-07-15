@@ -11,12 +11,12 @@ import '../../adapters/repositories/data_sources.dart';
 /// niveles funciona sin red ni backend. Si el backend luego publica un
 /// catálogo más nuevo, LevelRepositoryImpl lo sobreescribe al refrescar.
 class AssetLevelSeeder {
-  static const int levelCount = 20;
+  static const int levelCount = 23;
 
   /// Versión del catálogo empaquetado. Subirla invalida la caché local y
   /// fuerza la re-siembra (v2 = puzzle de flechas enredadas; v3 = puntas
-  /// alineadas al segmento final del cuerpo).
-  static const int formatVersion = 3;
+  /// alineadas al segmento final del cuerpo; v4 = niveles 21-23 sobre cubo 3D).
+  static const int formatVersion = 4;
 
   final AssetBundle _bundle;
   final ILevelLocalDataSource _local;

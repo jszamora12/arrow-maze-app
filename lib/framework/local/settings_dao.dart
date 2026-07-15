@@ -8,6 +8,7 @@ class SettingsDao {
   static const _sfxKey = 'sfx';
   static const _musicKey = 'music';
   static const _vibrationKey = 'vibration';
+  static const _tutorialKey = 'tutorial';
 
   final Box<dynamic> _box;
 
@@ -36,4 +37,10 @@ class SettingsDao {
 
   Future<void> saveVibrationEnabled(bool enabled) =>
       _box.put(_vibrationKey, enabled);
+
+  bool get hasSeenTutorial =>
+      _box.get(_tutorialKey, defaultValue: false) as bool;
+
+  Future<void> saveHasSeenTutorial(bool value) =>
+      _box.put(_tutorialKey, value);
 }

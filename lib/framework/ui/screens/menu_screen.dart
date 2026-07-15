@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../domain/value_objects/level_id.dart';
 import '../../routes/app_routes.dart';
 import '../providers.dart';
 import '../theme/app_tokens.dart';
@@ -9,11 +10,28 @@ import '../widgets/app_buttons.dart';
 import '../widgets/decorative_backdrop.dart';
 
 /// Pantalla de inicio: título y accesos a jugar y ajustes.
-class MenuScreen extends ConsumerWidget {
+class MenuScreen extends ConsumerStatefulWidget {
   const MenuScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MenuScreen> createState() => _MenuScreenState();
+}
+
+class _MenuScreenState extends ConsumerState<MenuScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final settings = ref.read(settingsViewModelProvider);
+      if (!settings.hasSeenTutorial) {
+        settings.markTutorialAsSeen();
+        Navigator.pushNamed(context, AppRoutes.tutorial);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final strings = ref.watch(stringsProvider);
     return Scaffold(
       body: Stack(
@@ -44,21 +62,24 @@ class MenuScreen extends ConsumerWidget {
                   onPressed: () =>
                       Navigator.pushNamed(context, AppRoutes.settings),
                 ),
+                const SizedBox(height: AppSpacing.md),
+                TertiaryButton(
+                  icon: Icons.help_outline,
+                  label: strings.howToPlay,
+                  onPressed: () =>
+                      Navigator.pushNamed(context, AppRoutes.tutorial),
+                ),
                 // Accesos temporales al desarrollo del cubo 3D. Solo en debug.
                 if (kDebugMode) ...[
                   const SizedBox(height: AppSpacing.md),
                   SecondaryButton(
                     icon: Icons.view_in_ar,
-                    label: '3D game (F3)',
-                    onPressed: () =>
-                        Navigator.pushNamed(context, AppRoutes.cubeGame),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  SecondaryButton(
-                    icon: Icons.view_in_ar_outlined,
-                    label: '3D spike (F0)',
-                    onPressed: () =>
-                        Navigator.pushNamed(context, AppRoutes.cubeSpike),
+                    label: '3D level (debug)',
+                    onPressed: () => Navigator.pushNamed(
+                      context,
+                      AppRoutes.cubeGame,
+                      arguments: const GameArgs(LevelId('cube-01')),
+                    ),
                   ),
                 ],
               ],

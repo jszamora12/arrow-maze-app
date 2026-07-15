@@ -3,12 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../domain/cube/cube_arrow.dart';
-import '../../../../domain/cube/cube_face.dart';
 import '../../../../domain/cube/face_coord.dart';
 import '../../../../domain/cube/surface_board.dart';
 import '../../../../domain/value_objects/arrow_id.dart';
 import 'cube_face_painter.dart';
 import 'cube_flight_painter.dart';
+import 'cube_geometry.dart';
 import 'cube_view.dart';
 
 /// El cubo **jugable**: renderiza cada cara de la [SurfaceBoard] con su painter,
@@ -65,6 +65,7 @@ class CubeGameView extends StatelessWidget {
               face: face,
               board: board,
               blockedArrowId: blockedArrowId,
+              frontFacing: CubeGeometry.worldNormalZ(face, rotX, rotY),
               onTapCell: onTapCell,
             ),
             foreground: flying == null
@@ -93,12 +94,14 @@ class _CubeGameFace extends StatelessWidget {
   final CubeFace face;
   final SurfaceBoard board;
   final ArrowId? blockedArrowId;
+  final double frontFacing;
   final void Function(FaceCoord cell) onTapCell;
 
   const _CubeGameFace({
     required this.face,
     required this.board,
     required this.blockedArrowId,
+    required this.frontFacing,
     required this.onTapCell,
   });
 
@@ -125,6 +128,7 @@ class _CubeGameFace extends StatelessWidget {
               face: face,
               board: board,
               blockedArrowId: blockedArrowId,
+              frontFacing: frontFacing,
             ),
           ),
         );

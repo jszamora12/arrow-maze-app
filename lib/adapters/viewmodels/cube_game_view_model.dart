@@ -4,92 +4,150 @@ import 'package:flutter/animation.dart' show Curves;
 import 'package:flutter/foundation.dart';
 
 import '../../domain/cube/cube_arrow.dart';
-import '../../domain/cube/cube_firing_service.dart';
 import '../../domain/cube/face_coord.dart';
 import '../../domain/cube/surface_board.dart';
 import '../../domain/entities/game_session.dart';
+import '../../domain/states/game_state.dart';
 import '../../domain/value_objects/arrow_id.dart';
+import '../../domain/value_objects/level_id.dart';
+import '../../domain/value_objects/score.dart';
+import '../facades/game_service_facade.dart';
 
-/// ViewModel MVVM del cubo jugable.
+/// Fases visuales de una partida en el cubo.
+enum CubeGamePhase { loading, playing, victory, defeat, error }
+
+/// ViewModel MVVM de la pantalla de juego 3D.
 ///
-/// Coordina una [GameSession] cuyo tablero es una [SurfaceBoard], disparando con
-/// la física de superficie ([CubeFiringService]). Reutiliza el ciclo de vida y
-/// el presupuesto de movimientos de la sesión 2D — la misma sesión sirve para
-/// ambas geometrías gracias a la costura `PlayableBoard`/`FiringService`.
-///
-/// Expone además el estado de la cámara (rotación y zoom) que la pantalla usa
-/// para orientar el cubo.
+/// Es el gemelo de `GameViewModel` para la superficie del cubo: orquesta la
+/// partida a través del mismo [GameServiceFacade] (así comparte carga, disparo,
+/// cierre de victoria/derrota y envío de puntuación con el juego 2D), y añade el
+/// estado de la cámara (rotación y zoom) y la animación de despegue de la flecha
+/// despejada. El disparo elige la física de superficie automáticamente (el
+/// comando la selecciona por el tipo de tablero).
 class CubeGameViewModel extends ChangeNotifier {
-  final GameSession _session;
-  final CubeFiringService _firing;
+  final GameServiceFacade _game;
+  final Future<void> Function(String)? _playSound;
+  final Future<void> Function(String)? _playHaptic;
 
-  /// Cuánto dura el destello de "flecha bloqueada".
   final Duration blockedFlashDuration;
-
-  /// Cuánto dura la animación de despegue de una flecha despejada.
   final Duration flightDuration;
 
-  final double _initialRotX;
-  final double _initialRotY;
+  static const _initialRotX = -0.5;
+  static const _initialRotY = 0.6;
 
-  double _rotX;
-  double _rotY;
-  double _zoom = 1.0;
+  GameSession? _session;
+  CubeGamePhase _phase = CubeGamePhase.loading;
+  Score? _finalScore;
+  Timer? _ticker;
+  Timer? _flashTimer;
   ArrowId? _blockedArrowId;
   CubeArrow? _flyingArrow;
   double _flightProgress = 0;
-  Timer? _flashTimer;
+  double _rotX = _initialRotX;
+  double _rotY = _initialRotY;
+  double _zoom = 1.0;
   bool _disposed = false;
 
   CubeGameViewModel(
-    this._session, {
-    this._firing = const CubeFiringService(),
-    double initialRotX = -0.5,
-    double initialRotY = 0.6,
+    this._game, {
+    this._playSound,
+    this._playHaptic,
     this.blockedFlashDuration = const Duration(milliseconds: 350),
     this.flightDuration = const Duration(milliseconds: 320),
-  })  : _rotX = initialRotX,
-        _rotY = initialRotY,
-        _initialRotX = initialRotX,
-        _initialRotY = initialRotY {
-    _session.begin();
-  }
+  });
 
-  SurfaceBoard get board => _session.board as SurfaceBoard;
+  GameSession? get session => _session;
+  CubeGamePhase get phase => _phase;
+  Score? get finalScore => _finalScore;
 
-  int get remainingArrows => _session.board.remainingArrows;
-  int get movesUsed => _session.movesUsed;
-  int get movesRemaining => _session.movesRemaining;
-  bool get isCleared => _session.board.isCleared;
-  bool get isOutOfMoves => _session.isOutOfMoves;
+  SurfaceBoard? get board => _session?.board as SurfaceBoard?;
+
+  int get remainingArrows => _session?.board.remainingArrows ?? 0;
+  int get movesRemaining => _session?.movesRemaining ?? 0;
+  Duration get elapsed => _session?.elapsed ?? Duration.zero;
 
   double get rotX => _rotX;
   double get rotY => _rotY;
   double get zoom => _zoom;
   ArrowId? get blockedArrowId => _blockedArrowId;
-
-  /// La flecha que se está despejando (en vuelo), o `null`.
   CubeArrow? get flyingArrow => _flyingArrow;
-
-  /// Progreso 0→1 del despegue de [flyingArrow].
   double get flightProgress => _flightProgress;
 
   bool get _isBusy => _flyingArrow != null;
 
-  /// Dispara la flecha que ocupa [cell] (tap del jugador). Ignora celdas vacías;
-  /// gasta un movimiento salga o choque (invariante de la sesión).
+  /// Carga el nivel, arranca la partida y el reloj.
+  Future<void> loadAndStart(LevelId levelId) async {
+    _phase = CubeGamePhase.loading;
+    _notify();
+    try {
+      final session = await _game.loadLevel(levelId);
+      _session = session;
+      session.begin();
+      _phase = CubeGamePhase.playing;
+      _startTicker();
+    } catch (_) {
+      _phase = CubeGamePhase.error;
+    }
+    _notify();
+  }
+
+  /// Dispara la flecha que ocupa [cell] (tap del jugador).
   Future<void> fireAt(FaceCoord cell) async {
-    if (_isBusy || isCleared || isOutOfMoves) return;
-    final arrow = board.arrowAt(cell);
+    final session = _session;
+    if (session == null || _phase != CubeGamePhase.playing || _isBusy) return;
+    final arrow = board!.arrowAt(cell);
     if (arrow == null) return;
 
-    final result = _session.fire(arrow.id, _firing);
+    final result = await _game.fire(session, arrow.id);
     if (result.isCleared) {
-      // La flecha ya se retiró del tablero; se anima su despegue por separado.
+      unawaited(_playSound?.call('excite'));
+      unawaited(_playHaptic?.call('light'));
       await _animateFlight(arrow);
     } else {
       _flashBlocked(arrow.id);
+      unawaited(_playSound?.call('blocked'));
+      unawaited(_playHaptic?.call('error'));
     }
+    await _settleAfterAction(session);
+  }
+
+  /// Refleja el estado del dominio (que el caso de uso ya cerró) en la fase
+  /// visual y persiste la puntuación al ganar.
+  Future<void> _settleAfterAction(GameSession session) async {
+    final state = session.state;
+    if (state is VictoryState) {
+      _finalScore = session.score;
+      _stopTicker();
+      await _game.submitScore(session.level.id, session.score!);
+      _phase = CubeGamePhase.victory;
+      unawaited(_playSound?.call('win'));
+      unawaited(_playHaptic?.call('success'));
+    } else if (state is GameOverState) {
+      _phase = CubeGamePhase.defeat;
+      _stopTicker();
+      unawaited(_playSound?.call('lose'));
+      unawaited(_playHaptic?.call('error'));
+    }
+    _notify();
+  }
+
+  void rotateBy(double dx, double dy) {
+    _rotY += dx * 0.01;
+    _rotX -= dy * 0.01;
+    _notify();
+  }
+
+  void zoomIn() => _setZoom(_zoom * 1.2);
+  void zoomOut() => _setZoom(_zoom / 1.2);
+  void _setZoom(double value) {
+    _zoom = value.clamp(0.6, 2.5);
+    _notify();
+  }
+
+  void resetView() {
+    _rotX = _initialRotX;
+    _rotY = _initialRotY;
+    _zoom = 1.0;
     _notify();
   }
 
@@ -107,28 +165,6 @@ class CubeGameViewModel extends ChangeNotifier {
     _notify();
   }
 
-  /// Rota el cubo por un arrastre de [dx], [dy] píxeles.
-  void rotateBy(double dx, double dy) {
-    _rotY += dx * 0.01;
-    _rotX -= dy * 0.01;
-    _notify();
-  }
-
-  void zoomIn() => _setZoom(_zoom * 1.2);
-  void zoomOut() => _setZoom(_zoom / 1.2);
-  void _setZoom(double value) {
-    _zoom = value.clamp(0.6, 2.5);
-    _notify();
-  }
-
-  /// Devuelve la cámara a su orientación y zoom iniciales.
-  void resetView() {
-    _rotX = _initialRotX;
-    _rotY = _initialRotY;
-    _zoom = 1.0;
-    _notify();
-  }
-
   void _flashBlocked(ArrowId id) {
     _blockedArrowId = id;
     _flashTimer?.cancel();
@@ -138,6 +174,19 @@ class CubeGameViewModel extends ChangeNotifier {
     });
   }
 
+  void _startTicker() {
+    _ticker?.cancel();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      _session?.tick(const Duration(seconds: 1));
+      _notify();
+    });
+  }
+
+  void _stopTicker() {
+    _ticker?.cancel();
+    _ticker = null;
+  }
+
   void _notify() {
     if (!_disposed) notifyListeners();
   }
@@ -145,6 +194,7 @@ class CubeGameViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _stopTicker();
     _flashTimer?.cancel();
     super.dispose();
   }

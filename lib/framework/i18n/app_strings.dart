@@ -50,6 +50,24 @@ class AppStrings {
   final String difficultyHard;
   final String noAccountPrompt;
   final String alreadyHaveAccountPrompt;
+  final String localProgressWarningTitle;
+  final String localProgressWarningBody;
+  final String cancel;
+  final String merge;
+  
+  // Tutorial strings
+  final String tutorialSkip;
+  final String tutorialNext;
+  final String tutorialPlay;
+  final String howToPlay;
+  final String tutorialMechanic1Title;
+  final String tutorialMechanic1Body;
+  final String tutorialMechanic2Title;
+  final String tutorialMechanic2Body;
+  final String tutorialMechanic3Title;
+  final String tutorialMechanic3Body;
+  final String tutorialMechanic4Title;
+  final String tutorialMechanic4Body;
 
   const AppStrings({
     required this.appTitle,
@@ -98,6 +116,22 @@ class AppStrings {
     required this.difficultyHard,
     required this.noAccountPrompt,
     required this.alreadyHaveAccountPrompt,
+    required this.localProgressWarningTitle,
+    required this.localProgressWarningBody,
+    required this.cancel,
+    required this.merge,
+    required this.tutorialSkip,
+    required this.tutorialNext,
+    required this.tutorialPlay,
+    required this.howToPlay,
+    required this.tutorialMechanic1Title,
+    required this.tutorialMechanic1Body,
+    required this.tutorialMechanic2Title,
+    required this.tutorialMechanic2Body,
+    required this.tutorialMechanic3Title,
+    required this.tutorialMechanic3Body,
+    required this.tutorialMechanic4Title,
+    required this.tutorialMechanic4Body,
   });
 
   static const es = AppStrings(
@@ -151,6 +185,22 @@ class AppStrings {
     difficultyHard: 'Difícil',
     noAccountPrompt: '¿No tienes cuenta? Regístrate',
     alreadyHaveAccountPrompt: '¿Ya tienes cuenta? Inicia sesión',
+    localProgressWarningTitle: 'Progreso Local Detectado',
+    localProgressWarningBody: 'Tienes niveles completados en este dispositivo. Al iniciar sesión, este progreso se combinará con el de la cuenta. ¿Deseas continuar?',
+    cancel: 'Cancelar',
+    merge: 'Combinar',
+    tutorialSkip: 'Saltar',
+    tutorialNext: 'Siguiente',
+    tutorialPlay: '¡A jugar!',
+    howToPlay: 'Cómo jugar',
+    tutorialMechanic1Title: 'Dispara',
+    tutorialMechanic1Body: 'Toca una flecha para lanzarla en la dirección que apunta.',
+    tutorialMechanic2Title: 'Colisiones',
+    tutorialMechanic2Body: 'Las flechas no pueden atravesarse. Encuentra el orden correcto.',
+    tutorialMechanic3Title: 'Rotación',
+    tutorialMechanic3Body: 'Mantén presionada una flecha para rotarla. ¡Cuidado, cuesta 1 movimiento!',
+    tutorialMechanic4Title: 'Objetivo',
+    tutorialMechanic4Body: 'Despeja todas las flechas del tablero antes de quedarte sin movimientos.',
   );
 
   static const en = AppStrings(
@@ -204,6 +254,22 @@ class AppStrings {
     difficultyHard: 'Hard',
     noAccountPrompt: 'No account? Sign up',
     alreadyHaveAccountPrompt: 'Already have an account? Log in',
+    localProgressWarningTitle: 'Local Progress Detected',
+    localProgressWarningBody: 'You have completed levels on this device. By logging in, this progress will be merged with your cloud account. Do you wish to continue?',
+    cancel: 'Cancel',
+    merge: 'Merge',
+    tutorialSkip: 'Skip',
+    tutorialNext: 'Next',
+    tutorialPlay: 'Play!',
+    howToPlay: 'How to play',
+    tutorialMechanic1Title: 'Fire',
+    tutorialMechanic1Body: 'Tap an arrow to launch it in the direction it points.',
+    tutorialMechanic2Title: 'Collisions',
+    tutorialMechanic2Body: 'Arrows cannot pass through each other. Find the right order.',
+    tutorialMechanic3Title: 'Rotation',
+    tutorialMechanic3Body: 'Long-press an arrow to rotate it. Careful, it costs 1 move!',
+    tutorialMechanic4Title: 'Goal',
+    tutorialMechanic4Body: 'Clear all arrows from the board before you run out of moves.',
   );
 
   /// Devuelve los textos para un código de idioma ('es' o 'en').

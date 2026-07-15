@@ -4,6 +4,7 @@ import '../../adapters/repositories/data_sources.dart';
 import '../../application/ports/i_session_provider.dart';
 import '../../application/use_cases/base_use_case.dart';
 import '../../application/use_cases/use_case.dart';
+import '../../domain/ports/i_player_repository.dart';
 import '../../framework/local/settings_dao.dart';
 import '../../framework/remote/auth_remote_gateway.dart';
 
@@ -14,6 +15,7 @@ class SettingsViewModel extends ChangeNotifier {
   final ISessionProvider _sessionReader;
   final ISessionStorage _sessionWriter;
   final UseCase<NoParams, void> _syncProgress;
+  final IPlayerRepository _playerRepo;
 
   SettingsViewModel({
     required SettingsDao settings,
@@ -21,15 +23,18 @@ class SettingsViewModel extends ChangeNotifier {
     required ISessionProvider sessionReader,
     required ISessionStorage sessionWriter,
     required UseCase<NoParams, void> syncProgress,
+    required IPlayerRepository playerRepo,
   })  : _settings = settings,
         _auth = auth,
         _sessionReader = sessionReader,
         _sessionWriter = sessionWriter,
-        _syncProgress = syncProgress {
+        _syncProgress = syncProgress,
+        _playerRepo = playerRepo {
     _locale = _settings.locale;
     _sfxEnabled = _settings.sfxEnabled;
     _musicEnabled = _settings.musicEnabled;
     _vibrationEnabled = _settings.vibrationEnabled;
+    _hasSeenTutorial = _settings.hasSeenTutorial;
     _refreshSession();
   }
 
@@ -37,6 +42,7 @@ class SettingsViewModel extends ChangeNotifier {
   late bool _sfxEnabled;
   late bool _musicEnabled;
   late bool _vibrationEnabled;
+  late bool _hasSeenTutorial;
   bool _isAuthenticated = false;
   bool _isBusy = false;
   bool _authFailed = false;
@@ -45,9 +51,15 @@ class SettingsViewModel extends ChangeNotifier {
   bool get sfxEnabled => _sfxEnabled;
   bool get musicEnabled => _musicEnabled;
   bool get vibrationEnabled => _vibrationEnabled;
+  bool get hasSeenTutorial => _hasSeenTutorial;
   bool get isAuthenticated => _isAuthenticated;
   bool get isBusy => _isBusy;
   bool get authFailed => _authFailed;
+
+  Future<bool> hasLocalProgress() async {
+    final levels = await _playerRepo.completedLevels();
+    return levels.isNotEmpty;
+  }
 
   Future<void> setLocale(String code) async {
     _locale = code;
@@ -70,6 +82,12 @@ class SettingsViewModel extends ChangeNotifier {
   Future<void> setVibrationEnabled(bool enabled) async {
     _vibrationEnabled = enabled;
     await _settings.saveVibrationEnabled(enabled);
+    notifyListeners();
+  }
+
+  Future<void> markTutorialAsSeen() async {
+    _hasSeenTutorial = true;
+    await _settings.saveHasSeenTutorial(true);
     notifyListeners();
   }
 

@@ -1,0 +1,570 @@
+{
+  "id": "cube-02",
+  "number": 22,
+  "difficulty": "medium",
+  "parMoves": 29,
+  "timeLimit": null,
+  "layout": {
+    "id": "cube-02",
+    "dimension": "cube",
+    "n": 5,
+    "walls": [],
+    "arrows": [
+      {
+        "id": "a1",
+        "color": 1,
+        "direction": "right",
+        "body": [
+          {
+            "face": "front",
+            "row": 0,
+            "col": 0
+          },
+          {
+            "face": "front",
+            "row": 0,
+            "col": 1
+          },
+          {
+            "face": "front",
+            "row": 0,
+            "col": 2
+          }
+        ]
+      },
+      {
+        "id": "a2",
+        "color": 2,
+        "direction": "left",
+        "body": [
+          {
+            "face": "front",
+            "row": 1,
+            "col": 4
+          },
+          {
+            "face": "front",
+            "row": 1,
+            "col": 3
+          },
+          {
+            "face": "front",
+            "row": 1,
+            "col": 2
+          }
+        ]
+      },
+      {
+        "id": "a3",
+        "color": 3,
+        "direction": "left",
+        "body": [
+          {
+            "face": "front",
+            "row": 3,
+            "col": 4
+          },
+          {
+            "face": "front",
+            "row": 3,
+            "col": 3
+          },
+          {
+            "face": "front",
+            "row": 3,
+            "col": 2
+          }
+        ]
+      },
+      {
+        "id": "a4",
+        "color": 4,
+        "direction": "right",
+        "body": [
+          {
+            "face": "front",
+            "row": 4,
+            "col": 0
+          },
+          {
+            "face": "front",
+            "row": 4,
+            "col": 1
+          },
+          {
+            "face": "front",
+            "row": 4,
+            "col": 2
+          }
+        ]
+      },
+      {
+        "id": "a5",
+        "color": 5,
+        "direction": "right",
+        "body": [
+          {
+            "face": "right",
+            "row": 0,
+            "col": 0
+          },
+          {
+            "face": "right",
+            "row": 0,
+            "col": 1
+          },
+          {
+            "face": "right",
+            "row": 0,
+            "col": 2
+          }
+        ]
+      },
+      {
+        "id": "a6",
+        "color": 6,
+        "direction": "left",
+        "body": [
+          {
+            "face": "right",
+            "row": 1,
+            "col": 4
+          },
+          {
+            "face": "right",
+            "row": 1,
+            "col": 3
+          },
+          {
+            "face": "right",
+            "row": 1,
+            "col": 2
+          }
+        ]
+      },
+      {
+        "id": "a7",
+        "color": 7,
+        "direction": "left",
+        "body": [
+          {
+            "face": "right",
+            "row": 3,
+            "col": 4
+          },
+          {
+            "face": "right",
+            "row": 3,
+            "col": 3
+          },
+          {
+            "face": "right",
+            "row": 3,
+            "col": 2
+          }
+        ]
+      },
+      {
+        "id": "a8",
+        "color": 8,
+        "direction": "right",
+        "body": [
+          {
+            "face": "right",
+            "row": 4,
+            "col": 0
+          },
+          {
+            "face": "right",
+            "row": 4,
+            "col": 1
+          },
+          {
+            "face": "right",
+            "row": 4,
+            "col": 2
+          }
+        ]
+      },
+      {
+        "id": "a9",
+        "color": 9,
+        "direction": "right",
+        "body": [
+          {
+            "face": "top",
+            "row": 0,
+            "col": 0
+          },
+          {
+            "face": "top",
+            "row": 0,
+            "col": 1
+          },
+          {
+            "face": "top",
+            "row": 0,
+            "col": 2
+          }
+        ]
+      },
+      {
+        "id": "a10",
+        "color": 0,
+        "direction": "left",
+        "body": [
+          {
+            "face": "top",
+            "row": 1,
+            "col": 4
+          },
+          {
+            "face": "top",
+            "row": 1,
+            "col": 3
+          },
+          {
+            "face": "top",
+            "row": 1,
+            "col": 2
+          }
+        ]
+      },
+      {
+        "id": "a11",
+        "color": 1,
+        "direction": "left",
+        "body": [
+          {
+            "face": "top",
+            "row": 3,
+            "col": 4
+          },
+          {
+            "face": "top",
+            "row": 3,
+            "col": 3
+          },
+          {
+            "face": "top",
+            "row": 3,
+            "col": 2
+          }
+        ]
+      },
+      {
+        "id": "a12",
+        "color": 2,
+        "direction": "right",
+        "body": [
+          {
+            "face": "top",
+            "row": 4,
+            "col": 0
+          },
+          {
+            "face": "top",
+            "row": 4,
+            "col": 1
+          },
+          {
+            "face": "top",
+            "row": 4,
+            "col": 2
+          }
+        ]
+      },
+      {
+        "id": "a13",
+        "color": 3,
+        "direction": "right",
+        "body": [
+          {
+            "face": "left",
+            "row": 0,
+            "col": 0
+          },
+          {
+            "face": "left",
+            "row": 0,
+            "col": 1
+          },
+          {
+            "face": "left",
+            "row": 0,
+            "col": 2
+          }
+        ]
+      },
+      {
+        "id": "a14",
+        "color": 4,
+        "direction": "left",
+        "body": [
+          {
+            "face": "left",
+            "row": 1,
+            "col": 4
+          },
+          {
+            "face": "left",
+            "row": 1,
+            "col": 3
+          },
+          {
+            "face": "left",
+            "row": 1,
+            "col": 2
+          }
+        ]
+      },
+      {
+        "id": "a15",
+        "color": 5,
+        "direction": "left",
+        "body": [
+          {
+            "face": "left",
+            "row": 3,
+            "col": 4
+          },
+          {
+            "face": "left",
+            "row": 3,
+            "col": 3
+          },
+          {
+            "face": "left",
+            "row": 3,
+            "col": 2
+          }
+        ]
+      },
+      {
+        "id": "a16",
+        "color": 6,
+        "direction": "right",
+        "body": [
+          {
+            "face": "left",
+            "row": 4,
+            "col": 0
+          },
+          {
+            "face": "left",
+            "row": 4,
+            "col": 1
+          },
+          {
+            "face": "left",
+            "row": 4,
+            "col": 2
+          }
+        ]
+      },
+      {
+        "id": "a17",
+        "color": 7,
+        "direction": "right",
+        "body": [
+          {
+            "face": "back",
+            "row": 0,
+            "col": 0
+          },
+          {
+            "face": "back",
+            "row": 0,
+            "col": 1
+          },
+          {
+            "face": "back",
+            "row": 0,
+            "col": 2
+          }
+        ]
+      },
+      {
+        "id": "a18",
+        "color": 8,
+        "direction": "left",
+        "body": [
+          {
+            "face": "back",
+            "row": 1,
+            "col": 4
+          },
+          {
+            "face": "back",
+            "row": 1,
+            "col": 3
+          },
+          {
+            "face": "back",
+            "row": 1,
+            "col": 2
+          }
+        ]
+      },
+      {
+        "id": "a19",
+        "color": 9,
+        "direction": "left",
+        "body": [
+          {
+            "face": "back",
+            "row": 3,
+            "col": 4
+          },
+          {
+            "face": "back",
+            "row": 3,
+            "col": 3
+          },
+          {
+            "face": "back",
+            "row": 3,
+            "col": 2
+          }
+        ]
+      },
+      {
+        "id": "a20",
+        "color": 0,
+        "direction": "right",
+        "body": [
+          {
+            "face": "back",
+            "row": 4,
+            "col": 0
+          },
+          {
+            "face": "back",
+            "row": 4,
+            "col": 1
+          },
+          {
+            "face": "back",
+            "row": 4,
+            "col": 2
+          }
+        ]
+      },
+      {
+        "id": "a21",
+        "color": 1,
+        "direction": "right",
+        "body": [
+          {
+            "face": "bottom",
+            "row": 0,
+            "col": 0
+          },
+          {
+            "face": "bottom",
+            "row": 0,
+            "col": 1
+          },
+          {
+            "face": "bottom",
+            "row": 0,
+            "col": 2
+          }
+        ]
+      },
+      {
+        "id": "a22",
+        "color": 2,
+        "direction": "left",
+        "body": [
+          {
+            "face": "bottom",
+            "row": 1,
+            "col": 4
+          },
+          {
+            "face": "bottom",
+            "row": 1,
+            "col": 3
+          },
+          {
+            "face": "bottom",
+            "row": 1,
+            "col": 2
+          }
+        ]
+      },
+      {
+        "id": "a23",
+        "color": 3,
+        "direction": "left",
+        "body": [
+          {
+            "face": "bottom",
+            "row": 3,
+            "col": 4
+          },
+          {
+            "face": "bottom",
+            "row": 3,
+            "col": 3
+          },
+          {
+            "face": "bottom",
+            "row": 3,
+            "col": 2
+          }
+        ]
+      },
+      {
+        "id": "a24",
+        "color": 4,
+        "direction": "right",
+        "body": [
+          {
+            "face": "bottom",
+            "row": 4,
+            "col": 0
+          },
+          {
+            "face": "bottom",
+            "row": 4,
+            "col": 1
+          },
+          {
+            "face": "bottom",
+            "row": 4,
+            "col": 2
+          }
+        ]
+      },
+      {
+        "id": "a25",
+        "color": 5,
+        "direction": "right",
+        "body": [
+          {
+            "face": "front",
+            "row": 2,
+            "col": 3
+          },
+          {
+            "face": "front",
+            "row": 2,
+            "col": 4
+          },
+          {
+            "face": "right",
+            "row": 2,
+            "col": 0
+          },
+          {
+            "face": "right",
+            "row": 2,
+            "col": 1
+          }
+        ]
+      }
+    ]
+  }
+}

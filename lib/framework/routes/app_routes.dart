@@ -12,6 +12,7 @@ import '../ui/screens/leaderboard_screen.dart';
 import '../ui/screens/level_select_screen.dart';
 import '../ui/screens/menu_screen.dart';
 import '../ui/screens/settings_screen.dart';
+import '../ui/screens/tutorial_screen.dart';
 import '../ui/screens/victory_screen.dart';
 
 /// Argumentos tipados de las rutas con parámetros.
@@ -43,11 +44,14 @@ class AppRoutes {
   static const leaderboard = '/leaderboard';
   static const cubeSpike = '/cube-spike';
   static const cubeGame = '/cube-game';
+  static const tutorial = '/tutorial';
 
   static Route<dynamic>? onGenerateRoute(RouteSettings route) {
     switch (route.name) {
       case menu:
         return _fadeThrough(route, const MenuScreen());
+      case tutorial:
+        return _fadeThrough(route, const TutorialScreen());
       case levels:
         return _fadeThrough(route, const LevelSelectScreen());
       case game:
@@ -67,7 +71,8 @@ class AppRoutes {
       case cubeSpike:
         return _fadeThrough(route, const CubeSpikeScreen());
       case cubeGame:
-        return _fadeThrough(route, const CubeGameScreen());
+        final args = route.arguments as GameArgs;
+        return _sharedAxis(route, CubeGameScreen(args: args));
     }
     return null;
   }

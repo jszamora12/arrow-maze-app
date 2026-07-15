@@ -86,6 +86,7 @@ abstract final class AppTextSizes {
 
 /// Duraciones de animación estándar.
 abstract final class AppDurations {
+  static const Duration short = Duration(milliseconds: 200);
   static const Duration fast = Duration(milliseconds: 150);
   static const Duration medium = Duration(milliseconds: 250);
 }

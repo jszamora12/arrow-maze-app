@@ -30,12 +30,18 @@ class Level {
   /// Configuración de puntuación y límites del nivel.
   final LevelConfig config;
 
+  /// Si el nivel se juega sobre la superficie de un cubo (3D) en vez de un
+  /// tablero plano. Lo decide el `dimension` del layout; la UI lo usa para
+  /// elegir la vista (plana o cubo) sin inspeccionar el tablero.
+  final bool is3d;
+
   Level({
     required this.id,
     required this.number,
     required this.difficulty,
     required this.boardId,
     required this.config,
+    this.is3d = false,
   });
 
   @override

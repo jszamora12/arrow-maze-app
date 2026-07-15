@@ -36,6 +36,8 @@ class LevelMapper {
             ? Duration(seconds: data.timeLimitSeconds!)
             : null,
       ),
+      // El layout declara su geometría; un cubo lo marca con dimension: "cube".
+      is3d: layout['dimension'] == 'cube',
     );
   }
 }

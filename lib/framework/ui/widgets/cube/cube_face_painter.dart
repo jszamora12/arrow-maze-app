@@ -25,10 +25,16 @@ class CubeFacePainter extends CustomPainter {
   final SurfaceBoard board;
   final ArrowId? blockedArrowId;
 
+  /// Cuánto mira la cara a la cámara (0 = de canto, 1 = de frente). Se usa para
+  /// una atenuación sutil por profundidad: las caras más de canto se oscurecen
+  /// un poco, dando volumen sin tapar el contenido.
+  final double frontFacing;
+
   const CubeFacePainter({
     required this.face,
     required this.board,
     this.blockedArrowId,
+    this.frontFacing = 1,
   });
 
   @override
@@ -37,6 +43,15 @@ class CubeFacePainter extends CustomPainter {
     _paintFace(canvas, size, cell);
     for (final arrow in board.arrows) {
       _paintArrow(canvas, cell, arrow);
+    }
+    // Velo de profundidad (oclusión sutil): apenas perceptible de frente,
+    // oscurece las caras laterales conforme se ponen de canto.
+    final veil = (1 - frontFacing.clamp(0.0, 1.0)) * 0.25;
+    if (veil > 0.01) {
+      canvas.drawRect(
+        Offset.zero & size,
+        Paint()..color = Colors.black.withValues(alpha: veil),
+      );
     }
   }
 

@@ -209,16 +209,40 @@ verde**, `analyze` limpio. Falta confirmación visual del usuario en macOS.
 2D→Board; solvencia de `cube_01`). Suite total: **238 en verde**, `analyze`
 limpio. El flujo 2D sigue igual.
 
+## Fase 5 — Integración con el flujo real ✅ (2026-07-14)
+
+**Meta:** que el cubo sea un nivel de verdad (no una pantalla de debug), jugable
+desde la selección de niveles, con carga, física, puntuación y victoria por el
+mismo flujo que el 2D.
+
+**Entregado:**
+- `Level.is3d` (derivado del `dimension` del layout por `LevelMapper`); el
+  `LevelSelectScreen` enruta a la pantalla de cubo o a la plana según ese flag.
+- `CubeGameScreen` reescrita como pantalla de juego real (carga por
+  `cubeGameViewModelProvider`, navega a victoria/derrota, HUD, lupa + reset).
+- `CubeGameViewModel` reescrito como VM de juego completo (gemelo del 2D): carga
+  por la fachada, dispara (auto-selección de `CubeFiringService`), cierra
+  victoria/derrota y envía la puntuación; añade cámara (rotación/zoom) y vuelo.
+- `FireArrowCommand` **auto-elige la física por el tipo de tablero**
+  (SurfaceBoard → CubeFiringService), así la misma fachada y caso de uso sirven
+  para 2D y 3D. Cierra el último pendiente de la costura.
+- **3 niveles de cubo** empaquetados (`level_21/22/23.json`, 18/25/30 flechas,
+  bien poblados, con flecha multi-cara), generados con salidas independientes
+  (solvencia garantizada). `AssetLevelSeeder.levelCount = 23`, `formatVersion = 4`.
+- **Oclusión sutil**: cada cara se atenúa según cuánto mira a la cámara
+  (`CubeFacePainter.frontFacing`) — da profundidad sin tapar el contenido.
+
+**Verificación:** VM del cubo probado con la fachada real (carga, despeje,
+bloqueo, victoria + score, ignorar vacío, zoom/rotación); `level_assets_test`
+ahora es dimension-aware y valida la solvencia de los 3 niveles de cubo dentro
+del presupuesto. Suite total: **239 en verde**, `analyze` limpio en archivos del
+cubo.
+
+**Acceso:** los niveles de cubo son 21-23 en la progresión (se desbloquean al
+completar el 20). En debug hay un botón "3D level" que salta directo a `cube-01`.
+
 ## Pendiente
 
-- **Fase 5 — Integración con el flujo real.** Hoy el cubo vive en una pantalla
-  de debug con un tablero construido en código. Para que sea un nivel de verdad:
-  cargar `cube_01.json` por el catálogo de niveles (metadata + async por
-  `rootBundle`); que la navegación/`GameScreen` detecte el `dimension` y muestre
-  el `CubeGameView` con un ViewModel que dispare con `CubeFiringService`; cerrar
-  victoria/derrota/scoring del cubo; sacar el cubo del botón de debug a la lista
-  de niveles real.
-- **Extras/pulido:** más niveles de cubo; oclusión de flechas en caras traseras;
-  (rotate-penitencia quedó fuera de alcance a propósito).
-- **Documentación:** reflejar el feature 3D en el README + diagrama de la costura
-  OCP (Lucid).
+- **Documentación del nivel 3D:** README + diagrama Lucid de la costura OCP.
+- **Detalles finales del proyecto** (fuera del alcance 3D).
+- Mergear `feat/3d-cube-level` → `main` (tras pulir + documentar).
