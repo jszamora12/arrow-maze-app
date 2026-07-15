@@ -11,7 +11,14 @@ import '../../adapters/repositories/data_sources.dart';
 /// niveles funciona sin red ni backend. Si el backend luego publica un
 /// catálogo más nuevo, LevelRepositoryImpl lo sobreescribe al refrescar.
 class AssetLevelSeeder {
-  static const int levelCount = 23;
+  /// Niveles planos (2D) de la progresión principal: `level_01`..`level_20`.
+  static const int flatLevelCount = 20;
+
+  /// Niveles de cubo (3D), un modo aparte: `level_21`..`level_23` (ids cube-0X).
+  static const int cubeLevelCount = 3;
+
+  /// Total de niveles empaquetados (se cargan `level_01`..`level_{levelCount}`).
+  static const int levelCount = flatLevelCount + cubeLevelCount;
 
   /// Versión del catálogo empaquetado. Subirla invalida la caché local y
   /// fuerza la re-siembra (v2 = puzzle de flechas enredadas; v3 = puntas

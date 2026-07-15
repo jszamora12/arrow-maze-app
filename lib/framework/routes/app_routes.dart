@@ -26,12 +26,15 @@ class VictoryArgs {
   final LevelId levelId;
   final int levelNumber;
   final Score score;
-  const VictoryArgs(this.levelId, this.levelNumber, this.score);
+  final bool is3d;
+  const VictoryArgs(this.levelId, this.levelNumber, this.score,
+      {this.is3d = false});
 }
 
 class DefeatArgs {
   final LevelId levelId;
-  const DefeatArgs(this.levelId);
+  final bool is3d;
+  const DefeatArgs(this.levelId, {this.is3d = false});
 }
 
 /// Tabla de navegación de la app.

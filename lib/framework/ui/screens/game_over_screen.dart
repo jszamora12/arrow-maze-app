@@ -59,7 +59,7 @@ class GameOverScreen extends ConsumerWidget {
                     label: strings.retry,
                     onPressed: () => Navigator.pushReplacementNamed(
                       context,
-                      AppRoutes.game,
+                      args.is3d ? AppRoutes.cubeGame : AppRoutes.game,
                       arguments: GameArgs(args.levelId),
                     ),
                   ),
@@ -70,7 +70,10 @@ class GameOverScreen extends ConsumerWidget {
                     onPressed: () => Navigator.popUntil(
                       context,
                       (route) =>
-                          route.settings.name == AppRoutes.levels ||
+                          route.settings.name ==
+                              (args.is3d
+                                  ? AppRoutes.cubeLevels
+                                  : AppRoutes.levels) ||
                           route.isFirst,
                     ),
                   ),

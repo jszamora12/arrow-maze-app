@@ -20,7 +20,10 @@ class VictoryScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ref.watch(stringsProvider);
     final text = Theme.of(context).textTheme;
-    final hasNext = args.levelNumber < AssetLevelSeeder.levelCount;
+    // El cubo es un modo aparte (niveles 21-23); el plano va 1-20.
+    final hasNext = args.is3d
+        ? args.levelNumber < AssetLevelSeeder.levelCount
+        : args.levelNumber < AssetLevelSeeder.flatLevelCount;
 
     return Scaffold(
       body: Stack(
@@ -80,13 +83,13 @@ class VictoryScreen extends ConsumerWidget {
                       label: strings.nextLevel,
                       onPressed: () {
                         final next = args.levelNumber + 1;
+                        final nextId = args.is3d
+                            ? 'cube-${(next - AssetLevelSeeder.flatLevelCount).toString().padLeft(2, '0')}'
+                            : 'level-${next.toString().padLeft(2, '0')}';
                         Navigator.pushReplacementNamed(
                           context,
-                          AppRoutes.game,
-                          arguments: GameArgs(
-                            LevelId(
-                                'level-${next.toString().padLeft(2, '0')}'),
-                          ),
+                          args.is3d ? AppRoutes.cubeGame : AppRoutes.game,
+                          arguments: GameArgs(LevelId(nextId)),
                         );
                       },
                     ),
@@ -97,7 +100,10 @@ class VictoryScreen extends ConsumerWidget {
                     onPressed: () => Navigator.popUntil(
                       context,
                       (route) =>
-                          route.settings.name == AppRoutes.levels ||
+                          route.settings.name ==
+                              (args.is3d
+                                  ? AppRoutes.cubeLevels
+                                  : AppRoutes.levels) ||
                           route.isFirst,
                     ),
                   ),

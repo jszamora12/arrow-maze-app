@@ -115,6 +115,7 @@ class _CubeGameScreenState extends ConsumerState<CubeGameScreen> {
             session.level.id,
             session.level.number,
             vm.finalScore!,
+            is3d: true,
           ),
         );
       });
@@ -124,7 +125,7 @@ class _CubeGameScreenState extends ConsumerState<CubeGameScreen> {
         Navigator.pushReplacementNamed(
           context,
           AppRoutes.defeat,
-          arguments: DefeatArgs(session.level.id),
+          arguments: DefeatArgs(session.level.id, is3d: true),
         );
       });
     }
