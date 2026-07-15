@@ -8,7 +8,18 @@
     "id": "cube-01",
     "dimension": "cube",
     "n": 5,
-    "walls": [],
+    "walls": [
+      {
+        "face": "top",
+        "row": 1,
+        "col": 0
+      },
+      {
+        "face": "back",
+        "row": 1,
+        "col": 0
+      }
+    ],
     "arrows": [
       {
         "id": "a1",

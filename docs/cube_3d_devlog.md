@@ -250,10 +250,49 @@ cubo.
   libre → solvencia garantizada). level_21/22/23 = 19/24/30 flechas.
 - El botón de debug del cubo se retiró (el modo ya es un acceso real).
 
+## Fix — caché de formato desactualizada (2026-07-14)
+
+El usuario reportó que los niveles de cubo se veían todos rectos pese a que el
+generador ya emitía formas en L/U. Causa: `AssetLevelSeeder` solo re-siembra si
+`version < formatVersion`; al regenerar los niveles no subí `formatVersion`, así
+que cualquier dispositivo que ya hubiera abierto el modo cubo servía para
+siempre la copia vieja cacheada en Hive. Subido a v5 (y luego v6 al agregar
+paredes) para forzar la re-siembra cada vez que cambia el contenido empaquetado.
+
+## Fix — navegación "siguiente nivel" / "reintentar" / "volver" (2026-07-14)
+
+Al subir `levelCount` a 23 y mezclar los niveles de cubo en el catálogo, la
+pantalla de victoria construía el id del "siguiente nivel" con el formato plano
+(`level-22`) y navegaba al juego 2D, incluso para un nivel de cubo (y el nivel
+2D 20 ofrecía un "siguiente" roto a un inexistente `level-21`). Derrota tenía el
+mismo problema con "reintentar"/"volver". Solución: se separaron los contadores
+(`flatLevelCount=20` + `cubeLevelCount=3`) y se añadió `is3d` a
+`VictoryArgs`/`DefeatArgs`; ambas pantallas calculan el id del siguiente nivel,
+la ruta de juego y el destino de "volver" según la dimensión.
+
+## Decisión — `Arrow.translatedBody` ahora reptante, no rígido (2026-07-14)
+
+En paralelo (fuera de esta sesión), el usuario corrigió `Arrow.translatedBody`
+(dominio 2D): el algoritmo original aplicaba una traslación vectorial rígida a
+todo el cuerpo simultáneamente, lo que hacía que una flecha en L/U barriera
+celdas paralelas que su cola nunca recorría realmente, generando colisiones
+falsas. El nuevo algoritmo hace que cada segmento del cuerpo seleccione siempre
+el camino exacto que dejó el segmento de adelante (reptación real). Mantenido y
+commiteado tras confirmar que la suite completa (incluyendo escenarios 2D en
+L/U) sigue en verde.
+
+## Paredes decorativas en los niveles de cubo (2026-07-14)
+
+Por pedido del usuario ("alguna que otra posible colisión o algunas paredes"):
+se agregaron 1-2 paredes por nivel de cubo, calculadas por script en celdas que
+**ningún** cuerpo ni carril de salida de ninguna flecha usa (verificado
+programáticamente antes de escribir el JSON), así que son puramente decorativas
+y no arriesgan la solvencia. No se intentó forzar colisión real entre flechas
+(orden de disparo obligatorio) por el riesgo de romper la solvencia tan cerca de
+la entrega — el usuario aceptó esta opción más segura.
+
 ## Pendiente
 
 - **Documentación del nivel 3D:** README + diagrama Lucid de la costura OCP.
 - **Detalles finales del proyecto** (fuera del alcance 3D).
-- **Decisión sobre `arrow.dart` (2D):** el cambio rígido→serpiente sigue sin
-  commitear, a la espera de confirmación.
 - Mergear `feat/3d-cube-level` → `main` (tras pulir + documentar).
