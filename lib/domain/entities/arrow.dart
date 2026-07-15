@@ -55,10 +55,18 @@ class Arrow implements Interactive {
 
   bool occupies(Position position) => _body.contains(position);
 
-  /// El cuerpo trasladado rígidamente [steps] celdas en [direction]
-  /// (simulación del vuelo; no muta la flecha).
-  List<Position> translatedBody(int steps) =>
-      _body.map((p) => p.translated(_direction, steps)).toList();
+  /// El cuerpo trasladado [steps] celdas hacia adelante, reptando a lo largo
+  /// de su propio camino (simulación del vuelo; no muta la flecha).
+  List<Position> translatedBody(int steps) {
+    if (steps == 0) return List.of(_body);
+
+    final path = List<Position>.of(_body);
+    for (var i = 1; i <= steps; i++) {
+      path.add(head.translated(_direction, i));
+    }
+    
+    return path.sublist(path.length - _body.length);
+  }
 
   /// Acción opcional con penitencia: reorienta la punta 90° horario.
   @override
