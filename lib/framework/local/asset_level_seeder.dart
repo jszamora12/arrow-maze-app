@@ -22,8 +22,9 @@ class AssetLevelSeeder {
 
   /// Versión del catálogo empaquetado. Subirla invalida la caché local y
   /// fuerza la re-siembra (v2 = puzzle de flechas enredadas; v3 = puntas
-  /// alineadas al segmento final del cuerpo; v4 = niveles 21-23 sobre cubo 3D).
-  static const int formatVersion = 4;
+  /// alineadas al segmento final del cuerpo; v4 = niveles 21-23 sobre cubo 3D;
+  /// v5 = niveles de cubo con formas en L/U, no solo rectas).
+  static const int formatVersion = 5;
 
   final AssetBundle _bundle;
   final ILevelLocalDataSource _local;
