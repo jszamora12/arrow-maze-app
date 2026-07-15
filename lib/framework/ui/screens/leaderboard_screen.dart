@@ -107,7 +107,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                   '${strings.moves}: ${score.moves} · '
                   '${strings.time}: ${score.time.inSeconds}s',
                   style: text.bodySmall?.copyWith(
-                    color: isMe ? Colors.yellow.withOpacity(0.8) : null,
+                    color: isMe ? Colors.yellow.withValues(alpha: 0.8) : null,
                   ),
                 ),
               ),

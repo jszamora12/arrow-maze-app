@@ -18,18 +18,13 @@ class SettingsViewModel extends ChangeNotifier {
   final IPlayerRepository _playerRepo;
 
   SettingsViewModel({
-    required SettingsDao settings,
-    required AuthRemoteGateway auth,
-    required ISessionProvider sessionReader,
-    required ISessionStorage sessionWriter,
-    required UseCase<NoParams, void> syncProgress,
-    required IPlayerRepository playerRepo,
-  })  : _settings = settings,
-        _auth = auth,
-        _sessionReader = sessionReader,
-        _sessionWriter = sessionWriter,
-        _syncProgress = syncProgress,
-        _playerRepo = playerRepo {
+    required this._settings,
+    required this._auth,
+    required this._sessionReader,
+    required this._sessionWriter,
+    required this._syncProgress,
+    required this._playerRepo,
+  }) {
     _locale = _settings.locale;
     _sfxEnabled = _settings.sfxEnabled;
     _musicEnabled = _settings.musicEnabled;

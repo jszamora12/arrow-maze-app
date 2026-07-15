@@ -99,12 +99,12 @@ class _TutorialScreenState extends ConsumerState<TutorialScreen> {
                                 shape: BoxShape.circle,
                                 color: AppColors.surface,
                                 border: Border.all(
-                                  color: AppColors.primary.withOpacity(0.3),
+                                  color: AppColors.primary.withValues(alpha: 0.3),
                                   width: 2,
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: AppColors.primary.withOpacity(0.2),
+                                    color: AppColors.primary.withValues(alpha: 0.2),
                                     blurRadius: 20,
                                     spreadRadius: 5,
                                   ),
@@ -158,7 +158,7 @@ class _TutorialScreenState extends ConsumerState<TutorialScreen> {
                             decoration: BoxDecoration(
                               color: _currentPage == index
                                   ? AppColors.primary
-                                  : AppColors.textSecondary.withOpacity(0.3),
+                                  : AppColors.textSecondary.withValues(alpha: 0.3),
                               borderRadius: BorderRadius.circular(4),
                             ),
                           ),

@@ -22,6 +22,7 @@ class SessionDao implements ISessionProvider, ISessionStorage {
   @override
   Future<String?> authToken() async => _box.get(_tokenKey) as String?;
 
+  @override
   Future<String?> get currentUsername async {
     final token = await authToken();
     if (token == null) return null;
