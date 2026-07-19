@@ -8,28 +8,14 @@ import '../widgets/app_buttons.dart';
 import '../widgets/decorative_backdrop.dart';
 
 /// Pantalla de inicio: título y accesos a jugar y ajustes.
-class MenuScreen extends ConsumerStatefulWidget {
+///
+/// El tutorial NO se abre solo al entrar: es accesible bajo demanda con el
+/// botón "Cómo jugar", para que la primera pantalla sea directa al juego.
+class MenuScreen extends ConsumerWidget {
   const MenuScreen({super.key});
 
   @override
-  ConsumerState<MenuScreen> createState() => _MenuScreenState();
-}
-
-class _MenuScreenState extends ConsumerState<MenuScreen> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final settings = ref.read(settingsViewModelProvider);
-      if (!settings.hasSeenTutorial) {
-        settings.markTutorialAsSeen();
-        Navigator.pushNamed(context, AppRoutes.tutorial);
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final strings = ref.watch(stringsProvider);
     return Scaffold(
       body: Stack(
