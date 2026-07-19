@@ -24,8 +24,9 @@ class AssetLevelSeeder {
   /// fuerza la re-siembra (v2 = puzzle de flechas enredadas; v3 = puntas
   /// alineadas al segmento final del cuerpo; v4 = niveles 21-23 sobre cubo 3D;
   /// v5 = niveles de cubo con formas en L/U, no solo rectas; v6 = paredes
-  /// decorativas en los niveles de cubo).
-  static const int formatVersion = 6;
+  /// decorativas en los niveles de cubo; v7 = re-siembra para restaurar los
+  /// niveles de cubo en cachés que el catálogo remoto había sobreescrito).
+  static const int formatVersion = 7;
 
   final AssetBundle _bundle;
   final ILevelLocalDataSource _local;

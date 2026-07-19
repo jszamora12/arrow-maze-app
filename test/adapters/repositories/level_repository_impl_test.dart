@@ -20,6 +20,26 @@ void main() {
       expect(local.stored, hasLength(2));
     });
 
+    test('should_preserve_bundled_cube_levels_when_backend_lacks_them',
+        () async {
+      // Arrange: el backend solo sirve niveles planos; la caché local trae
+      // además un nivel de cubo empaquetado que el catálogo remoto no conoce.
+      final remote = FakeLevelRemote(levels: [levelData(id: 'level-01', number: 1)]);
+      final local = FakeLevelLocal()
+        ..stored = [
+          levelData(id: 'level-01', number: 1),
+          levelData(id: 'cube-01', number: 21),
+        ];
+      final repo = LevelRepositoryImpl(remote, local);
+
+      // Act
+      final levels = await repo.getAll();
+
+      // Assert: el nivel de cubo sobrevive al refresco y queda persistido.
+      expect(levels.map((l) => l.id.value), containsAll(['level-01', 'cube-01']));
+      expect(local.stored.map((l) => l.id), containsAll(['level-01', 'cube-01']));
+    });
+
     test('should_serve_local_cache_when_remote_fails', () async {
       // Arrange: sin red, con caché sembrada
       final remote = FakeLevelRemote(failing: true);

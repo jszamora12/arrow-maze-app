@@ -15,16 +15,25 @@ class LevelRepositoryImpl implements ILevelRepository {
   LevelRepositoryImpl(this._remote, this._local);
 
   Future<List<LevelData>> _catalog() async {
+    final cached = await _local.readLevels();
     try {
       final fresh = await _remote.fetchLevels();
       if (fresh.isNotEmpty) {
-        await _local.saveLevels(fresh);
-        return fresh;
+        // El backend es la fuente de verdad de los niveles planos (2D). Pero los
+        // niveles de cubo (3D) son contenido empaquetado con la app que el
+        // catálogo remoto no sirve: se conservan de la caché local en lugar de
+        // borrarlos al refrescar, para que el modo Cubo no dependa de la DB.
+        final freshIds = fresh.map((l) => l.id).toSet();
+        final bundledOnly =
+            cached.where((l) => !freshIds.contains(l.id)).toList();
+        final merged = [...fresh, ...bundledOnly];
+        await _local.saveLevels(merged);
+        return merged;
       }
     } catch (_) {
       // Sin conexión o backend caído: se sirve la caché sin propagar el error.
     }
-    return _local.readLevels();
+    return cached;
   }
 
   @override
