@@ -85,10 +85,10 @@ void main() {
       // Act: tap sobre el cuerpo de a2 (columna 2), que tiene salida libre
       await vm.fireAt(const Position(2, 2));
 
-      // Assert: la salida exitosa suena a recompensa
+      // Assert: la salida exitosa suena con el "whoosh" del disparo
       expect(vm.remainingArrows, 1);
       expect(vm.movesRemaining, 4);
-      expect(sounds, contains('excite'));
+      expect(sounds, contains('go'));
     });
 
     test('should_flash_blocked_arrow_and_spend_move_when_shot_fails',
@@ -106,7 +106,7 @@ void main() {
       expect(vm.movesRemaining, 4);
       expect(vm.blockedArrowId, isNotNull);
       expect(sounds, contains('blocked'));
-      expect(sounds, isNot(contains('excite')));
+      expect(sounds, isNot(contains('go')));
       expect(haptics, contains('error'));
     });
 

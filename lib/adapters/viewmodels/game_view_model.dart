@@ -129,8 +129,9 @@ class GameViewModel extends ChangeNotifier {
 
     if (result.isCleared) {
       _clearHistory.add(arrow);
-      // Recompensa: la flecha salió y sumó puntos.
-      unawaited(_playSound?.call('excite'));
+      // La flecha salió: suena el "whoosh" del disparo (mismo sonido audible
+      // que el replay de victoria), no el acento casi inaudible de 'excite'.
+      unawaited(_playSound?.call('go'));
       unawaited(_playHaptic?.call('light'));
       // La salida se ve: la flecha se desliza por su propio cuerpo (oruga).
       await _animateFlight(arrow, replayArrowDuration);

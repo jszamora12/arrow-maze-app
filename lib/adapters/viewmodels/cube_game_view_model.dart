@@ -100,7 +100,8 @@ class CubeGameViewModel extends ChangeNotifier {
 
     final result = await _game.fire(session, arrow.id);
     if (result.isCleared) {
-      unawaited(_playSound?.call('excite'));
+      // "Whoosh" audible del disparo (consistente con el modo 2D).
+      unawaited(_playSound?.call('go'));
       unawaited(_playHaptic?.call('light'));
       await _animateFlight(arrow);
     } else {

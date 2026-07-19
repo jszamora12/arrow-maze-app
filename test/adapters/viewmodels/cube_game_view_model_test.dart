@@ -109,7 +109,7 @@ void main() {
 
     expect(vm.remainingArrows, 1);
     expect(vm.movesRemaining, 9);
-    expect(sounds, contains('excite'));
+    expect(sounds, contains('go'));
     expect(vm.phase, CubeGamePhase.playing);
   });
 
